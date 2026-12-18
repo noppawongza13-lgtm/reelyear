@@ -660,9 +660,15 @@ export function DashboardView({
 
   const plateClass = "rounded-[6px] border border-[#F2ECE1]/14 bg-[#111216] p-5 sm:p-6";
 
-  const openDrilldown = (item: DrilldownSelection) => {
+  const openDrilldown = (
+    item: DrilldownSelection,
+    dateOrder: "asc" | "desc" = "desc"
+  ) => {
     const sorted = [...item.films].sort((a, b) => {
-      const dateCmp = (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
+      const dateA = a.watchedDate ?? (dateOrder === "asc" ? "9999-99-99" : "");
+      const dateB = b.watchedDate ?? (dateOrder === "asc" ? "9999-99-99" : "");
+      const dateCmp =
+        dateOrder === "asc" ? dateA.localeCompare(dateB) : dateB.localeCompare(dateA);
       if (dateCmp !== 0) return dateCmp;
       return (b.rating ?? -1) - (a.rating ?? -1);
     });
@@ -1158,15 +1164,18 @@ export function DashboardView({
                     transition={{ duration: 0.16 }}
                     onClick={() => {
                       if (!clickable) return;
-                      openDrilldown({
-                        code: "PLATE 02 · RHYTHM",
-                        accent: isPeak ? "#FF8000" : "#F2ECE1",
-                        title: shortMonths[m.monthIndex],
-                        subtitle: `${m.count} ${
-                          m.count === 1 ? en.story.units.film : en.story.units.films
-                        }`,
-                        films: m.films,
-                      });
+                      openDrilldown(
+                        {
+                          code: "PLATE 02 · RHYTHM",
+                          accent: isPeak ? "#FF8000" : "#F2ECE1",
+                          title: shortMonths[m.monthIndex],
+                          subtitle: `${m.count} ${
+                            m.count === 1 ? en.story.units.film : en.story.units.films
+                          }`,
+                          films: m.films,
+                        },
+                        "asc"
+                      );
                     }}
                     className={`group flex h-full flex-1 flex-col items-center justify-end gap-1.5 rounded-[3px] px-0.5 transition-colors ${
                       clickable
