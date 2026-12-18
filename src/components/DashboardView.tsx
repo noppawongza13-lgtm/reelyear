@@ -1342,16 +1342,19 @@ export function DashboardView({
                         whileTap={{ scale: 0.985 }}
                         transition={{ duration: 0.16 }}
                         onClick={() =>
-                          openDrilldown({
-                            code: "INDEX 03 · AUTEURS",
-                            accent: "#00E054",
-                            title: d.name,
-                            subtitle: `${d.count} ${
-                              d.count === 1 ? en.story.units.film : en.story.units.films
-                            }`,
-                            photoUrl: d.photoUrl ?? null,
-                            films: entries.filter((f) => f.director === d.name),
-                          })
+                          openDrilldown(
+                            {
+                              code: "INDEX 03 · AUTEURS",
+                              accent: "#00E054",
+                              title: d.name,
+                              subtitle: `${d.count} ${
+                                d.count === 1 ? en.story.units.film : en.story.units.films
+                              }`,
+                              photoUrl: d.photoUrl ?? null,
+                              films: entries.filter((f) => f.director === d.name),
+                            },
+                            "asc"
+                          )
                         }
                         className="group flex w-full items-center justify-between rounded-[4px] px-2 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/6"
                       >
@@ -1402,18 +1405,21 @@ export function DashboardView({
                         whileTap={{ scale: 0.985 }}
                         transition={{ duration: 0.16 }}
                         onClick={() =>
-                          openDrilldown({
-                            code: "CALL SHEET · ACTORS",
-                            accent: "#40BCF4",
-                            title: actor.name,
-                            subtitle: `${actor.count} ${
-                              actor.count === 1 ? en.story.units.film : en.story.units.films
-                            }`,
-                            photoUrl: actor.photoUrl ?? null,
-                            films: entries.filter((f) =>
-                              f.actors?.some((a) => a.name === actor.name)
-                            ),
-                          })
+                          openDrilldown(
+                            {
+                              code: "CALL SHEET · ACTORS",
+                              accent: "#40BCF4",
+                              title: actor.name,
+                              subtitle: `${actor.count} ${
+                                actor.count === 1 ? en.story.units.film : en.story.units.films
+                              }`,
+                              photoUrl: actor.photoUrl ?? null,
+                              films: entries.filter((f) =>
+                                f.actors?.some((a) => a.name === actor.name)
+                              ),
+                            },
+                            "asc"
+                          )
                         }
                         className="group flex w-full items-center justify-between rounded-[4px] px-2 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/6"
                       >
@@ -1455,18 +1461,21 @@ export function DashboardView({
                         whileTap={{ scale: 0.985 }}
                         transition={{ duration: 0.16 }}
                         onClick={() =>
-                          openDrilldown({
-                            code: "CALL SHEET · ACTRESSES",
-                            accent: "#FF8000",
-                            title: actress.name,
-                            subtitle: `${actress.count} ${
-                              actress.count === 1 ? en.story.units.film : en.story.units.films
-                            }`,
-                            photoUrl: actress.photoUrl ?? null,
-                            films: entries.filter((f) =>
-                              f.actresses?.some((a) => a.name === actress.name)
-                            ),
-                          })
+                          openDrilldown(
+                            {
+                              code: "CALL SHEET · ACTRESSES",
+                              accent: "#FF8000",
+                              title: actress.name,
+                              subtitle: `${actress.count} ${
+                                actress.count === 1 ? en.story.units.film : en.story.units.films
+                              }`,
+                              photoUrl: actress.photoUrl ?? null,
+                              films: entries.filter((f) =>
+                                f.actresses?.some((a) => a.name === actress.name)
+                              ),
+                            },
+                            "asc"
+                          )
                         }
                         className="group flex w-full items-center justify-between rounded-[4px] px-2 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/6"
                       >
