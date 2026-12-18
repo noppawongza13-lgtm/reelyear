@@ -134,15 +134,15 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.2 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-3 sm:p-5"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 14 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 10 }}
-        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
         className="relative flex max-h-[96dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#121318] p-4 shadow-2xl sm:p-6"
       >
@@ -209,11 +209,11 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
         <motion.div
           initial={false}
           animate={{ height: stageHeight }}
-          transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="scroll-area scroll-dark relative min-h-0 shrink overflow-x-hidden"
         >
           <div ref={measureRef} className="relative flex w-full justify-center py-1">
-            <AnimatePresence mode="popLayout" initial={false}>
+            <AnimatePresence mode="wait" initial={false}>
               {template === "ticket" ? (
                 /* ================================================================ */
                 /* 1. BREATHABLE VINTAGE CINEMA TICKET STUB                         */
@@ -223,7 +223,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.24, ease: "easeOut" }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
                   className="shrink-0"
                 >
                 <div

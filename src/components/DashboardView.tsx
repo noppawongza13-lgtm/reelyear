@@ -325,7 +325,7 @@ function PlateDrilldownModal({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-3 backdrop-blur-[2px] sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-3 sm:p-5"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.94, y: 18 }}
@@ -717,10 +717,15 @@ export function DashboardView({
               />
             </div>
 
-            <div className="min-w-0">
-              <p className="font-mono-tech text-[10px] font-bold tracking-[0.24em] text-[#FF8000] uppercase">
-                {en.dashboard.overviewEyebrow} · @{payload.profile.username.toUpperCase()}
-              </p>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono-tech truncate text-[10px] font-bold tracking-[0.24em] text-[#FF8000] uppercase">
+                  {en.dashboard.overviewEyebrow} · @{payload.profile.username.toUpperCase()}
+                </p>
+                <div className="shrink-0 lg:hidden">
+                  <LanguageSwitcher />
+                </div>
+              </div>
               <h1
                 className={`font-display mt-1 text-[#F2ECE1] ${
                   isWideScript
@@ -762,15 +767,17 @@ export function DashboardView({
           </div>
 
           {/* Crisp Architectural Controls Bar */}
-          <div className="flex flex-wrap items-center gap-2">
-            <LanguageSwitcher />
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <div className="hidden lg:block">
+              <LanguageSwitcher />
+            </div>
 
             {payload.hasFullArchive && (
-              <div className="inline-flex rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5">
+              <div className="col-span-2 grid grid-cols-2 rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5 sm:inline-flex sm:w-auto">
                 <button
                   type="button"
                   onClick={() => handleScopeSwitch("year")}
-                  className={`rounded-[3px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
                     scope === "year"
                       ? "bg-[#F2ECE1] text-[#141414]"
                       : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
@@ -781,7 +788,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => handleScopeSwitch("all")}
-                  className={`rounded-[3px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                  className={`rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
                     scope === "all"
                       ? "bg-[#F2ECE1] text-[#141414]"
                       : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
@@ -795,7 +802,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={onReplayStory}
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#F2ECE1]/20 bg-[#111216] px-3.5 py-2 text-xs font-semibold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-[#F2ECE1]/20 bg-[#111216] px-3.5 py-2.5 text-xs font-semibold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] sm:py-2"
             >
               <Play className="h-3.5 w-3.5" />
               {en.dashboard.replayStory}
@@ -803,7 +810,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={onOpenExport}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#FF8000] px-3.5 py-2 text-xs font-bold text-[#0E0F12] transition-colors hover:bg-[#ff9933]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[4px] bg-[#FF8000] px-3.5 py-2.5 text-xs font-bold text-[#0E0F12] transition-colors hover:bg-[#ff9933] sm:py-2"
             >
               <Download className="h-3.5 w-3.5" />
               {en.dashboard.exportCard}
@@ -811,7 +818,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#F2ECE1]/15 px-3 py-2 text-xs text-[#F2ECE1]/65 transition-colors hover:border-[#F2ECE1]/35 hover:text-[#F2ECE1]"
+              className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-[4px] border border-[#F2ECE1]/15 px-3 py-2 text-xs text-[#F2ECE1]/65 transition-colors hover:border-[#F2ECE1]/35 hover:text-[#F2ECE1] sm:col-span-1"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {en.dashboard.newReel}
