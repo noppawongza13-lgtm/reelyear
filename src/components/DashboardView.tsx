@@ -703,7 +703,7 @@ export function DashboardView({
 
         {/* ================= DOSSIER HEADER (z-40 so LanguageSwitcher never gets clipped) ================= */}
         <header className="relative z-40 flex flex-col justify-between gap-5 border-b border-[#F2ECE1]/16 pb-6 lg:flex-row lg:items-end">
-          <div className="flex items-start gap-4">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
             {/* Viewfinder-framed Member Avatar */}
             <div className="relative hidden shrink-0 p-1.5 sm:block">
               <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-[#F2ECE1]/45" />
@@ -767,7 +767,7 @@ export function DashboardView({
           </div>
 
           {/* Crisp Architectural Controls Bar */}
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:shrink-0 lg:flex-nowrap">
             <div className="hidden lg:block">
               <LanguageSwitcher />
             </div>
