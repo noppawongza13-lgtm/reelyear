@@ -172,7 +172,7 @@ function FilmReviewModal({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-3 sm:p-5"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/84 p-3 sm:p-5"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 14 }}
@@ -281,6 +281,190 @@ function FilmReviewModal({
   );
 }
 
+interface DrilldownSelection {
+  code: string;
+  accent: string;
+  title: string;
+  subtitle: string;
+  photoUrl?: string | null;
+  countryName?: string;
+  films: FilmEntry[];
+}
+
+/**
+ * 35mm Film Archive Dossier modal showing all films matching a clicked
+ * chart row/bar (rating, month, genre, country, director, or cast member).
+ */
+function PlateDrilldownModal({
+  selection,
+  onClose,
+  onSelectFilm,
+  unratedLabel,
+  isWideScript,
+  lockEscape,
+}: {
+  selection: DrilldownSelection;
+  onClose: () => void;
+  onSelectFilm: (film: FilmEntry) => void;
+  unratedLabel: string;
+  isWideScript: boolean;
+  lockEscape: boolean;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !lockEscape) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, lockEscape]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 p-3 backdrop-blur-[2px] sm:p-5"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[86dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[6px] border border-[#F2ECE1]/20 bg-[#111216] shadow-[0_32px_100px_rgba(0,0,0,0.9)]"
+      >
+        {/* Top 35mm sprocket accent */}
+        <div className="sprocket-rail-x mx-4 mt-2.5 shrink-0 opacity-40" aria-hidden="true" />
+
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#F2ECE1]/12 bg-[#0B0C0F]/65 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            {selection.photoUrl !== undefined && (
+              <PersonAvatar
+                name={selection.title}
+                photoUrl={selection.photoUrl}
+                size="h-10 w-10"
+              />
+            )}
+            {selection.countryName && (
+              <CountryFlag
+                country={selection.countryName}
+                className="h-6 w-9 shrink-0 rounded-[2px] border border-[#F2ECE1]/15"
+              />
+            )}
+            <div className="min-w-0">
+              <p
+                className="font-mono-tech text-[9px] font-bold tracking-[0.2em] uppercase"
+                style={{ color: selection.accent }}
+              >
+                {selection.code}
+              </p>
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h3
+                  className={`font-display truncate text-[#F2ECE1] ${
+                    isWideScript ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"
+                  }`}
+                >
+                  {selection.title}
+                </h3>
+                <span className="font-mono-tech shrink-0 text-[11px] font-semibold text-[#F2ECE1]/60">
+                  {selection.subtitle}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F2ECE1]/18 text-[#F2ECE1]/70 transition-colors hover:border-[#FF8000] hover:text-[#FF8000]"
+          >
+            <X className="h-4 w-4" />
+          </motion.button>
+        </div>
+
+        {/* Film Grid */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+          {selection.films.length === 0 ? (
+            <p className="py-10 text-center text-sm text-[#F2ECE1]/45">—</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {selection.films.map((film, idx) => {
+                const hasReview = Boolean(cleanReviewText(film.review));
+                return (
+                  <motion.button
+                    key={`${film.id}-${film.watchedDate ?? idx}`}
+                    type="button"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.22,
+                      delay: Math.min(idx * 0.02, 0.24),
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.985 }}
+                    onClick={() => onSelectFilm(film)}
+                    className="group flex items-center gap-3 rounded-[5px] border border-[#F2ECE1]/12 bg-[#0B0C0F]/80 p-2.5 text-left transition-colors hover:border-[#FF8000]/55 hover:bg-[#16181F]"
+                  >
+                    <div className="w-11 shrink-0 sm:w-12">
+                      <PosterThumb
+                        title={film.title}
+                        year={film.year}
+                        posterUrl={film.posterUrl}
+                        className="border-[#F2ECE1]/18"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[#F2ECE1] transition-colors group-hover:text-[#FF8000]">
+                        {film.title}
+                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+                        {film.year && (
+                          <span className="font-mono-tech text-[#F2ECE1]/45">
+                            {film.year}
+                          </span>
+                        )}
+                        {film.rating !== null ? (
+                          <span className="font-bold text-[#00E054]">
+                            {formatStars(film.rating)}
+                          </span>
+                        ) : (
+                          <span className="font-mono-tech text-[10px] text-[#F2ECE1]/35">
+                            {unratedLabel}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 flex items-center gap-2">
+                        {film.watchedDate && (
+                          <span className="font-mono-tech text-[10px] text-[#F2ECE1]/45">
+                            {formatDateShort(film.watchedDate)}
+                          </span>
+                        )}
+                        {hasReview && (
+                          <span className="font-mono-tech inline-flex items-center gap-1 rounded-[2px] bg-[#FFD859]/12 px-1.5 py-0.5 text-[9px] font-bold text-[#FFD859]">
+                            <Quote className="h-2.5 w-2.5" />
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#F2ECE1]/25 transition-transform group-hover:translate-x-0.5 group-hover:text-[#FF8000]" />
+                  </motion.button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export function DashboardView({
   payload,
   entries,
@@ -314,6 +498,7 @@ export function DashboardView({
   const [yearGalleryTab, setYearGalleryTab] = useState<"all" | "theatrical">("all");
   const [logPage, setLogPage] = useState(0);
   const [selectedFilm, setSelectedFilm] = useState<FilmEntry | null>(null);
+  const [drilldown, setDrilldown] = useState<DrilldownSelection | null>(null);
   const [isDesktop, setIsDesktop] = useState(true);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -475,9 +660,19 @@ export function DashboardView({
 
   const plateClass = "rounded-[6px] border border-[#F2ECE1]/14 bg-[#111216] p-5 sm:p-6";
 
+  const openDrilldown = (item: DrilldownSelection) => {
+    const sorted = [...item.films].sort((a, b) => {
+      const dateCmp = (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
+      if (dateCmp !== 0) return dateCmp;
+      return (b.rating ?? -1) - (a.rating ?? -1);
+    });
+    setDrilldown({ ...item, films: sorted });
+  };
+
   const handleScopeSwitch = (next: "year" | "all") => {
     onChangeScope(next);
     setSelectedRatingKey(null);
+    setDrilldown(null);
     setSelectedLogYear("all");
     setYearGalleryTab("all");
     setGalleryPage(0);
@@ -872,17 +1067,32 @@ export function DashboardView({
                 const isSelected = selectedRatingKey === bucket.key;
                 const isPeak = stats.modeRating?.key === bucket.key && bucket.count > 0;
                 return (
-                  <button
+                  <motion.button
                     key={bucket.key}
                     type="button"
+                    whileHover={bucket.count > 0 ? { x: 3 } : undefined}
+                    whileTap={bucket.count > 0 ? { scale: 0.985 } : undefined}
+                    transition={{ duration: 0.16 }}
+                    disabled={bucket.count === 0}
                     onClick={() => {
                       setSelectedRatingKey(isSelected ? null : bucket.key);
                       setLogPage(0);
+                      if (bucket.count > 0) {
+                        openDrilldown({
+                          code: "PLATE 01 · RATINGS",
+                          accent: "#FF8000",
+                          title: bucket.label,
+                          subtitle: `${bucket.count} ${
+                            bucket.count === 1 ? en.story.units.film : en.story.units.films
+                          } · ${bucket.percentage}%`,
+                          films: bucket.films,
+                        });
+                      }
                     }}
-                    className={`group flex w-full items-center gap-3 rounded-[4px] px-2.5 py-1.5 text-left transition-all ${
+                    className={`group flex w-full items-center gap-3 rounded-[4px] px-2.5 py-1.5 text-left transition-colors disabled:cursor-default disabled:opacity-65 ${
                       isSelected
                         ? "bg-[#FF8000]/15 ring-1 ring-[#FF8000]"
-                        : "hover:bg-[#F2ECE1]/5"
+                        : "hover:bg-[#F2ECE1]/6"
                     }`}
                   >
                     <span
@@ -913,7 +1123,7 @@ export function DashboardView({
                     <span className="font-mono-tech w-20 text-right text-[11px] text-[#F2ECE1]/70">
                       <strong className="text-[#F2ECE1]">{bucket.count}</strong> ({bucket.percentage}%)
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -937,29 +1147,57 @@ export function DashboardView({
                 const pct = (m.count / maxMonthCount) * 100;
                 const isPeak =
                   stats.peakMonths.some((p) => p.monthIndex === m.monthIndex) && m.count > 0;
+                const clickable = m.count > 0;
                 return (
-                  <div
+                  <motion.button
                     key={m.shortLabel}
-                    className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                    type="button"
+                    disabled={!clickable}
+                    whileHover={clickable ? { y: -3 } : undefined}
+                    whileTap={clickable ? { scale: 0.94 } : undefined}
+                    transition={{ duration: 0.16 }}
+                    onClick={() => {
+                      if (!clickable) return;
+                      openDrilldown({
+                        code: "PLATE 02 · RHYTHM",
+                        accent: isPeak ? "#FF8000" : "#F2ECE1",
+                        title: shortMonths[m.monthIndex],
+                        subtitle: `${m.count} ${
+                          m.count === 1 ? en.story.units.film : en.story.units.films
+                        }`,
+                        films: m.films,
+                      });
+                    }}
+                    className={`group flex h-full flex-1 flex-col items-center justify-end gap-1.5 rounded-[3px] px-0.5 transition-colors ${
+                      clickable
+                        ? "cursor-pointer hover:bg-[#F2ECE1]/6"
+                        : "cursor-default"
+                    }`}
                     title={`${shortMonths[m.monthIndex]}: ${m.count} ${en.story.units.films}`}
                   >
-                    <span className="font-mono-tech text-[9px] text-[#F2ECE1]/60">
+                    <span className="font-mono-tech text-[9px] text-[#F2ECE1]/60 transition-colors group-hover:text-[#F2ECE1]">
                       {m.count > 0 ? m.count : ""}
                     </span>
-                    <div
-                      style={{ height: `${Math.max(m.count > 0 ? 8 : 2, pct)}%` }}
-                      className={`w-full rounded-t-[2px] ${
+                    <motion.div
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{ duration: 0.4, delay: m.monthIndex * 0.025 }}
+                      style={{
+                        height: `${Math.max(m.count > 0 ? 8 : 2, pct)}%`,
+                        transformOrigin: "bottom",
+                      }}
+                      className={`w-full rounded-t-[2px] transition-colors ${
                         isPeak
-                          ? "bg-[#FF8000]"
+                          ? "bg-[#FF8000] group-hover:bg-[#FF9526]"
                           : m.count > 0
-                          ? "bg-[#F2ECE1]/70"
+                          ? "bg-[#F2ECE1]/70 group-hover:bg-[#40BCF4]"
                           : "bg-[#F2ECE1]/10"
                       }`}
                     />
-                    <span className="font-mono-tech text-[8px] text-[#F2ECE1]/45 sm:text-[9px]">
+                    <span className="font-mono-tech text-[8px] text-[#F2ECE1]/45 transition-colors group-hover:text-[#F2ECE1] sm:text-[9px]">
                       {shortMonths[m.monthIndex]}
                     </span>
-                  </div>
+                  </motion.button>
                 );
               })}
             </div>
@@ -977,13 +1215,34 @@ export function DashboardView({
                   title={en.dashboard.genresTitle}
                   isWideScript={isWideScript}
                 />
-                <div className="space-y-2.5">
+                <div className="space-y-1.5">
                   {stats.topGenres.map((g, i) => (
-                    <div key={g.name} className="space-y-1">
-                      <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-[#F2ECE1]">{g.name}</span>
-                        <span className="font-mono-tech text-[#F2ECE1]/60">
+                    <motion.button
+                      key={g.name}
+                      type="button"
+                      whileHover={{ x: 3 }}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ duration: 0.16 }}
+                      onClick={() =>
+                        openDrilldown({
+                          code: "INDEX 01 · GENRES",
+                          accent: i === 0 ? "#FF8000" : "#40BCF4",
+                          title: g.name,
+                          subtitle: `${g.count} ${
+                            g.count === 1 ? en.story.units.film : en.story.units.films
+                          } · ${g.percentage}%`,
+                          films: entries.filter((f) => f.genres?.includes(g.name)),
+                        })
+                      }
+                      className="group block w-full space-y-1 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-[#F2ECE1]/6"
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#F2ECE1] transition-colors group-hover:text-[#FF8000]">
+                          {g.name}
+                        </span>
+                        <span className="font-mono-tech inline-flex items-center gap-1 text-[#F2ECE1]/60">
                           {g.count} · {g.percentage}%
+                          <ChevronRight className="h-3 w-3 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#FF8000] group-hover:opacity-100" />
                         </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-[2px] bg-[#F2ECE1]/10">
@@ -996,7 +1255,7 @@ export function DashboardView({
                           }`}
                         />
                       </div>
-                    </div>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -1010,16 +1269,36 @@ export function DashboardView({
                   title={en.dashboard.countriesTitle}
                   isWideScript={isWideScript}
                 />
-                <div className="space-y-2.5">
+                <div className="space-y-1.5">
                   {stats.topCountries.map((c, i) => (
-                    <div key={c.name} className="space-y-1">
+                    <motion.button
+                      key={c.name}
+                      type="button"
+                      whileHover={{ x: 3 }}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ duration: 0.16 }}
+                      onClick={() =>
+                        openDrilldown({
+                          code: "INDEX 02 · PASSPORT",
+                          accent: "#40BCF4",
+                          title: c.name,
+                          subtitle: `${c.count} ${
+                            c.count === 1 ? en.story.units.film : en.story.units.films
+                          } · ${c.percentage}%`,
+                          countryName: c.name,
+                          films: entries.filter((f) => f.countries?.includes(c.name)),
+                        })
+                      }
+                      className="group block w-full space-y-1 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-[#F2ECE1]/6"
+                    >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="flex items-center gap-2 font-semibold text-[#F2ECE1]">
+                        <span className="flex items-center gap-2 font-semibold text-[#F2ECE1] transition-colors group-hover:text-[#40BCF4]">
                           <CountryFlag country={c.name} className="h-4 w-6 rounded-[2px]" />
                           {c.name}
                         </span>
-                        <span className="font-mono-tech text-[#F2ECE1]/60">
+                        <span className="font-mono-tech inline-flex items-center gap-1 text-[#F2ECE1]/60">
                           {c.count} · {c.percentage}%
+                          <ChevronRight className="h-3 w-3 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#40BCF4] group-hover:opacity-100" />
                         </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-[2px] bg-[#F2ECE1]/10">
@@ -1031,7 +1310,7 @@ export function DashboardView({
                           className="h-full rounded-[2px]"
                         />
                       </div>
-                    </div>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -1047,20 +1326,40 @@ export function DashboardView({
                 />
                 <ol className="divide-y divide-[#F2ECE1]/10">
                   {stats.topDirectors.map((d, i) => (
-                    <li
-                      key={d.name}
-                      className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0"
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#FF8000]">
-                          0{i + 1}
+                    <li key={d.name}>
+                      <motion.button
+                        type="button"
+                        whileHover={{ x: 3 }}
+                        whileTap={{ scale: 0.985 }}
+                        transition={{ duration: 0.16 }}
+                        onClick={() =>
+                          openDrilldown({
+                            code: "INDEX 03 · AUTEURS",
+                            accent: "#00E054",
+                            title: d.name,
+                            subtitle: `${d.count} ${
+                              d.count === 1 ? en.story.units.film : en.story.units.films
+                            }`,
+                            photoUrl: d.photoUrl ?? null,
+                            films: entries.filter((f) => f.director === d.name),
+                          })
+                        }
+                        className="group flex w-full items-center justify-between rounded-[4px] px-2 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/6"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#FF8000]">
+                            0{i + 1}
+                          </span>
+                          <PersonAvatar name={d.name} photoUrl={d.photoUrl} size="h-7 w-7" />
+                          <span className="truncate font-semibold text-[#F2ECE1] transition-colors group-hover:text-[#00E054]">
+                            {d.name}
+                          </span>
                         </span>
-                        <PersonAvatar name={d.name} photoUrl={d.photoUrl} size="h-7 w-7" />
-                        <span className="truncate font-semibold text-[#F2ECE1]">{d.name}</span>
-                      </span>
-                      <span className="font-mono-tech ml-2 shrink-0 text-xs text-[#F2ECE1]/60">
-                        {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
-                      </span>
+                        <span className="font-mono-tech ml-2 inline-flex shrink-0 items-center gap-1 text-xs text-[#F2ECE1]/60">
+                          {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
+                          <ChevronRight className="h-3 w-3 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#00E054] group-hover:opacity-100" />
+                        </span>
+                      </motion.button>
                     </li>
                   ))}
                 </ol>
@@ -1087,21 +1386,43 @@ export function DashboardView({
                 />
                 <ol className="divide-y divide-[#F2ECE1]/10">
                   {stats.topActors.map((actor, i) => (
-                    <li
-                      key={actor.name}
-                      className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0"
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#40BCF4]">
-                          0{i + 1}
+                    <li key={actor.name}>
+                      <motion.button
+                        type="button"
+                        whileHover={{ x: 3 }}
+                        whileTap={{ scale: 0.985 }}
+                        transition={{ duration: 0.16 }}
+                        onClick={() =>
+                          openDrilldown({
+                            code: "CALL SHEET · ACTORS",
+                            accent: "#40BCF4",
+                            title: actor.name,
+                            subtitle: `${actor.count} ${
+                              actor.count === 1 ? en.story.units.film : en.story.units.films
+                            }`,
+                            photoUrl: actor.photoUrl ?? null,
+                            films: entries.filter((f) =>
+                              f.actors?.some((a) => a.name === actor.name)
+                            ),
+                          })
+                        }
+                        className="group flex w-full items-center justify-between rounded-[4px] px-2 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/6"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#40BCF4]">
+                            0{i + 1}
+                          </span>
+                          <PersonAvatar name={actor.name} photoUrl={actor.photoUrl} />
+                          <span className="truncate font-semibold text-[#F2ECE1] transition-colors group-hover:text-[#40BCF4]">
+                            {actor.name}
+                          </span>
                         </span>
-                        <PersonAvatar name={actor.name} photoUrl={actor.photoUrl} />
-                        <span className="truncate font-semibold text-[#F2ECE1]">{actor.name}</span>
-                      </span>
-                      <span className="font-mono-tech ml-2 shrink-0 text-xs text-[#F2ECE1]/60">
-                        {actor.count}{" "}
-                        {actor.count === 1 ? en.story.units.film : en.story.units.films}
-                      </span>
+                        <span className="font-mono-tech ml-2 inline-flex shrink-0 items-center gap-1 text-xs text-[#F2ECE1]/60">
+                          {actor.count}{" "}
+                          {actor.count === 1 ? en.story.units.film : en.story.units.films}
+                          <ChevronRight className="h-3 w-3 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#40BCF4] group-hover:opacity-100" />
+                        </span>
+                      </motion.button>
                     </li>
                   ))}
                 </ol>
@@ -1118,23 +1439,43 @@ export function DashboardView({
                 />
                 <ol className="divide-y divide-[#F2ECE1]/10">
                   {stats.topActresses.map((actress, i) => (
-                    <li
-                      key={actress.name}
-                      className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0"
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#FF8000]">
-                          0{i + 1}
+                    <li key={actress.name}>
+                      <motion.button
+                        type="button"
+                        whileHover={{ x: 3 }}
+                        whileTap={{ scale: 0.985 }}
+                        transition={{ duration: 0.16 }}
+                        onClick={() =>
+                          openDrilldown({
+                            code: "CALL SHEET · ACTRESSES",
+                            accent: "#FF8000",
+                            title: actress.name,
+                            subtitle: `${actress.count} ${
+                              actress.count === 1 ? en.story.units.film : en.story.units.films
+                            }`,
+                            photoUrl: actress.photoUrl ?? null,
+                            films: entries.filter((f) =>
+                              f.actresses?.some((a) => a.name === actress.name)
+                            ),
+                          })
+                        }
+                        className="group flex w-full items-center justify-between rounded-[4px] px-2 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/6"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#FF8000]">
+                            0{i + 1}
+                          </span>
+                          <PersonAvatar name={actress.name} photoUrl={actress.photoUrl} />
+                          <span className="truncate font-semibold text-[#F2ECE1] transition-colors group-hover:text-[#FF8000]">
+                            {actress.name}
+                          </span>
                         </span>
-                        <PersonAvatar name={actress.name} photoUrl={actress.photoUrl} />
-                        <span className="truncate font-semibold text-[#F2ECE1]">
-                          {actress.name}
+                        <span className="font-mono-tech ml-2 inline-flex shrink-0 items-center gap-1 text-xs text-[#F2ECE1]/60">
+                          {actress.count}{" "}
+                          {actress.count === 1 ? en.story.units.film : en.story.units.films}
+                          <ChevronRight className="h-3 w-3 opacity-35 transition-transform group-hover:translate-x-0.5 group-hover:text-[#FF8000] group-hover:opacity-100" />
                         </span>
-                      </span>
-                      <span className="font-mono-tech ml-2 shrink-0 text-xs text-[#F2ECE1]/60">
-                        {actress.count}{" "}
-                        {actress.count === 1 ? en.story.units.film : en.story.units.films}
-                      </span>
+                      </motion.button>
                     </li>
                   ))}
                 </ol>
@@ -1794,6 +2135,20 @@ export function DashboardView({
 
         <AttributionFooter variant="full" />
       </div>
+
+      {/* Plate Drilldown Modal (Ratings / Monthly / Genres / Countries / Directors / Cast) */}
+      <AnimatePresence>
+        {drilldown && (
+          <PlateDrilldownModal
+            selection={drilldown}
+            onClose={() => setDrilldown(null)}
+            onSelectFilm={(film) => setSelectedFilm(film)}
+            unratedLabel={en.dashboard.unrated}
+            isWideScript={isWideScript}
+            lockEscape={Boolean(selectedFilm)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Film Review Reader Modal */}
       <AnimatePresence>
