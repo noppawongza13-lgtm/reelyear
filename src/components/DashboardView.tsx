@@ -1,0 +1,1812 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Play,
+  Download,
+  RotateCcw,
+  Search,
+  Star,
+  Globe,
+  Clapperboard,
+  AlertTriangle,
+  Info,
+  X,
+  Users,
+  Video,
+  Ticket,
+  Repeat,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Quote,
+} from "lucide-react";
+import type { ComputedStats, FilmEntry, RecapPayload } from "@/types/recap";
+import { useI18n } from "@/lib/i18n/context";
+import {
+  CRITIC_PERSONAS,
+  DASHBOARD_EXTRA_COPY,
+  SHORT_MONTHS,
+  formatIntroOwner,
+  getPersonaKey,
+} from "@/lib/i18n/recap-copy";
+import { cleanReviewText, formatDateShort, formatStars } from "@/lib/stats";
+import { proxyImg } from "@/lib/image-proxy";
+import { TicketCard } from "./TicketCard";
+import { PosterThumb } from "./PosterThumb";
+import { AttributionFooter } from "./AttributionFooter";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { CountryFlag, getCountryBarBackground } from "./CountryPassportArt";
+
+interface DashboardViewProps {
+  payload: RecapPayload;
+  entries: FilmEntry[];
+  stats: ComputedStats;
+  scope: "year" | "all";
+  onChangeScope: (scope: "year" | "all") => void;
+  allTimeProgress?: { done: number; total: number } | null;
+  onReplayStory: () => void;
+  onOpenExport: () => void;
+  onReset: () => void;
+}
+
+/**
+ * Proxied person headshot with graceful initial-monogram fallback on error.
+ */
+function PersonAvatar({
+  name,
+  photoUrl,
+  size = "h-8 w-8",
+}: {
+  name: string;
+  photoUrl?: string | null;
+  size?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = !failed && photoUrl ? proxyImg(photoUrl) ?? photoUrl : null;
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+
+  if (src) {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={src}
+        alt={name}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+        className={`${size} shrink-0 rounded-full border border-[#F2ECE1]/18 object-cover`}
+      />
+    );
+  }
+
+  return (
+    <span
+      className={`${size} font-mono-tech flex shrink-0 items-center justify-center rounded-full border border-[#F2ECE1]/15 bg-[#191b22] text-[10px] font-bold text-[#F2ECE1]/65`}
+    >
+      {initials || "?"}
+    </span>
+  );
+}
+
+function PlateHeader({
+  code,
+  icon,
+  title,
+  sub,
+  right,
+  isWideScript,
+}: {
+  code: string;
+  icon?: React.ReactNode;
+  title: string;
+  sub?: string;
+  right?: React.ReactNode;
+  isWideScript: boolean;
+}) {
+  return (
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[#F2ECE1]/12 pb-3">
+      <div className="min-w-0">
+        <p className="font-mono-tech mb-1 inline-flex items-center gap-1.5 text-[8.5px] font-bold tracking-[0.2em] text-[#F2ECE1]/42 uppercase">
+          {icon}
+          <span>{code}</span>
+        </p>
+        <h2
+          className={`font-display text-[#F2ECE1] ${
+            isWideScript ? "text-2xl leading-snug" : "text-3xl leading-none"
+          }`}
+        >
+          {title}
+        </h2>
+        {sub && <p className="mt-1 text-xs text-[#F2ECE1]/55">{sub}</p>}
+      </div>
+      {right && <div className="shrink-0">{right}</div>}
+    </div>
+  );
+}
+
+function ReviewCornerBadge({ label }: { label: string }) {
+  return (
+    <span
+      title={label}
+      className="font-mono-tech pointer-events-none absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-1 rounded-[3px] border border-[#FFD859]/55 bg-[#0E0F12]/90 px-1.5 py-0.5 text-[7.5px] font-bold tracking-[0.1em] text-[#FFD859] uppercase shadow-sm"
+    >
+      <Quote className="h-2.5 w-2.5" />
+      <span className="hidden sm:inline">{label}</span>
+    </span>
+  );
+}
+
+function FilmReviewModal({
+  film,
+  onClose,
+  extra,
+  unratedLabel,
+  isWideScript,
+}: {
+  film: FilmEntry;
+  onClose: () => void;
+  extra: (typeof DASHBOARD_EXTRA_COPY)["en"];
+  unratedLabel: string;
+  isWideScript: boolean;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const reviewText = cleanReviewText(film.review);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/84 p-3 sm:p-5"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 8 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-[6px] border border-[#F2ECE1]/20 bg-[#111216] shadow-[0_32px_100px_rgba(0,0,0,0.88)]"
+      >
+        {/* Top 35mm sprocket accent */}
+        <div className="sprocket-rail-x mx-4 mt-2.5 shrink-0 opacity-40" aria-hidden="true" />
+
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#F2ECE1]/12 px-4 py-2.5 sm:px-5">
+          <span className="font-mono-tech inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.2em] text-[#FFD859] uppercase">
+            <Quote className="h-3 w-3" />
+            {extra.reviewBadge} · {film.year ?? "35MM"}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-[#F2ECE1]/18 text-[#F2ECE1]/70 transition-colors hover:border-[#FF8000] hover:text-[#FF8000]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* Film Info + Poster */}
+        <div className="flex shrink-0 gap-3.5 border-b border-[#F2ECE1]/12 bg-[#0B0C0F]/70 p-4 sm:gap-4 sm:p-5">
+          <div className="w-20 shrink-0 sm:w-24">
+            <PosterThumb
+              title={film.title}
+              year={film.year}
+              posterUrl={film.posterUrl}
+              className="border-[#F2ECE1]/22 shadow-md"
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col justify-between">
+            <div>
+              <h3
+                className={`font-display text-[#F2ECE1] ${
+                  isWideScript
+                    ? "text-xl leading-snug sm:text-2xl"
+                    : "text-2xl leading-tight sm:text-3xl"
+                }`}
+              >
+                {film.title}
+              </h3>
+              {film.director && (
+                <p className="mt-1 text-xs text-[#F2ECE1]/65">
+                  <span className="font-mono-tech text-[10px] text-[#F2ECE1]/42 uppercase">
+                    {extra.directorLabel}:{" "}
+                  </span>
+                  {film.director}
+                </p>
+              )}
+              {film.genres && film.genres.length > 0 && (
+                <p className="font-mono-tech mt-1 truncate text-[10px] text-[#40BCF4]/85">
+                  {film.genres.slice(0, 3).join(" · ")}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[#00E054]">
+                {film.rating !== null ? formatStars(film.rating) : (
+                  <span className="font-mono-tech text-[10px] text-[#F2ECE1]/40">
+                    {unratedLabel}
+                  </span>
+                )}
+              </span>
+              {film.watchedDate && (
+                <span className="font-mono-tech text-[10px] text-[#F2ECE1]/50">
+                  · {extra.watchedOnLabel} {formatDateShort(film.watchedDate)}
+                </span>
+              )}
+              {film.rewatch && (
+                <span className="font-mono-tech rounded-[2px] border border-[#40BCF4]/40 px-1.5 py-0.5 text-[8.5px] font-semibold text-[#40BCF4]">
+                  {extra.tagRewatch}
+                </span>
+              )}
+              {film.liked && (
+                <span className="font-mono-tech rounded-[2px] border border-[#FF8000]/45 px-1.5 py-0.5 text-[8.5px] font-semibold text-[#FF8000]">
+                  {extra.tagLiked}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Full Review Body */}
+        <div className="scroll-area scroll-dark min-h-0 flex-1 px-4 py-4 sm:px-5 sm:py-5">
+          {reviewText ? (
+            <p className="font-review whitespace-pre-line text-sm leading-relaxed text-[#F2ECE1]/92 sm:text-[15px]">
+              “{reviewText}”
+            </p>
+          ) : (
+            <p className="py-4 text-center text-xs text-[#F2ECE1]/45">
+              {extra.noReviewText}
+            </p>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export function DashboardView({
+  payload,
+  entries,
+  stats,
+  scope,
+  onChangeScope,
+  allTimeProgress,
+  onReplayStory,
+  onOpenExport,
+  onReset,
+}: DashboardViewProps) {
+  const { t: en, locale } = useI18n();
+  const isWideScript =
+    locale === "th" || locale === "zh" || locale === "ja" || locale === "ko";
+  const localizedPersona = CRITIC_PERSONAS[locale][getPersonaKey(stats.avgRating)];
+  const shortMonths = SHORT_MONTHS[locale];
+  const extra = DASHBOARD_EXTRA_COPY[locale];
+
+  const numericScopeYear = Number.parseInt(stats.scopeLabel, 10);
+  const localizedOwner = !Number.isNaN(numericScopeYear)
+    ? formatIntroOwner(locale, payload.profile.displayName, numericScopeYear)
+    : null;
+
+  const [selectedRatingKey, setSelectedRatingKey] = useState<string | null>(null);
+  const [selectedLogYear, setSelectedLogYear] = useState<string>("all");
+  const [onlyReviewed, setOnlyReviewed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"date" | "rating" | "title">("date");
+  const [galleryPage, setGalleryPage] = useState(0);
+  const [galleryDir, setGalleryDir] = useState(1);
+  const [yearGalleryTab, setYearGalleryTab] = useState<"all" | "theatrical">("all");
+  const [logPage, setLogPage] = useState(0);
+  const [selectedFilm, setSelectedFilm] = useState<FilmEntry | null>(null);
+  const [isDesktop, setIsDesktop] = useState(true);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 640px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const galleryPageSize = isDesktop ? 12 : 6;
+  const logPageSize = 25;
+
+  // All unique films across the current scope for All-Time Poster Gallery
+  const allTimeUniqueFilms = useMemo(() => {
+    const seen = new Set<string>();
+    return [...entries]
+      .sort((a, b) => {
+        const rDiff = (b.rating ?? -1) - (a.rating ?? -1);
+        if (rDiff !== 0) return rDiff;
+        const pDiff = (b.posterUrl ? 1 : 0) - (a.posterUrl ? 1 : 0);
+        if (pDiff !== 0) return pDiff;
+        return (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
+      })
+      .filter((f) => {
+        const k = `${f.title.toLowerCase()}__${f.year ?? ""}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+  }, [entries]);
+
+  const maxRatingCount = Math.max(1, ...stats.ratingBuckets.map((b) => b.count));
+  const maxMonthCount = Math.max(1, ...stats.monthlyBuckets.map((m) => m.count));
+
+  // Year-over-Year comparison (when the archive has logs from the previous year)
+  const prevYear = payload.year - 1;
+  const yoyComparison = useMemo(() => {
+    if (scope !== "year") return null;
+    const prevEntries = payload.entries.filter((e) =>
+      e.watchedDate?.startsWith(`${prevYear}-`)
+    );
+    if (prevEntries.length === 0) return null;
+    const prevRated = prevEntries.filter((e) => e.rating !== null);
+    const prevAvg =
+      prevRated.length > 0
+        ? prevRated.reduce((s, e) => s + (e.rating ?? 0), 0) / prevRated.length
+        : null;
+    const prevRewatches = prevEntries.filter((e) => e.rewatch).length;
+    return {
+      prevCount: prevEntries.length,
+      countDelta: stats.totalFilms - prevEntries.length,
+      prevAvg,
+      avgDelta:
+        stats.avgRating !== null && prevAvg !== null
+          ? stats.avgRating - prevAvg
+          : null,
+      prevRewatches,
+      rewatchDelta: stats.rewatches - prevRewatches,
+    };
+  }, [payload.entries, prevYear, scope, stats.totalFilms, stats.avgRating, stats.rewatches]);
+
+  // Available watch-year buckets for All Time filtering
+  const watchYearTabs = useMemo(() => {
+    if (scope !== "all") return [];
+    const counts = new Map<string, number>();
+    for (const f of entries) {
+      const y = f.watchedDate ? f.watchedDate.slice(0, 4) : "undated";
+      counts.set(y, (counts.get(y) ?? 0) + 1);
+    }
+    const years = Array.from(counts.entries())
+      .filter(([k]) => k !== "undated")
+      .sort((a, b) => b[0].localeCompare(a[0]));
+    const undated = counts.get("undated") ?? 0;
+    const result = years.map(([key, count]) => ({ key, label: key, count }));
+    if (undated > 0) {
+      result.push({ key: "undated", label: extra.undated, count: undated });
+    }
+    return result;
+  }, [entries, scope, extra.undated]);
+
+  // Standout 8-film 35mm contact strip for visual energy near the top
+  const highlightStrip = useMemo(() => {
+    const seen = new Set<string>();
+    return [...entries]
+      .sort((a, b) => {
+        const pDiff = (b.posterUrl ? 1 : 0) - (a.posterUrl ? 1 : 0);
+        if (pDiff !== 0) return pDiff;
+        const rDiff = (b.rating ?? -1) - (a.rating ?? -1);
+        if (rDiff !== 0) return rDiff;
+        const lDiff = (b.liked ? 1 : 0) - (a.liked ? 1 : 0);
+        if (lDiff !== 0) return lDiff;
+        return (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
+      })
+      .filter((f) => {
+        const k = `${f.title.toLowerCase()}__${f.year ?? ""}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .slice(0, 8);
+  }, [entries]);
+
+  const reviewedCount = useMemo(
+    () => entries.filter((f) => Boolean(cleanReviewText(f.review))).length,
+    [entries]
+  );
+
+  const filteredFilms = useMemo(() => {
+    let list = entries;
+
+    if (selectedRatingKey !== null) {
+      const bucket = stats.ratingBuckets.find((b) => b.key === selectedRatingKey);
+      list = bucket ? bucket.films : [];
+    }
+
+    if (onlyReviewed) {
+      list = list.filter((f) => Boolean(cleanReviewText(f.review)));
+    }
+
+    if (scope === "all" && selectedLogYear !== "all") {
+      if (selectedLogYear === "undated") {
+        list = list.filter((f) => !f.watchedDate);
+      } else {
+        list = list.filter((f) => f.watchedDate?.startsWith(`${selectedLogYear}-`));
+      }
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (f) =>
+          f.title.toLowerCase().includes(q) ||
+          (f.director && f.director.toLowerCase().includes(q)) ||
+          (f.genres && f.genres.some((g) => g.toLowerCase().includes(q)))
+      );
+    }
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "rating") return (b.rating ?? -1) - (a.rating ?? -1);
+      if (sortBy === "title") return a.title.localeCompare(b.title);
+      return (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
+    });
+  }, [entries, selectedRatingKey, onlyReviewed, selectedLogYear, scope, searchQuery, sortBy, stats.ratingBuckets]);
+
+  const activeRatingLabel =
+    selectedRatingKey !== null
+      ? stats.ratingBuckets.find((b) => b.key === selectedRatingKey)?.label ?? selectedRatingKey
+      : null;
+
+  const totalLogPages = Math.max(1, Math.ceil(filteredFilms.length / logPageSize));
+  const safeLogPage = Math.min(logPage, totalLogPages - 1);
+  const visibleFilms = filteredFilms.slice(
+    safeLogPage * logPageSize,
+    safeLogPage * logPageSize + logPageSize
+  );
+
+  const plateClass = "rounded-[6px] border border-[#F2ECE1]/14 bg-[#111216] p-5 sm:p-6";
+
+  const handleScopeSwitch = (next: "year" | "all") => {
+    onChangeScope(next);
+    setSelectedRatingKey(null);
+    setSelectedLogYear("all");
+    setYearGalleryTab("all");
+    setGalleryPage(0);
+    setLogPage(0);
+  };
+
+  return (
+    <div className="relative min-h-screen bg-[#0E0F12] px-4 py-6 sm:px-6 sm:py-8 md:px-10">
+      {/* Subtle warm top projector wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-56 opacity-60"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255,128,0,0.09) 0%, transparent 72%)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl">
+        {/* Top 35mm archival sprocket rail */}
+        <div className="sprocket-rail-x mb-5 opacity-45" aria-hidden="true" />
+
+        {/* ================= DOSSIER HEADER (z-40 so LanguageSwitcher never gets clipped) ================= */}
+        <header className="relative z-40 flex flex-col justify-between gap-5 border-b border-[#F2ECE1]/16 pb-6 lg:flex-row lg:items-end">
+          <div className="flex items-start gap-4">
+            {/* Viewfinder-framed Member Avatar */}
+            <div className="relative hidden shrink-0 p-1.5 sm:block">
+              <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-[#F2ECE1]/45" />
+              <span className="pointer-events-none absolute top-0 right-0 h-2.5 w-2.5 border-t border-r border-[#F2ECE1]/45" />
+              <span className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-2.5 border-b border-l border-[#F2ECE1]/45" />
+              <span className="pointer-events-none absolute right-0 bottom-0 h-2.5 w-2.5 border-r border-b border-[#F2ECE1]/45" />
+              <PersonAvatar
+                name={payload.profile.displayName}
+                photoUrl={payload.profile.avatarUrl}
+                size="h-14 w-14"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <p className="font-mono-tech text-[10px] font-bold tracking-[0.24em] text-[#FF8000] uppercase">
+                {en.dashboard.overviewEyebrow} · @{payload.profile.username.toUpperCase()}
+              </p>
+              <h1
+                className={`font-display mt-1 text-[#F2ECE1] ${
+                  isWideScript
+                    ? "text-3xl leading-snug sm:text-5xl"
+                    : "text-4xl leading-none sm:text-6xl"
+                }`}
+              >
+                {localizedOwner ? (
+                  localizedOwner.accentFirst && localizedOwner.prefix ? (
+                    <>
+                      <span className={`text-[#FF8000] ${isWideScript ? "font-semibold" : "italic"}`}>
+                        {localizedOwner.prefix}
+                      </span>{" "}
+                      {localizedOwner.main}
+                    </>
+                  ) : (
+                    <>
+                      {localizedOwner.main}
+                      <span className={`text-[#FF8000] ${isWideScript ? "font-semibold" : "italic"}`}>
+                        {localizedOwner.accent}
+                      </span>
+                    </>
+                  )
+                ) : (
+                  <>
+                    {payload.profile.displayName}
+                    <span className={`text-[#FF8000] ${isWideScript ? "font-semibold" : "italic"}`}>
+                      {" "}· {scope === "all" ? en.dashboard.scopeAll : stats.scopeLabel}
+                    </span>
+                  </>
+                )}
+              </h1>
+              {payload.profile.bio && (
+                <p className="font-review mt-1.5 max-w-xl text-xs leading-relaxed text-[#F2ECE1]/60 sm:text-sm">
+                  {payload.profile.bio}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Crisp Architectural Controls Bar */}
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageSwitcher />
+
+            {payload.hasFullArchive && (
+              <div className="inline-flex rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => handleScopeSwitch("year")}
+                  className={`rounded-[3px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                    scope === "year"
+                      ? "bg-[#F2ECE1] text-[#141414]"
+                      : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                  }`}
+                >
+                  {en.dashboard.scope2026}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleScopeSwitch("all")}
+                  className={`rounded-[3px] px-3 py-1.5 text-xs font-bold transition-colors ${
+                    scope === "all"
+                      ? "bg-[#F2ECE1] text-[#141414]"
+                      : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                  }`}
+                >
+                  {en.dashboard.scopeAll}
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onReplayStory}
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#F2ECE1]/20 bg-[#111216] px-3.5 py-2 text-xs font-semibold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000]"
+            >
+              <Play className="h-3.5 w-3.5" />
+              {en.dashboard.replayStory}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenExport}
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#FF8000] px-3.5 py-2 text-xs font-bold text-[#0E0F12] transition-colors hover:bg-[#ff9933]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {en.dashboard.exportCard}
+            </button>
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#F2ECE1]/15 px-3 py-2 text-xs text-[#F2ECE1]/65 transition-colors hover:border-[#F2ECE1]/35 hover:text-[#F2ECE1]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {en.dashboard.newReel}
+            </button>
+          </div>
+        </header>
+
+        {/* Live All-Time TMDB Enrichment Progress Banner */}
+        {allTimeProgress && (
+          <div className="mt-4 flex items-center justify-between gap-3 border-l-2 border-[#40BCF4] bg-[#111216] px-4 py-2.5 text-xs text-[#F2ECE1]/80">
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#40BCF4]" />
+              {extra.enrichingAllTime}…
+            </span>
+            <span className="font-mono-tech text-[10px] font-bold text-[#40BCF4]">
+              {allTimeProgress.done} / {allTimeProgress.total}
+            </span>
+          </div>
+        )}
+
+        {/* Warnings */}
+        {payload.warnings.length > 0 && (
+          <div className="mt-4 flex items-start gap-3 border-l-2 border-[#FF8000] bg-[#111216] px-4 py-3 text-xs leading-relaxed text-[#ffd2a6]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8000]" />
+            <div className="space-y-1">
+              {payload.warnings.map((w, i) => (
+                <p key={i}>{w}</p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= BOX-OFFICE LEDGER ROW (TicketCard stamp header fixed!) ================= */}
+        <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <TicketCard
+            className="lg:col-span-3"
+            headerLeft="BOX OFFICE · TOTAL"
+            stampText={scope === "all" ? "ALL TIME" : String(payload.year)}
+            showBarcode
+          >
+            <div className="px-5 py-4">
+              <p className="font-mono-tech text-[9.5px] font-bold tracking-[0.18em] text-[#57524A] uppercase">
+                {en.dashboard.statsFilms}
+              </p>
+              <p className="font-display mt-1 text-6xl leading-none text-[#141414]">
+                {stats.totalFilms}
+              </p>
+              <p className="font-mono-tech mt-1.5 text-[10.5px] font-semibold text-[#57524A]">
+                ~{stats.avgPerWeek} {en.story.units.perWeek}
+              </p>
+            </div>
+          </TicketCard>
+
+          {/* Unified 4-Column Archival Film Stock Ledger */}
+          <div className="grid grid-cols-2 divide-x divide-y divide-[#F2ECE1]/12 rounded-[6px] border border-[#F2ECE1]/15 bg-[#111216] sm:grid-cols-4 sm:divide-y-0 lg:col-span-9">
+            <div className="flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+                  {en.dashboard.statsAvgRating}
+                </p>
+                <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">01</span>
+              </div>
+              <p className="font-display mt-2 text-5xl leading-none text-[#FF8000] sm:text-[3.4rem]">
+                {stats.avgRating !== null ? stats.avgRating.toFixed(2) : "—"}
+              </p>
+              <div className="mt-2">
+                <p className="truncate text-xs font-bold text-[#F2ECE1]/85">
+                  {localizedPersona.title}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-snug text-[#F2ECE1]/48">
+                  {localizedPersona.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+                  {en.story.units.reviews}
+                </p>
+                <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">02</span>
+              </div>
+              <p className="font-display mt-2 text-5xl leading-none text-[#FFD859] sm:text-[3.4rem]">
+                {stats.reviewCount}
+              </p>
+              <p className="mt-2 truncate text-xs text-[#F2ECE1]/60">
+                {stats.totalFilms > 0
+                  ? `${Math.round((stats.reviewCount / stats.totalFilms) * 100)}% ${en.story.units.ofDiary}`
+                  : "—"}
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+                  {en.dashboard.statsRewatches}
+                </p>
+                <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">03</span>
+              </div>
+              <p className="font-display mt-2 text-5xl leading-none text-[#00E054] sm:text-[3.4rem]">
+                {stats.rewatches}
+              </p>
+              <p className="mt-2 truncate text-xs text-[#F2ECE1]/60">
+                {stats.uniqueFilms} {en.story.units.films}
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-between p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+                  {en.dashboard.statsRuntime}
+                </p>
+                <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">04</span>
+              </div>
+              <p className="font-display mt-2 text-5xl leading-none text-[#40BCF4] sm:text-[3.4rem]">
+                {stats.totalHours > 0 ? `${stats.totalHours}h` : "—"}
+              </p>
+              <p className="mt-2 truncate text-xs text-[#F2ECE1]/60">
+                {stats.totalDays > 0 ? `${stats.totalDays} ${en.story.units.days}` : "—"}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= YEAR-OVER-YEAR COMPARISON STRIP (2026 vs 2025) ================= */}
+        {yoyComparison && (
+          <section className="mt-4 overflow-hidden rounded-[6px] border border-[#F2ECE1]/14 bg-[#111216]">
+            <div className="flex items-center justify-between border-b border-[#F2ECE1]/10 px-4 py-2">
+              <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#40BCF4] uppercase">
+                {extra.yoyEyebrow} · {payload.year} {extra.yoyVs} {prevYear}
+              </span>
+              <span className="font-mono-tech text-[9px] tracking-[0.16em] text-[#F2ECE1]/45">
+                {prevYear}: {yoyComparison.prevCount} {en.story.units.films}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 divide-x divide-[#F2ECE1]/10 px-2 py-2.5 text-center sm:px-4">
+              <div className="px-2">
+                <p className="font-mono-tech text-[8.5px] tracking-[0.14em] text-[#F2ECE1]/48 uppercase">
+                  {en.dashboard.statsFilms}
+                </p>
+                <p
+                  className={`font-display mt-0.5 text-2xl leading-none sm:text-3xl ${
+                    yoyComparison.countDelta >= 0 ? "text-[#00E054]" : "text-[#FF8000]"
+                  }`}
+                >
+                  {yoyComparison.countDelta >= 0
+                    ? `+${yoyComparison.countDelta}`
+                    : yoyComparison.countDelta}
+                </p>
+              </div>
+              <div className="px-2">
+                <p className="font-mono-tech text-[8.5px] tracking-[0.14em] text-[#F2ECE1]/48 uppercase">
+                  {en.dashboard.statsAvgRating}
+                </p>
+                <p
+                  className={`font-display mt-0.5 text-2xl leading-none sm:text-3xl ${
+                    (yoyComparison.avgDelta ?? 0) >= 0 ? "text-[#00E054]" : "text-[#FF8000]"
+                  }`}
+                >
+                  {yoyComparison.avgDelta !== null
+                    ? `${yoyComparison.avgDelta >= 0 ? "+" : ""}${yoyComparison.avgDelta.toFixed(2)}★`
+                    : "—"}
+                </p>
+              </div>
+              <div className="px-2">
+                <p className="font-mono-tech text-[8.5px] tracking-[0.14em] text-[#F2ECE1]/48 uppercase">
+                  {en.dashboard.statsRewatches}
+                </p>
+                <p
+                  className={`font-display mt-0.5 text-2xl leading-none sm:text-3xl ${
+                    yoyComparison.rewatchDelta >= 0 ? "text-[#40BCF4]" : "text-[#FF8000]"
+                  }`}
+                >
+                  {yoyComparison.rewatchDelta >= 0
+                    ? `+${yoyComparison.rewatchDelta}`
+                    : yoyComparison.rewatchDelta}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ================= 35MM HIGHLIGHT CONTACT-STRIP ================= */}
+        {highlightStrip.length > 0 && (
+          <section className="mt-5 overflow-hidden rounded-[6px] border border-[#F2ECE1]/14 bg-[#0B0C0F]">
+            <div className="flex items-center justify-between border-b border-[#F2ECE1]/10 bg-[#111216] px-4 py-2">
+              <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#FF8000] uppercase">
+                {extra.highlightReel}
+              </span>
+              <span className="font-mono-tech text-[9px] tracking-[0.18em] text-[#F2ECE1]/40">
+                KODAK 5219 · {scope === "all" ? "ARCHIVE" : payload.year}
+              </span>
+            </div>
+            <div className="sprocket-rail-x mx-3 mt-2 opacity-30" aria-hidden="true" />
+            <div className="grid grid-cols-4 gap-2.5 px-3.5 py-3 sm:grid-cols-8 sm:gap-3 sm:px-4">
+              {highlightStrip.map((film, i) => {
+                const hasReview = Boolean(cleanReviewText(film.review));
+                return (
+                  <button
+                    key={`strip-${film.id}-${i}`}
+                    type="button"
+                    onClick={() => setSelectedFilm(film)}
+                    className="group min-w-0 text-left focus:outline-none"
+                  >
+                    <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
+                      <PosterThumb
+                        title={film.title}
+                        year={film.year}
+                        posterUrl={film.posterUrl}
+                        index={i}
+                        className="border-[#F2ECE1]/18 group-hover:border-[#FF8000]"
+                      />
+                      {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
+                    </div>
+                    <p className="mt-1.5 truncate text-[10px] font-semibold text-[#F2ECE1]/88 group-hover:text-[#FF8000]">
+                      {film.title}
+                    </p>
+                    <p className="font-mono-tech text-[8.5px] text-[#FF8000]">
+                      {String(i + 1).padStart(2, "0")}A{" "}
+                      <span className="text-[#00E054]">{formatStars(film.rating)}</span>
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="sprocket-rail-x mx-3 mb-2 opacity-30" aria-hidden="true" />
+          </section>
+        )}
+
+        {/* ================= PLATE 01 & 02: RATINGS BALLOT + MONTHLY EXPOSURE ================= */}
+        <section className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className={`${plateClass} lg:col-span-7`}>
+            <PlateHeader
+              code="PLATE 01 · RATINGS"
+              icon={<Star className="h-3 w-3 fill-[#FF8000] text-[#FF8000]" />}
+              title={en.dashboard.ratingsTitle}
+              sub={en.dashboard.ratingsSub}
+              isWideScript={isWideScript}
+              right={
+                selectedRatingKey !== null ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedRatingKey(null);
+                      setLogPage(0);
+                    }}
+                    className="font-mono-tech inline-flex items-center gap-1 rounded-[3px] border border-[#FF8000]/60 bg-[#FF8000]/15 px-2.5 py-1 text-[10.5px] font-semibold text-[#FF8000]"
+                  >
+                    <X className="h-3 w-3" />
+                    {en.dashboard.clearFilter} ({activeRatingLabel})
+                  </button>
+                ) : undefined
+              }
+            />
+
+            <div className="space-y-1.5">
+              {stats.ratingBuckets.map((bucket) => {
+                const widthPct = (bucket.count / maxRatingCount) * 100;
+                const isSelected = selectedRatingKey === bucket.key;
+                const isPeak = stats.modeRating?.key === bucket.key && bucket.count > 0;
+                return (
+                  <button
+                    key={bucket.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedRatingKey(isSelected ? null : bucket.key);
+                      setLogPage(0);
+                    }}
+                    className={`group flex w-full items-center gap-3 rounded-[4px] px-2.5 py-1.5 text-left transition-all ${
+                      isSelected
+                        ? "bg-[#FF8000]/15 ring-1 ring-[#FF8000]"
+                        : "hover:bg-[#F2ECE1]/5"
+                    }`}
+                  >
+                    <span
+                      className={`font-mono-tech w-14 text-xs font-bold ${
+                        isSelected || isPeak ? "text-[#FF8000]" : "text-[#F2ECE1]/80"
+                      }`}
+                    >
+                      {bucket.label}
+                    </span>
+                    <div className="h-3.5 flex-1 overflow-hidden rounded-[2px] bg-[#F2ECE1]/8">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{
+                          width: `${bucket.count > 0 ? Math.max(1.5, widthPct) : 0}%`,
+                        }}
+                        transition={{ duration: 0.45 }}
+                        className={`h-full rounded-[2px] ${
+                          isSelected
+                            ? "bg-[#FF8000]"
+                            : isPeak
+                            ? "bg-[#FF8000]/85"
+                            : bucket.value === null
+                            ? "bg-[#F2ECE1]/30"
+                            : "bg-[#00E054]/75 group-hover:bg-[#00E054]"
+                        }`}
+                      />
+                    </div>
+                    <span className="font-mono-tech w-20 text-right text-[11px] text-[#F2ECE1]/70">
+                      <strong className="text-[#F2ECE1]">{bucket.count}</strong> ({bucket.percentage}%)
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={`${plateClass} flex flex-col justify-between lg:col-span-5`}>
+            <PlateHeader
+              code="PLATE 02 · RHYTHM"
+              title={en.dashboard.monthlyTitle}
+              sub={
+                stats.peakMonths.length > 0
+                  ? `${en.story.slides.peakMonthPrefix} ${stats.peakMonths
+                      .map((m) => shortMonths[m.monthIndex])
+                      .join(" & ")} (${stats.peakMonths[0].count})`
+                  : undefined
+              }
+              isWideScript={isWideScript}
+            />
+            <div className="mt-4 flex h-56 items-end justify-between gap-1.5">
+              {stats.monthlyBuckets.map((m) => {
+                const pct = (m.count / maxMonthCount) * 100;
+                const isPeak =
+                  stats.peakMonths.some((p) => p.monthIndex === m.monthIndex) && m.count > 0;
+                return (
+                  <div
+                    key={m.shortLabel}
+                    className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                    title={`${shortMonths[m.monthIndex]}: ${m.count} ${en.story.units.films}`}
+                  >
+                    <span className="font-mono-tech text-[9px] text-[#F2ECE1]/60">
+                      {m.count > 0 ? m.count : ""}
+                    </span>
+                    <div
+                      style={{ height: `${Math.max(m.count > 0 ? 8 : 2, pct)}%` }}
+                      className={`w-full rounded-t-[2px] ${
+                        isPeak
+                          ? "bg-[#FF8000]"
+                          : m.count > 0
+                          ? "bg-[#F2ECE1]/70"
+                          : "bg-[#F2ECE1]/10"
+                      }`}
+                    />
+                    <span className="font-mono-tech text-[8px] text-[#F2ECE1]/45 sm:text-[9px]">
+                      {shortMonths[m.monthIndex]}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= PLATE 03: GENRES, COUNTRIES & DIRECTORS ================= */}
+        {stats.topGenres.length > 0 || stats.topCountries.length > 0 ? (
+          <section className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {stats.topGenres.length > 0 && (
+              <div className={plateClass}>
+                <PlateHeader
+                  code="INDEX 01 · GENRES"
+                  icon={<Clapperboard className="h-3 w-3 text-[#FF8000]" />}
+                  title={en.dashboard.genresTitle}
+                  isWideScript={isWideScript}
+                />
+                <div className="space-y-2.5">
+                  {stats.topGenres.map((g, i) => (
+                    <div key={g.name} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-semibold text-[#F2ECE1]">{g.name}</span>
+                        <span className="font-mono-tech text-[#F2ECE1]/60">
+                          {g.count} · {g.percentage}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-[2px] bg-[#F2ECE1]/10">
+                        <div
+                          style={{
+                            width: `${Math.max(2, (g.count / stats.topGenres[0].count) * 100)}%`,
+                          }}
+                          className={`h-full rounded-[2px] ${
+                            i === 0 ? "bg-[#FF8000]" : "bg-[#40BCF4]"
+                          }`}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stats.topCountries.length > 0 && (
+              <div className={plateClass}>
+                <PlateHeader
+                  code="INDEX 02 · PASSPORT"
+                  icon={<Globe className="h-3 w-3 text-[#40BCF4]" />}
+                  title={en.dashboard.countriesTitle}
+                  isWideScript={isWideScript}
+                />
+                <div className="space-y-2.5">
+                  {stats.topCountries.map((c, i) => (
+                    <div key={c.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="flex items-center gap-2 font-semibold text-[#F2ECE1]">
+                          <CountryFlag country={c.name} className="h-4 w-6 rounded-[2px]" />
+                          {c.name}
+                        </span>
+                        <span className="font-mono-tech text-[#F2ECE1]/60">
+                          {c.count} · {c.percentage}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-[2px] bg-[#F2ECE1]/10">
+                        <div
+                          style={{
+                            width: `${Math.max(2, (c.count / stats.topCountries[0].count) * 100)}%`,
+                            background: getCountryBarBackground(c.name, i),
+                          }}
+                          className="h-full rounded-[2px]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stats.topDirectors.length > 0 && (
+              <div className={plateClass}>
+                <PlateHeader
+                  code="INDEX 03 · AUTEURS"
+                  icon={<Video className="h-3 w-3 text-[#00E054]" />}
+                  title={en.dashboard.directorsTitle}
+                  isWideScript={isWideScript}
+                />
+                <ol className="divide-y divide-[#F2ECE1]/10">
+                  {stats.topDirectors.map((d, i) => (
+                    <li
+                      key={d.name}
+                      className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#FF8000]">
+                          0{i + 1}
+                        </span>
+                        <PersonAvatar name={d.name} photoUrl={d.photoUrl} size="h-7 w-7" />
+                        <span className="truncate font-semibold text-[#F2ECE1]">{d.name}</span>
+                      </span>
+                      <span className="font-mono-tech ml-2 shrink-0 text-xs text-[#F2ECE1]/60">
+                        {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </section>
+        ) : (
+          <div className="mt-5 flex items-center gap-2.5 rounded-[6px] border border-[#F2ECE1]/14 bg-[#111216] px-4 py-3 text-xs text-[#F2ECE1]/60">
+            <Info className="h-4 w-4 shrink-0 text-[#40BCF4]" />
+            <span>{en.dashboard.tmdbHint}</span>
+          </div>
+        )}
+
+        {/* ================= PLATE 04: CAST CALL SHEET ================= */}
+        {(stats.topActors.length > 0 || stats.topActresses.length > 0) && (
+          <section className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {stats.topActors.length > 0 && (
+              <div className={plateClass}>
+                <PlateHeader
+                  code="CALL SHEET · ACTORS"
+                  icon={<Users className="h-3 w-3 text-[#40BCF4]" />}
+                  title={en.dashboard.actorsTitle}
+                  isWideScript={isWideScript}
+                />
+                <ol className="divide-y divide-[#F2ECE1]/10">
+                  {stats.topActors.map((actor, i) => (
+                    <li
+                      key={actor.name}
+                      className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#40BCF4]">
+                          0{i + 1}
+                        </span>
+                        <PersonAvatar name={actor.name} photoUrl={actor.photoUrl} />
+                        <span className="truncate font-semibold text-[#F2ECE1]">{actor.name}</span>
+                      </span>
+                      <span className="font-mono-tech ml-2 shrink-0 text-xs text-[#F2ECE1]/60">
+                        {actor.count}{" "}
+                        {actor.count === 1 ? en.story.units.film : en.story.units.films}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {stats.topActresses.length > 0 && (
+              <div className={plateClass}>
+                <PlateHeader
+                  code="CALL SHEET · ACTRESSES"
+                  icon={<Users className="h-3 w-3 text-[#FF8000]" />}
+                  title={en.dashboard.actressesTitle}
+                  isWideScript={isWideScript}
+                />
+                <ol className="divide-y divide-[#F2ECE1]/10">
+                  {stats.topActresses.map((actress, i) => (
+                    <li
+                      key={actress.name}
+                      className="flex items-center justify-between py-2 text-sm first:pt-0 last:pb-0"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#FF8000]">
+                          0{i + 1}
+                        </span>
+                        <PersonAvatar name={actress.name} photoUrl={actress.photoUrl} />
+                        <span className="truncate font-semibold text-[#F2ECE1]">
+                          {actress.name}
+                        </span>
+                      </span>
+                      <span className="font-mono-tech ml-2 shrink-0 text-xs text-[#F2ECE1]/60">
+                        {actress.count}{" "}
+                        {actress.count === 1 ? en.story.units.film : en.story.units.films}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* ================= PLATE 05: WATCHED IN 2026 (+ 2026 THEATRICAL FILTER) OR ALL-TIME GALLERY ================= */}
+        {(() => {
+          const isAllTimeGallery = scope === "all";
+          const hasTheaterTags = !isAllTimeGallery && stats.theaterFilms.length > 0;
+          const theatricalSubset = hasTheaterTags
+            ? stats.theaterFilms
+            : stats.currentYearReleases;
+          const canToggleTheatrical = !isAllTimeGallery && theatricalSubset.length > 0;
+          const showingTheatricalOnly = canToggleTheatrical && yearGalleryTab === "theatrical";
+
+          const films = showingTheatricalOnly ? theatricalSubset : allTimeUniqueFilms;
+          if (films.length === 0) return null;
+
+          const totalPages = Math.max(1, Math.ceil(films.length / galleryPageSize));
+          const safePage = Math.min(galleryPage, totalPages - 1);
+          const pageFilms = films.slice(
+            safePage * galleryPageSize,
+            safePage * galleryPageSize + galleryPageSize
+          );
+
+          const goPage = (next: number) => {
+            const clamped = Math.max(0, Math.min(totalPages - 1, next));
+            if (clamped === safePage) return;
+            setGalleryDir(clamped > safePage ? 1 : -1);
+            setGalleryPage(clamped);
+          };
+
+          const title = isAllTimeGallery
+            ? extra.allTimeGalleryTitle
+            : showingTheatricalOnly
+              ? hasTheaterTags
+                ? en.dashboard.theatersTitle
+                : en.dashboard.releasesTitle
+              : extra.watchedYearTitle;
+
+          return (
+            <section className={`mt-5 ${plateClass}`}>
+              <PlateHeader
+                code={
+                  isAllTimeGallery
+                    ? "PLATE 05 · ALL-TIME ARCHIVE"
+                    : showingTheatricalOnly
+                      ? "PLATE 05 · MARQUEE"
+                      : `PLATE 05 · ${payload.year} GALLERY`
+                }
+                icon={<Ticket className="h-3 w-3 text-[#FF8000]" />}
+                title={title}
+                isWideScript={isWideScript}
+                right={
+                  <div className="flex flex-wrap items-center gap-2">
+                    {canToggleTheatrical && (
+                      <div className="inline-flex rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setYearGalleryTab("all");
+                            setGalleryPage(0);
+                          }}
+                          className={`rounded-[3px] px-2.5 py-1 text-[10.5px] font-bold transition-colors ${
+                            yearGalleryTab === "all"
+                              ? "bg-[#F2ECE1] text-[#141414]"
+                              : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                          }`}
+                        >
+                          {extra.tabAllWatched} ({allTimeUniqueFilms.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setYearGalleryTab("theatrical");
+                            setGalleryPage(0);
+                          }}
+                          className={`rounded-[3px] px-2.5 py-1 text-[10.5px] font-bold transition-colors ${
+                            yearGalleryTab === "theatrical"
+                              ? "bg-[#FF8000] text-[#0E0F12]"
+                              : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                          }`}
+                        >
+                          {hasTheaterTags ? en.dashboard.theatersTitle : extra.tabTheatrical} (
+                          {theatricalSubset.length})
+                        </button>
+                      </div>
+                    )}
+                    {!canToggleTheatrical && (
+                      <span className="font-mono-tech text-xs font-bold text-[#FF8000]">
+                        {films.length}{" "}
+                        {films.length === 1 ? en.story.units.film : en.story.units.films}
+                      </span>
+                    )}
+                    {totalPages > 1 && (
+                      <div className="inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] p-0.5">
+                        <button
+                          type="button"
+                          disabled={safePage === 0}
+                          onClick={() => goPage(safePage - 1)}
+                          aria-label="Previous page"
+                          className="flex h-6 w-6 items-center justify-center rounded-[3px] text-[#F2ECE1] transition-colors hover:bg-[#F2ECE1]/10 hover:text-[#FF8000] disabled:opacity-25"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="font-mono-tech min-w-[46px] text-center text-[10px] font-bold text-[#F2ECE1]/80 tabular-nums">
+                          {safePage + 1} / {totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages - 1}
+                          onClick={() => goPage(safePage + 1)}
+                          aria-label="Next page"
+                          className="flex h-6 w-6 items-center justify-center rounded-[3px] text-[#F2ECE1] transition-colors hover:bg-[#F2ECE1]/10 hover:text-[#FF8000] disabled:opacity-25"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                }
+              />
+
+              {/* Swipeable 2-row paged poster stage */}
+              <div
+                onTouchStart={(e) => {
+                  const t = e.touches[0];
+                  swipeStartRef.current = { x: t.clientX, y: t.clientY };
+                }}
+                onTouchEnd={(e) => {
+                  const start = swipeStartRef.current;
+                  swipeStartRef.current = null;
+                  if (!start || totalPages <= 1) return;
+                  const t = e.changedTouches[0];
+                  const dx = t.clientX - start.x;
+                  const dy = t.clientY - start.y;
+                  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    if (dx < 0 && safePage < totalPages - 1) goPage(safePage + 1);
+                    if (dx > 0 && safePage > 0) goPage(safePage - 1);
+                  }
+                }}
+                className="overflow-hidden"
+              >
+                <AnimatePresence mode="wait" initial={false} custom={galleryDir}>
+                  <motion.div
+                    key={`${scope}-${yearGalleryTab}-gallery-p-${safePage}`}
+                    custom={galleryDir}
+                    initial={{ opacity: 0, x: galleryDir >= 0 ? 28 : -28 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: galleryDir >= 0 ? -28 : 28 }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-3.5"
+                  >
+                    {pageFilms.map((film, i) => {
+                      const hasReview = Boolean(cleanReviewText(film.review));
+                      return (
+                        <button
+                          key={`${film.id}-${i}`}
+                          type="button"
+                          onClick={() => setSelectedFilm(film)}
+                          className="group min-w-0 text-left focus:outline-none"
+                        >
+                          <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
+                            <PosterThumb
+                              title={film.title}
+                              year={film.year}
+                              posterUrl={film.posterUrl}
+                              index={safePage * galleryPageSize + i}
+                              className="group-hover:border-[#FF8000]"
+                            />
+                            {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
+                          </div>
+                          <p className="mt-1.5 truncate text-xs font-semibold text-[#F2ECE1] group-hover:text-[#FF8000]">
+                            {film.title}
+                          </p>
+                          <p className="font-mono-tech flex items-center justify-between gap-1 text-[10px]">
+                            <span className="text-[#00E054]">{formatStars(film.rating)}</span>
+                            {film.year ? (
+                              <span className="text-[#F2ECE1]/40">{film.year}</span>
+                            ) : null}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Compact Bottom Pager Bar */}
+              {totalPages > 1 && (
+                <div className="mt-4 flex items-center justify-between border-t border-[#F2ECE1]/10 pt-3">
+                  <button
+                    type="button"
+                    disabled={safePage === 0}
+                    onClick={() => goPage(safePage - 1)}
+                    className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] px-3 py-1.5 text-[10.5px] font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    PREV
+                  </button>
+
+                  <span className="font-mono-tech text-[10px] font-bold tracking-[0.16em] text-[#F2ECE1]/55 tabular-nums">
+                    {extra.pageLabel} {safePage + 1} / {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages - 1}
+                    onClick={() => goPage(safePage + 1)}
+                    className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] px-3 py-1.5 text-[10.5px] font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] disabled:opacity-30"
+                  >
+                    NEXT
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {showingTheatricalOnly && !hasTheaterTags && (
+                <p className="font-mono-tech mt-3 text-[10px] text-[#F2ECE1]/45">
+                  {en.story.slides.releasesSub}
+                </p>
+              )}
+            </section>
+          );
+        })()}
+
+        {/* ================= PLATE 06: REWATCHES & PROFILE TOP 4 ================= */}
+        <section className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {stats.mostRewatched.length > 0 && (
+            <div
+              className={`${plateClass} ${
+                payload.profile.favorites.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
+              }`}
+            >
+              <PlateHeader
+                code="PLATE 06 · REPLAYS"
+                icon={<Repeat className="h-3 w-3 text-[#40BCF4]" />}
+                title={en.dashboard.rewatchesTitle}
+                isWideScript={isWideScript}
+                right={
+                  <span className="font-mono-tech text-xs font-bold text-[#40BCF4]">
+                    {stats.mostRewatched.length}{" "}
+                    {stats.mostRewatched.length === 1 ? en.story.units.film : en.story.units.films}
+                  </span>
+                }
+              />
+              <ol className="divide-y divide-[#F2ECE1]/10">
+                {stats.mostRewatched.slice(0, 8).map((item, i) => {
+                  const hasReview = Boolean(cleanReviewText(item.film.review));
+                  return (
+                    <li key={item.film.id} className="first:pt-0 last:pb-0">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFilm(item.film)}
+                        className="flex w-full items-center justify-between gap-3 py-2 text-left text-sm transition-colors hover:bg-[#F2ECE1]/[0.03]"
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <span className="font-mono-tech w-5 shrink-0 text-[11px] font-bold text-[#40BCF4]">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-[#F2ECE1]">
+                              {item.film.title}
+                            </p>
+                            <p className="font-mono-tech flex items-center gap-1.5 text-[10px] text-[#F2ECE1]/50">
+                              <span>{item.film.year ?? "—"}</span>
+                              <span>·</span>
+                              <span className="text-[#00E054]">
+                                {formatStars(item.film.rating)}
+                              </span>
+                              {hasReview && (
+                                <span className="inline-flex items-center gap-0.5 text-[#FFD859]">
+                                  · <Quote className="h-2.5 w-2.5" /> {extra.reviewBadge}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </span>
+                        <span
+                          className={`font-mono-tech shrink-0 rounded-[3px] px-2 py-0.5 text-[10px] font-bold ${
+                            item.watchCount >= 2
+                              ? "bg-[#40BCF4] text-[#0E0F12]"
+                              : "border border-[#40BCF4]/40 text-[#40BCF4]"
+                          }`}
+                        >
+                          {item.watchCount >= 2 ? `×${item.watchCount}` : extra.tagRewatch}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
+
+          {payload.profile.favorites.length > 0 && (
+            <div
+              className={`${plateClass} ${
+                stats.mostRewatched.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
+              }`}
+            >
+              <PlateHeader
+                code="CORE FOUR · PROFILE"
+                title={en.dashboard.favoritesTitle}
+                sub={en.dashboard.favoritesSub}
+                isWideScript={isWideScript}
+              />
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+                {payload.profile.favorites.map((fav, i) => {
+                  const matchedEntry = entries.find(
+                    (e) =>
+                      e.title.toLowerCase() === fav.title.toLowerCase() &&
+                      (!fav.year || !e.year || e.year === fav.year)
+                  );
+                  const favFilm: FilmEntry = matchedEntry ?? {
+                    id: `fav-${i}-${fav.title}`,
+                    title: fav.title,
+                    year: fav.year,
+                    watchedDate: null,
+                    rating: null,
+                    rewatch: false,
+                    liked: true,
+                    review: null,
+                    posterUrl: fav.posterUrl ?? null,
+                  };
+                  const hasReview = Boolean(cleanReviewText(favFilm.review));
+                  return (
+                    <button
+                      key={`${fav.title}-${i}`}
+                      type="button"
+                      onClick={() => setSelectedFilm(favFilm)}
+                      className="group min-w-0 text-left focus:outline-none"
+                    >
+                      <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
+                        <PosterThumb
+                          title={fav.title}
+                          year={fav.year}
+                          posterUrl={fav.posterUrl}
+                          index={i}
+                          className="group-hover:border-[#FF8000]"
+                        />
+                        {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
+                      </div>
+                      <p className="mt-1.5 truncate text-xs font-semibold text-[#F2ECE1] group-hover:text-[#FF8000]">
+                        {fav.title}
+                      </p>
+                      {fav.year && (
+                        <p className="font-mono-tech text-[10px] text-[#F2ECE1]/45">{fav.year}</p>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ================= PLATE 07: FULL SCREENING LOG ARCHIVE (Year Tabs + Pagination + Mobile Cards) ================= */}
+        <section className={`mt-5 ${plateClass}`}>
+          <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[#F2ECE1]/12 pb-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono-tech mb-1 text-[8.5px] font-bold tracking-[0.2em] text-[#F2ECE1]/42 uppercase">
+                ARCHIVE LEDGER · {scope === "all" ? "ALL TIME" : payload.year}
+              </p>
+              <h2
+                className={`font-display text-[#F2ECE1] ${
+                  isWideScript ? "text-2xl leading-snug" : "text-3xl leading-none"
+                }`}
+              >
+                {en.dashboard.filmLogTitle}
+              </h2>
+              <p className="font-mono-tech mt-1 text-[11px] text-[#F2ECE1]/50">
+                {en.dashboard.showingPrefix}{" "}
+                {filteredFilms.length === 0
+                  ? "0"
+                  : `${safeLogPage * logPageSize + 1}–${Math.min(
+                      (safeLogPage + 1) * logPageSize,
+                      filteredFilms.length
+                    )}`}{" "}
+                {en.dashboard.of} {filteredFilms.length}
+                {activeRatingLabel ? ` · ${activeRatingLabel}` : ""}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {reviewedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnlyReviewed((v) => !v);
+                    setLogPage(0);
+                  }}
+                  className={`font-mono-tech inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-2 text-xs font-bold transition-colors ${
+                    onlyReviewed
+                      ? "border-[#FFD859] bg-[#FFD859] text-[#0E0F12]"
+                      : "border-[#F2ECE1]/18 bg-[#0B0C0F] text-[#FFD859] hover:border-[#FFD859]"
+                  }`}
+                >
+                  <Quote className="h-3 w-3" />
+                  {extra.withReviewOnly} ({reviewedCount})
+                </button>
+              )}
+              <div className="relative flex-1 sm:flex-none">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#F2ECE1]/40" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setLogPage(0);
+                  }}
+                  placeholder={en.dashboard.searchPlaceholder}
+                  className="w-full rounded-[4px] border border-[#F2ECE1]/18 bg-[#0B0C0F] py-2 pr-3 pl-8 text-xs text-[#F2ECE1] placeholder:text-[#F2ECE1]/35 focus:border-[#FF8000] focus:outline-none sm:w-52"
+                />
+              </div>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as "date" | "rating" | "title")}
+                className="rounded-[4px] border border-[#F2ECE1]/18 bg-[#0B0C0F] px-3 py-2 text-xs text-[#F2ECE1] focus:border-[#FF8000] focus:outline-none"
+              >
+                <option value="date">{en.dashboard.sortDate}</option>
+                <option value="rating">{en.dashboard.sortRating}</option>
+                <option value="title">{en.dashboard.sortTitle}</option>
+              </select>
+            </div>
+          </div>
+
+          {/* All Time Watch-Year Filter Bar (so you can immediately jump to 2025, 2024, Undated, etc.) */}
+          {scope === "all" && watchYearTabs.length > 1 && (
+            <div className="mb-4 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLogYear("all");
+                  setLogPage(0);
+                }}
+                className={`font-mono-tech rounded-[3px] border px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                  selectedLogYear === "all"
+                    ? "border-[#FF8000] bg-[#FF8000] text-[#0E0F12]"
+                    : "border-[#F2ECE1]/16 bg-[#0B0C0F] text-[#F2ECE1]/65 hover:border-[#F2ECE1]/35 hover:text-[#F2ECE1]"
+                }`}
+              >
+                {extra.allYears} ({entries.length})
+              </button>
+              {watchYearTabs.map((yt) => {
+                const active = selectedLogYear === yt.key;
+                return (
+                  <button
+                    key={yt.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedLogYear(yt.key);
+                      setLogPage(0);
+                    }}
+                    className={`font-mono-tech rounded-[3px] border px-2.5 py-1 text-[10px] font-bold transition-colors ${
+                      active
+                        ? "border-[#F2ECE1] bg-[#F2ECE1] text-[#141414]"
+                        : "border-[#F2ECE1]/14 bg-[#0B0C0F] text-[#F2ECE1]/60 hover:border-[#F2ECE1]/35 hover:text-[#F2ECE1]"
+                    }`}
+                  >
+                    {yt.label} ({yt.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Mobile Card List (Zero Horizontal Scroll!) */}
+          <div className="divide-y divide-[#F2ECE1]/10 md:hidden">
+            {visibleFilms.map((film, idx) => {
+              const hasReview = Boolean(cleanReviewText(film.review));
+              return (
+                <div
+                  key={`m-${film.id}-${idx}`}
+                  onClick={() => setSelectedFilm(film)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedFilm(film);
+                    }
+                  }}
+                  className="flex cursor-pointer items-start gap-3 py-3 transition-colors active:bg-[#F2ECE1]/[0.04]"
+                >
+                  <div className="w-10 shrink-0">
+                    <PosterThumb
+                      title={film.title}
+                      year={film.year}
+                      posterUrl={film.posterUrl}
+                      index={idx}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold leading-snug text-[#F2ECE1]">
+                        {film.title}
+                        {film.year ? (
+                          <span className="font-mono-tech ml-1.5 text-[10px] font-normal text-[#F2ECE1]/45">
+                            ({film.year})
+                          </span>
+                        ) : null}
+                      </p>
+                      <span className="shrink-0 text-xs font-bold text-[#00E054]">
+                        {film.rating !== null ? formatStars(film.rating) : "—"}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono-tech text-[10px] text-[#F2ECE1]/45">
+                        {film.watchedDate ? formatDateShort(film.watchedDate) : extra.undated}
+                      </span>
+                      {hasReview && (
+                        <span className="font-mono-tech inline-flex items-center gap-1 rounded-[2px] border border-[#FFD859]/50 bg-[#FFD859]/10 px-1.5 py-0.5 text-[8.5px] font-semibold text-[#FFD859]">
+                          <Quote className="h-2.5 w-2.5" />
+                          {extra.reviewBadge}
+                        </span>
+                      )}
+                      {film.rewatch && (
+                        <span className="font-mono-tech rounded-[2px] border border-[#40BCF4]/40 px-1.5 py-0.5 text-[8.5px] font-semibold text-[#40BCF4]">
+                          {extra.tagRewatch}
+                        </span>
+                      )}
+                      {film.liked && (
+                        <span className="font-mono-tech rounded-[2px] border border-[#FF8000]/45 px-1.5 py-0.5 text-[8.5px] font-semibold text-[#FF8000]">
+                          {extra.tagLiked}
+                        </span>
+                      )}
+                    </div>
+                    {film.review && (
+                      <p className="font-review mt-1 line-clamp-2 text-xs text-[#F2ECE1]/55">
+                        “{cleanReviewText(film.review)}”
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Editorial Table */}
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#F2ECE1]/14 font-mono-tech text-[10px] tracking-[0.16em] text-[#F2ECE1]/45 uppercase">
+                  <th className="py-2.5 pr-4">{extra.colDate}</th>
+                  <th className="py-2.5 pr-4">{extra.colTitle}</th>
+                  <th className="py-2.5 pr-4">{extra.colYear}</th>
+                  <th className="py-2.5 pr-4">{extra.colRating}</th>
+                  <th className="py-2.5">{extra.colTags}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2ECE1]/8">
+                {visibleFilms.map((film, idx) => {
+                  const hasReview = Boolean(cleanReviewText(film.review));
+                  return (
+                    <tr
+                      key={`d-${film.id}-${idx}`}
+                      onClick={() => setSelectedFilm(film)}
+                      className="cursor-pointer transition-colors hover:bg-[#F2ECE1]/[0.04]"
+                    >
+                      <td className="font-mono-tech whitespace-nowrap py-2.5 pr-4 text-[11px] text-[#F2ECE1]/55">
+                        {film.watchedDate ? formatDateShort(film.watchedDate) : "—"}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-7 shrink-0">
+                            <PosterThumb
+                              title={film.title}
+                              year={film.year}
+                              posterUrl={film.posterUrl}
+                              index={idx}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#F2ECE1]">{film.title}</p>
+                            {film.review && (
+                              <p className="font-review mt-0.5 line-clamp-1 max-w-md text-xs text-[#F2ECE1]/50">
+                                “{cleanReviewText(film.review)}”
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="font-mono-tech py-2.5 pr-4 text-xs text-[#F2ECE1]/55">
+                        {film.year ?? "—"}
+                      </td>
+                      <td className="whitespace-nowrap py-2.5 pr-4 text-xs font-bold text-[#00E054]">
+                        {film.rating !== null ? (
+                          formatStars(film.rating)
+                        ) : (
+                          <span className="text-[#F2ECE1]/35">{en.dashboard.unrated}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5">
+                        <div className="flex flex-wrap gap-1.5">
+                          {hasReview && (
+                            <span className="font-mono-tech inline-flex items-center gap-1 rounded-[2px] border border-[#FFD859]/50 bg-[#FFD859]/10 px-1.5 py-0.5 text-[9px] font-semibold text-[#FFD859]">
+                              <Quote className="h-2.5 w-2.5" />
+                              {extra.reviewBadge}
+                            </span>
+                          )}
+                          {film.rewatch && (
+                            <span className="font-mono-tech rounded-[2px] border border-[#40BCF4]/40 px-1.5 py-0.5 text-[9px] font-semibold text-[#40BCF4]">
+                              {extra.tagRewatch}
+                            </span>
+                          )}
+                          {film.liked && (
+                            <span className="font-mono-tech rounded-[2px] border border-[#FF8000]/45 px-1.5 py-0.5 text-[9px] font-semibold text-[#FF8000]">
+                              {extra.tagLiked}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {filteredFilms.length === 0 && (
+            <p className="py-10 text-center text-sm text-[#F2ECE1]/45">{extra.noMatch}</p>
+          )}
+
+          {/* Compact Page Controls — keeps Dashboard height sleek even with 500+ All-Time films */}
+          {totalLogPages > 1 && (
+            <div className="mt-4 flex items-center justify-between border-t border-[#F2ECE1]/12 pt-4">
+              <button
+                type="button"
+                disabled={safeLogPage === 0}
+                onClick={() => setLogPage((p) => Math.max(0, p - 1))}
+                className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/18 bg-[#0B0C0F] px-3.5 py-1.5 text-xs font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] disabled:opacity-30"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                PREV
+              </button>
+
+              <span className="font-mono-tech text-[11px] font-bold tracking-[0.14em] text-[#F2ECE1]/65 tabular-nums">
+                {extra.pageLabel} {safeLogPage + 1} / {totalLogPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={safeLogPage >= totalLogPages - 1}
+                onClick={() => setLogPage((p) => Math.min(totalLogPages - 1, p + 1))}
+                className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/18 bg-[#0B0C0F] px-3.5 py-1.5 text-xs font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] disabled:opacity-30"
+              >
+                NEXT
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </section>
+
+        <AttributionFooter variant="full" />
+      </div>
+
+      {/* Film Review Reader Modal */}
+      <AnimatePresence>
+        {selectedFilm && (
+          <FilmReviewModal
+            film={selectedFilm}
+            onClose={() => setSelectedFilm(null)}
+            extra={extra}
+            unratedLabel={en.dashboard.unrated}
+            isWideScript={isWideScript}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

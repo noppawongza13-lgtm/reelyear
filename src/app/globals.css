@@ -1,26 +1,680 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-film: #0e0f12;
+  --bg-elevated: #16181d;
+  --bg-card: #1b1e25;
+  --paper: #f2ece1;
+  --paper-dark: #e6dfd1;
+  --ink: #141414;
+  --ink-muted: #57524a;
+  --accent-orange: #ff8000;
+  --accent-green: #00e054;
+  --accent-cyan: #40bcf4;
+  --accent-red: #d93829;
+  --border-subtle: rgba(242, 236, 225, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-film);
+  --color-foreground: var(--paper);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-orange: var(--accent-orange);
+  --color-green: var(--accent-green);
+  --color-cyan: var(--accent-cyan);
+  --color-stamp: var(--accent-red);
+  --font-display: var(--font-display), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-sans), var(--font-thai), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: var(--bg-film);
+  color: var(--paper);
+  font-family: var(--font-sans), var(--font-thai), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), "Instrument Serif", Georgia, serif;
+  text-wrap: balance;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Fixed monospace for English brand wordmark & timecode so they never shift across locales */
+.font-brand-mono {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.font-review {
+  font-family: var(--font-sans), var(--font-thai), system-ui, sans-serif;
+}
+
+/* ============================================================================
+   Per-locale editorial typography & layout tuning
+   Gives each language authentic cinema typography and natural line wrapping.
+   ============================================================================ */
+
+/* Thai: Noto Serif Thai FIRST so Thai glyphs and numerals (2026) match in height & weight.
+   Tighten letter-spacing on Thai mono labels so floating vowels & tone marks never detach. */
+html[lang="th"] body {
+  font-family: var(--font-thai), var(--font-sans), system-ui, sans-serif;
+  line-height: 1.55;
+}
+html[lang="th"] .font-display {
+  font-family: var(--font-thai-display), var(--font-thai), Georgia, serif;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+}
+html[lang="th"] .font-mono-tech {
+  font-family: var(--font-thai), var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.03em;
+}
+
+/* Simplified Chinese: Noto Serif SC FIRST for uniform stroke weight on numerals + Hanzi */
+html[lang="zh"] body {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--font-sans), sans-serif;
+  line-height: 1.6;
+}
+html[lang="zh"] .font-display {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  line-height: 1.22;
+  letter-spacing: 0.01em;
+}
+html[lang="zh"] .font-mono-tech {
+  font-family: "Noto Sans SC", "PingFang SC", var(--font-mono), monospace;
+  letter-spacing: 0.06em;
+}
+
+/* Japanese: Shippori Mincho FIRST so numerals (2026) match Kanji/Kana baseline & proportion */
+html[lang="ja"] body {
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", var(--font-sans), sans-serif;
+  line-height: 1.62;
+  line-break: strict;
+}
+html[lang="ja"] .font-display {
+  font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  line-height: 1.24;
+  letter-spacing: 0.01em;
+}
+html[lang="ja"] .font-mono-tech {
+  font-family: "Noto Sans JP", var(--font-mono), monospace;
+  letter-spacing: 0.06em;
+}
+
+/* Korean: Gowun Batang FIRST + keep-all so words never break mid-syllable */
+html[lang="ko"] body {
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", var(--font-sans), sans-serif;
+  line-height: 1.56;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+html[lang="ko"] .font-display {
+  font-family: "Gowun Batang", "Batang", Georgia, serif;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+html[lang="ko"] .font-mono-tech {
+  font-family: "Noto Sans KR", var(--font-mono), monospace;
+  letter-spacing: 0.05em;
+}
+
+/* Russian: Cormorant Garamond (full Cyrillic editorial serif) + Inter (full Cyrillic UI) */
+html[lang="ru"] body {
+  font-family: var(--font-cyrillic-sans), "Inter", system-ui, sans-serif;
+  line-height: 1.5;
+}
+html[lang="ru"] .font-display {
+  font-family: var(--font-cyrillic-display), "Cormorant Garamond", Georgia, serif;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+}
+html[lang="ru"] .font-mono-tech {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.1em;
+}
+
+/* Romance languages (ES / FR / PT): slightly gentler display line-height for accented capitals & longer words */
+html[lang="es"] .font-display,
+html[lang="fr"] .font-display,
+html[lang="pt"] .font-display {
+  line-height: 1.04;
+}
+
+/* Subtle 35mm film grain texture (disabled on narrow mobile screens for 60 FPS GPU performance) */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+@media (max-width: 767px) {
+  .film-grain {
+    background-image: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 35mm sprocket holes rail */
+.sprocket-rail-x {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 10px,
+    rgba(242, 236, 225, 0.16) 10px,
+    rgba(242, 236, 225, 0.16) 24px,
+    transparent 24px,
+    transparent 36px
+  );
+  height: 10px;
+  border-radius: 2px;
+}
+
+.sprocket-rail-y {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 12px,
+    rgba(242, 236, 225, 0.14) 12px,
+    rgba(242, 236, 225, 0.14) 28px,
+    transparent 28px,
+    transparent 44px
+  );
+  width: 12px;
+}
+
+/* Ticket stub surface with perforated notches */
+.ticket-paper {
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image: radial-gradient(rgba(20, 20, 20, 0.03) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.ticket-perforation {
+  border-top: 2px dashed rgba(20, 20, 20, 0.22);
+}
+
+.ticket-notch-left,
+.ticket-notch-right {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background-color: var(--bg-film);
+  pointer-events: none;
+}
+
+.ticket-notch-left {
+  left: -12px;
+}
+
+.ticket-notch-right {
+  right: -12px;
+}
+
+/* Subtle ticket barcode */
+.ticket-barcode {
+  background-image: repeating-linear-gradient(
+    to right,
+    #141414 0px,
+    #141414 2px,
+    transparent 2px,
+    transparent 4px,
+    #141414 4px,
+    #141414 5px,
+    transparent 5px,
+    transparent 8px,
+    #141414 8px,
+    #141414 11px,
+    transparent 11px,
+    transparent 13px
+  );
+}
+
+/* Red cinema stamp */
+.cinema-stamp {
+  border: 2.5px solid var(--accent-red);
+  color: var(--accent-red);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  box-shadow: inset 0 0 0 1px rgba(217, 56, 41, 0.35);
+}
+
+/* Subtle shimmer sweep for final card */
+@keyframes ticketShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-shimmer {
+  animation: ticketShimmer 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+}
+
+/* Custom slim scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0e0f12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 236, 225, 0.18);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 236, 225, 0.32);
+}
+
+/* ===== Story player ===== */
+
+/* Progress / timer fill driven by CSS so it can pause via animation-play-state */
+@keyframes storyFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.story-fill {
+  width: 0%;
+  animation-name: storyFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Prevent long-press callouts / text selection while holding to pause */
+.no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The only areas allowed to scroll inside a story slide */
+.scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Cream ticket paper scrollbar (Theatrical Releases, Video Rental Slip) */
+.scroll-paper::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-paper::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+.scroll-paper::-webkit-scrollbar-thumb {
+  background: rgba(87, 82, 74, 0.3);
+  border-radius: 999px;
+  border: 1px solid rgba(242, 236, 225, 0.8);
+}
+.scroll-paper::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 56, 41, 0.65);
+}
+
+/* Dark 35mm film / lightbox scrollbar (Contact Sheet, Cast, Ratings, Reviews) */
+.scroll-dark::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-dark::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+.scroll-dark::-webkit-scrollbar-thumb {
+  background: rgba(255, 128, 0, 0.32);
+  border-radius: 999px;
+}
+.scroll-dark::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 128, 0, 0.68);
+}
+
+/* Firefox fallback without disabling ::-webkit-scrollbar in Chromium */
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-paper {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(87, 82, 74, 0.35) transparent;
+  }
+  .scroll-dark {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 128, 0, 0.38) transparent;
+  }
+}
+
+/* Clapperboard stripes */
+.clap-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #141414 0px,
+    #141414 16px,
+    #f2ece1 16px,
+    #f2ece1 32px
+  );
+}
+
+/* Running sprocket rail — GPU transform-composited (zero main-thread repaints) */
+@keyframes sprocketRun {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-36px, 0, 0);
+  }
+}
+
+.sprocket-run {
+  position: relative;
+  overflow: hidden;
+}
+
+.sprocket-run::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + 72px);
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 10px,
+    currentColor 10px,
+    currentColor 24px,
+    transparent 24px,
+    transparent 36px
+  );
+  animation: sprocketRun 0.55s linear infinite;
+  animation-play-state: inherit;
+  animation-direction: inherit;
+  will-change: transform;
+}
+
+/* ===== Projector loader ===== */
+@keyframes projectorFlicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  6% {
+    opacity: 0.82;
+  }
+  8% {
+    opacity: 0.97;
+  }
+  41% {
+    opacity: 0.9;
+  }
+  43% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.85;
+  }
+  73% {
+    opacity: 1;
+  }
+}
+
+.projector-flicker {
+  animation: projectorFlicker 1.4s steps(1, end) infinite;
+}
+
+@keyframes beamPulse {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  35% {
+    opacity: 0.65;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+.projector-beam {
+  animation: beamPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes scratchDrift {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  55% {
+    transform: translateX(36px);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+.film-scratch {
+  animation: scratchDrift 2.3s linear infinite;
+}
+
+.film-scratch-2 {
+  animation-duration: 3.1s;
+  animation-delay: 0.7s;
+}
+
+@keyframes filmRun {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.film-strip-run {
+  animation: filmRun 7s linear infinite;
+}
+
+@keyframes reelSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reel-spin {
+  animation: reelSpin 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projector-flicker,
+  .projector-beam,
+  .film-scratch,
+  .film-strip-run,
+  .reel-spin,
+  .sprocket-run,
+  .sprocket-run::before,
+  .sprocket-run-y,
+  .sprocket-run-y::before {
+    animation: none;
+  }
+}
+
+/* ===== Landing page living cinema effects (GPU transform-composited) ===== */
+@keyframes sprocketRunY {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -44px, 0);
+  }
+}
+
+.sprocket-run-y {
+  width: 12px;
+  overflow: hidden;
+}
+
+.sprocket-run-y::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 88px);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 12px,
+    rgba(242, 236, 225, 0.17) 12px,
+    rgba(242, 236, 225, 0.17) 28px,
+    transparent 28px,
+    transparent 44px
+  );
+  animation: sprocketRunY 1.35s linear infinite;
+  animation-play-state: inherit;
+  animation-direction: inherit;
+  will-change: transform;
+}
+
+@keyframes marqueeDrift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-marquee {
+  animation: marqueeDrift 32s linear infinite;
+}
+
+@keyframes beamSway {
+  0%,
+  100% {
+    transform: translateX(-50%) rotate(-3deg) scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translateX(-50%) rotate(3deg) scale(1.06);
+    opacity: 0.34;
+  }
+}
+
+.projector-sway {
+  animation: beamSway 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprocket-run-y,
+  .landing-marquee,
+  .projector-sway {
+    animation: none;
+  }
+}
+
+/* ===== Story slide bespoke cinema accents ===== */
+@keyframes marqueeBulb {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.cinema-bulb {
+  animation: marqueeBulb 1.8s ease-in-out infinite;
+}
+
+@keyframes slowOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lens-orbit {
+  animation: slowOrbit 18s linear infinite;
+}
+
+@keyframes gentleCardRock {
+  0%,
+  100% {
+    transform: perspective(900px) rotateX(2deg) rotateY(-3deg);
+  }
+  50% {
+    transform: perspective(900px) rotateX(-2deg) rotateY(3deg);
+  }
+}
+
+.ticket-float-3d {
+  animation: gentleCardRock 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-bulb,
+  .lens-orbit,
+  .ticket-float-3d {
+    animation: none;
+  }
+}
+
+/* ===== Mobile-WebKit-safe snapshot mode during PNG export ===== */
+.export-snapshot,
+.export-snapshot * {
+  animation: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+
+.export-snapshot .ticket-float-3d,
+.export-snapshot .export-flat-3d {
+  transform: none !important;
+}
+
+.export-snapshot .animate-shimmer {
+  display: none !important;
+}
+
+.export-snapshot .projector-sway {
+  filter: none !important;
+  transform: translateX(-50%) !important;
+  opacity: 0.2 !important;
+}
+
+.export-snapshot .export-clear-filter {
+  filter: none !important;
+  clip-path: none !important;
 }
