@@ -773,29 +773,36 @@ export function DashboardView({
             </div>
 
             {payload.hasFullArchive && (
-              <div className="col-span-2 grid grid-cols-2 rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5 sm:inline-flex sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => handleScopeSwitch("year")}
-                  className={`rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
-                    scope === "year"
-                      ? "bg-[#F2ECE1] text-[#141414]"
-                      : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
-                  }`}
-                >
-                  {en.dashboard.scope2026}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleScopeSwitch("all")}
-                  className={`rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
-                    scope === "all"
-                      ? "bg-[#F2ECE1] text-[#141414]"
-                      : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
-                  }`}
-                >
-                  {en.dashboard.scopeAll}
-                </button>
+              <div className="relative col-span-2 grid grid-cols-2 rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5 sm:inline-flex sm:w-auto">
+                {(
+                  [
+                    { id: "year", label: en.dashboard.scope2026 },
+                    { id: "all", label: en.dashboard.scopeAll },
+                  ] as const
+                ).map((item) => {
+                  const active = scope === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleScopeSwitch(item.id)}
+                      className={`relative z-10 rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
+                        active
+                          ? "text-[#141414]"
+                          : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="dashboard-scope-pill"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 -z-10 rounded-[3px] bg-[#F2ECE1]"
+                        />
+                      )}
+                      {item.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -851,6 +858,14 @@ export function DashboardView({
           </div>
         )}
 
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={scope}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
         {/* ================= BOX-OFFICE LEDGER ROW (TicketCard stamp header fixed!) ================= */}
         <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <TicketCard
@@ -2157,6 +2172,8 @@ export function DashboardView({
             </div>
           )}
         </section>
+          </motion.div>
+        </AnimatePresence>
 
         <AttributionFooter variant="full" />
       </div>
