@@ -125,7 +125,7 @@ function PlateHeader({
         </h2>
         {sub && <p className="mt-1 text-xs text-[#F2ECE1]/55">{sub}</p>}
       </div>
-      {right && <div className="shrink-0">{right}</div>}
+      {right && <div className="ml-auto shrink-0">{right}</div>}
     </div>
   );
 }
@@ -1032,7 +1032,7 @@ export function DashboardView({
                   sub={en.dashboard.favoritesSub}
                   isWideScript={isWideScript}
                 />
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="grid grid-cols-4 gap-2 sm:gap-3">
                   {payload.profile.favorites.map((fav, i) => {
                     const matchedEntry = entries.find(
                       (e) =>
@@ -1133,7 +1133,7 @@ export function DashboardView({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -10 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+                    className="grid grid-cols-4 gap-2 sm:gap-3"
                   >
                     {visibleHighlights.map((film, i) => {
                       const hasReview = Boolean(cleanReviewText(film.review));
@@ -1211,13 +1211,13 @@ export function DashboardView({
                     className="group flex w-full items-center gap-2 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-[#F2ECE1]/6 disabled:cursor-default disabled:opacity-65 sm:gap-3 sm:px-2.5"
                   >
                     <span
-                      className={`font-mono-tech w-11 shrink-0 text-[11px] font-bold sm:w-14 sm:text-xs ${
+                      className={`font-mono-tech w-14 shrink-0 truncate text-[11px] font-bold sm:w-16 sm:text-xs ${
                         isPeak ? "text-[#FF8000]" : "text-[#F2ECE1]/80"
                       }`}
                     >
                       {bucket.label}
                     </span>
-                    <div className="h-3.5 flex-1 overflow-hidden rounded-[2px] bg-[#F2ECE1]/8">
+                    <div className="h-3 flex-1 overflow-hidden rounded-[2px] bg-[#F2ECE1]/8 sm:h-3.5">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{
@@ -1233,7 +1233,7 @@ export function DashboardView({
                         }`}
                       />
                     </div>
-                    <span className="font-mono-tech w-16 shrink-0 text-right text-[10.5px] text-[#F2ECE1]/70 sm:w-20 sm:text-[11px]">
+                    <span className="font-mono-tech w-[68px] shrink-0 text-right text-[10.5px] text-[#F2ECE1]/70 sm:w-20 sm:text-[11px]">
                       <strong className="text-[#F2ECE1]">{bucket.count}</strong> ({bucket.percentage}%)
                     </span>
                   </motion.button>
