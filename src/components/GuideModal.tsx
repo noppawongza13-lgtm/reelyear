@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 
@@ -126,14 +126,9 @@ function PrintSpecimenHeader() {
       </div>
 
       {/* Authentic Vermilion Rubber Stamp */}
-      <motion.div
-        initial={{ scale: 1.45, opacity: 0, rotate: -9 }}
-        animate={{ scale: 1, opacity: 1, rotate: -3 }}
-        transition={{ type: "spring", stiffness: 420, damping: 24, delay: 0.06 }}
-        className="font-mono-tech shrink-0 border-2 border-[#C83223] px-2 py-1 text-[8px] font-bold tracking-[0.18em] text-[#C83223] uppercase shadow-[inset_0_0_0_1px_rgba(200,50,35,0.28)] sm:px-2.5 sm:text-[8.5px]"
-      >
+      <div className="font-mono-tech shrink-0 -rotate-3 border-2 border-[#C83223] px-2 py-1 text-[8px] font-bold tracking-[0.18em] text-[#C83223] uppercase shadow-[inset_0_0_0_1px_rgba(200,50,35,0.28)] sm:px-2.5 sm:text-[8.5px]">
         100% LOCAL
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -289,18 +284,16 @@ export function GuideModal({ onClose }: GuideModalProps) {
             </button>
           </div>
 
-          {/* Smooth GPU-only Chapter Transition (locked height so mobile never jumps) */}
+          {/* Smooth instant Chapter Transition (no empty wait-frame or bottom flicker) */}
           <div className="scroll-area relative h-[395px] overflow-y-auto overscroll-contain px-4 pt-3.5 pb-4 sm:px-6 sm:pt-4 sm:pb-5 md:h-[375px]">
-            <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0.25 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.14, ease: "easeOut" }}
+            >
               {tab === "load" && (
-                <motion.div
-                  key="print-load"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12, ease: "easeOut" }}
-                  className="space-y-3"
-                >
+                <div className="space-y-3">
                     {/* Section Headline + Solid Black-Ink Print Action */}
                     <div className="flex flex-wrap items-start justify-between gap-2.5">
                       <div className="min-w-0 flex-1">
@@ -364,18 +357,11 @@ export function GuideModal({ onClose }: GuideModalProps) {
                         {t.guide.load.linkDesc}
                       </p>
                     </div>
-                  </motion.div>
-                )}
+                </div>
+              )}
 
-                {tab === "controls" && (
-                  <motion.div
-                    key="print-controls"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.12, ease: "easeOut" }}
-                    className="space-y-3"
-                  >
+              {tab === "controls" && (
+                <div className="space-y-3">
                     <InkControlsDiagram />
 
                     {/* Swiss Print 2×2 Grid — divided cleanly by black ink hairlines only */}
@@ -403,18 +389,11 @@ export function GuideModal({ onClose }: GuideModalProps) {
                         </div>
                       ))}
                     </div>
-                  </motion.div>
-                )}
+                </div>
+              )}
 
-                {tab === "export" && (
-                  <motion.div
-                    key="print-export"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.12, ease: "easeOut" }}
-                    className="space-y-3"
-                  >
+              {tab === "export" && (
+                <div className="space-y-3">
                     <PrintSpecimenHeader />
 
                     {/* Roman-numeral editorial rows — zero rounded icon boxes */}
@@ -448,10 +427,10 @@ export function GuideModal({ onClose }: GuideModalProps) {
                         </div>
                       ))}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                </div>
+              )}
+            </motion.div>
+          </div>
 
           {/* Printed Page Footer Bar */}
           <div className="mt-auto flex shrink-0 items-center justify-between border-t border-[#141414]/18 px-4 py-2 sm:px-6">
