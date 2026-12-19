@@ -422,8 +422,8 @@ const SEED_FILMS: SeedFilm[] = [
   },
 ];
 
-// Deterministic month distribution totaling 78 curated demo entries
-const MONTH_COUNTS = [6, 5, 7, 8, 6, 5, 9, 7, 6, 8, 6, 5];
+// Deterministic month distribution totaling 47 unique curated demo entries
+const MONTH_COUNTS = [4, 3, 4, 5, 4, 3, 5, 4, 4, 5, 3, 3];
 
 export function getDemoRecapData(): RecapPayload {
   const entries: FilmEntry[] = [];
@@ -441,20 +441,14 @@ export function getDemoRecapData(): RecapPayload {
         year: seed.year,
         watchedDate: dateStr,
         rating: cursor % 19 === 11 ? null : seed.rating,
-        rewatch: Boolean(seed.rewatch && cursor > 20),
+        rewatch: Boolean(seed.rewatch && cursor > 10),
         liked: Boolean(seed.liked),
-        review: cursor < SEED_FILMS.length ? seed.review ?? null : null,
+        review: seed.review ?? null,
         runtime: seed.runtime,
         genres: seed.genres,
         countries: seed.countries,
         director: seed.director,
-        actors: (seed.actors ?? ["Timothée Chalamet", "Song Kang-ho", "Cillian Murphy"]).map(
-          (name) => ({ name })
-        ),
-        actresses: (seed.actresses ?? ["Zendaya", "Greta Lee", "Sandra Hüller"]).map(
-          (name) => ({ name })
-        ),
-        isTheatrical: true,
+        isTheatrical: seed.year === 2026,
       });
       cursor += 1;
     }
@@ -464,8 +458,8 @@ export function getDemoRecapData(): RecapPayload {
     source: "demo",
     year: 2026,
     profile: {
-      username: "noppawongza11",
-      displayName: "nop",
+      username: "reelyear",
+      displayName: "Sample Reel",
       avatarUrl: null,
       bio: "Sample 2026 reel — paste your Letterboxd link or upload your .zip export for your real stats.",
       location: "Somewhere",

@@ -122,8 +122,16 @@ async function enrichWithTmdb(
       countries: entry.countries?.length ? entry.countries : hit.countries,
       director: entry.director ?? hit.director,
       directorPhoto: entry.directorPhoto ?? hit.directorPhoto ?? null,
-      actors: entry.actors?.length ? entry.actors : hit.actors ?? [],
-      actresses: entry.actresses?.length ? entry.actresses : hit.actresses ?? [],
+      actors: entry.actors?.some((a) => Boolean(a.photoUrl))
+        ? entry.actors
+        : hit.actors?.length
+        ? hit.actors
+        : entry.actors ?? [],
+      actresses: entry.actresses?.some((a) => Boolean(a.photoUrl))
+        ? entry.actresses
+        : hit.actresses?.length
+        ? hit.actresses
+        : entry.actresses ?? [],
       isTheatrical: entry.isTheatrical ?? hit.isTheatrical ?? null,
     };
   });
