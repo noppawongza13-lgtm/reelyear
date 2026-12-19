@@ -41,12 +41,7 @@ function InkControlsDiagram() {
           <span className="h-[2px] flex-1 bg-[#141414]" />
           <span className="h-[2px] flex-1 bg-[#141414]" />
           <span className="relative h-[2px] flex-1 overflow-hidden bg-[#141414]/20">
-            <motion.span
-              animate={{ scaleX: [0.18, 0.88, 0.18] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              style={{ transformOrigin: "left" }}
-              className="block h-full w-full bg-[#C83223]"
-            />
+            <span className="block h-full w-3/5 bg-[#C83223]" />
           </span>
           <span className="h-[2px] flex-1 bg-[#141414]/20" />
           <span className="h-[2px] flex-1 bg-[#141414]/20" />
@@ -75,26 +70,20 @@ function InkControlsDiagram() {
           </div>
 
           {/* Minimal ink contact-frames hinting swipe */}
-          <motion.div
-            animate={{ x: [0, -4, 0] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+          <div
             className="hidden items-center gap-1 sm:flex"
             aria-hidden="true"
           >
             <span className="h-7 w-5 border border-[#141414]/55 bg-[#F2ECE1]" />
             <span className="h-7 w-5 border border-[#141414] bg-[#F2ECE1]" />
             <span className="h-7 w-5 border border-[#141414]/55 bg-[#F2ECE1]" />
-          </motion.div>
+          </div>
 
           {/* Next cue */}
           <div className="flex flex-col items-center">
-            <motion.span
-              animate={{ x: [0, 3, 0] }}
-              transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut" }}
-              className="font-display text-lg leading-none text-[#C83223]"
-            >
+            <span className="font-display text-lg leading-none text-[#C83223]">
               →
-            </motion.span>
+            </span>
             <span className="font-mono-tech mt-0.5 text-[7.5px] font-bold tracking-[0.16em] text-[#C83223]">
               NEXT
             </span>
@@ -182,12 +171,12 @@ export function GuideModal({ onClose }: GuideModalProps) {
     >
       {/* Split Book Spread: Dark Celluloid Spine (Left/Top) + Archival Cream Paper Page (Right/Bottom) */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.97, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.98, y: 6 }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[90dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-[6px] border border-[#F2ECE1]/20 bg-[#111216] shadow-2xl md:flex-row"
+        className="relative flex max-h-[90dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-[6px] border border-[#F2ECE1]/20 bg-[#111216] shadow-2xl will-change-[transform,opacity] md:flex-row"
       >
         {/* ================= LEFT / TOP: DARK FILM SPINE & TABLE OF CONTENTS ================= */}
         <aside className="relative flex shrink-0 flex-col justify-between bg-[#111216] px-4 pt-3.5 pb-2.5 text-[#F2ECE1] md:w-[228px] md:border-r md:border-[#F2ECE1]/12 md:px-5 md:py-5">
@@ -244,13 +233,11 @@ export function GuideModal({ onClose }: GuideModalProps) {
                         : "text-[#F2ECE1]/45 hover:text-[#F2ECE1]/80"
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="booklet-chapter-indicator"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[#FF8000] md:inset-x-auto md:inset-y-1.5 md:left-0 md:h-auto md:w-[2.5px]"
-                      />
-                    )}
+                    <span
+                      className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#FF8000] transition-opacity duration-150 md:inset-x-auto md:inset-y-1.5 md:left-0 md:h-auto md:w-[2.5px] ${
+                        active ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
                     <span
                       className={`font-display text-sm leading-none md:text-lg ${
                         active ? "text-[#FF8000]" : "text-[#F2ECE1]/30"
@@ -308,10 +295,10 @@ export function GuideModal({ onClose }: GuideModalProps) {
               {tab === "load" && (
                 <motion.div
                   key="print-load"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.12, ease: "easeOut" }}
                   className="space-y-3"
                 >
                     {/* Section Headline + Solid Black-Ink Print Action */}
@@ -383,10 +370,10 @@ export function GuideModal({ onClose }: GuideModalProps) {
                 {tab === "controls" && (
                   <motion.div
                     key="print-controls"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12, ease: "easeOut" }}
                     className="space-y-3"
                   >
                     <InkControlsDiagram />
@@ -422,10 +409,10 @@ export function GuideModal({ onClose }: GuideModalProps) {
                 {tab === "export" && (
                   <motion.div
                     key="print-export"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12, ease: "easeOut" }}
                     className="space-y-3"
                   >
                     <PrintSpecimenHeader />
