@@ -289,8 +289,8 @@ export function GuideModal({ onClose }: GuideModalProps) {
             </button>
           </div>
 
-          {/* Smooth GPU-only Chapter Transition (no height reflow on mobile) */}
-          <div className="scroll-area relative flex-1 overflow-y-auto px-4 pt-3.5 pb-4 sm:px-6 sm:pt-4 sm:pb-5">
+          {/* Smooth GPU-only Chapter Transition (locked height so mobile never jumps) */}
+          <div className="scroll-area relative h-[395px] overflow-y-auto overscroll-contain px-4 pt-3.5 pb-4 sm:px-6 sm:pt-4 sm:pb-5 md:h-[375px]">
             <AnimatePresence mode="wait" initial={false}>
               {tab === "load" && (
                 <motion.div
