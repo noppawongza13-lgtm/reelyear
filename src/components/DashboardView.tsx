@@ -430,6 +430,11 @@ function PlateDrilldownModal({
                             {film.year}
                           </span>
                         )}
+                        {film.runtime && film.runtime > 0 ? (
+                          <span className="font-mono-tech text-[#40BCF4]/85">
+                            {film.runtime}m
+                          </span>
+                        ) : null}
                         {film.rating !== null ? (
                           <span className="font-bold text-[#00E054]">
                             {formatStars(film.rating)}
@@ -869,30 +874,68 @@ export function DashboardView({
           >
         {/* ================= BOX-OFFICE LEDGER ROW (TicketCard stamp header fixed!) ================= */}
         <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <TicketCard
-            className="lg:col-span-3"
-            headerLeft="BOX OFFICE · TOTAL"
-            stampText={scope === "all" ? "ALL TIME" : String(payload.year)}
-            showBarcode
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.985 }}
+            transition={{ duration: 0.16 }}
+            onClick={() =>
+              openDrilldown({
+                code: `BOX OFFICE · ${scope === "all" ? "ALL TIME" : payload.year}`,
+                accent: "#FF8000",
+                title: en.dashboard.statsFilms,
+                subtitle: `${stats.totalFilms} ${
+                  stats.totalFilms === 1 ? en.story.units.film : en.story.units.films
+                }`,
+                films: entries,
+              })
+            }
+            className="text-left focus:outline-none lg:col-span-3"
           >
-            <div className="px-5 py-4">
-              <p className="font-mono-tech text-[9.5px] font-bold tracking-[0.18em] text-[#57524A] uppercase">
-                {en.dashboard.statsFilms}
-              </p>
-              <p className="font-display mt-1 text-6xl leading-none text-[#141414]">
-                {stats.totalFilms}
-              </p>
-              <p className="font-mono-tech mt-1.5 text-[10.5px] font-semibold text-[#57524A]">
-                ~{stats.avgPerWeek} {en.story.units.perWeek}
-              </p>
-            </div>
-          </TicketCard>
+            <TicketCard
+              className="h-full"
+              headerLeft="BOX OFFICE · TOTAL"
+              stampText={scope === "all" ? "ALL TIME" : String(payload.year)}
+              showBarcode
+            >
+              <div className="px-5 py-4">
+                <p className="font-mono-tech text-[9.5px] font-bold tracking-[0.18em] text-[#57524A] uppercase">
+                  {en.dashboard.statsFilms}
+                </p>
+                <p className="font-display mt-1 text-6xl leading-none text-[#141414]">
+                  {stats.totalFilms}
+                </p>
+                <p className="font-mono-tech mt-1.5 text-[10.5px] font-semibold text-[#57524A]">
+                  ~{stats.avgPerWeek} {en.story.units.perWeek}
+                </p>
+              </div>
+            </TicketCard>
+          </motion.button>
 
           {/* Unified 4-Column Archival Film Stock Ledger */}
           <div className="grid grid-cols-2 divide-x divide-y divide-[#F2ECE1]/12 rounded-[6px] border border-[#F2ECE1]/15 bg-[#111216] sm:grid-cols-4 sm:divide-y-0 lg:col-span-9">
-            <div className="flex flex-col justify-between p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={() => {
+                const rated = entries
+                  .filter((f) => f.rating !== null)
+                  .sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+                setDrilldown({
+                  code: "LEDGER 01 · RATINGS",
+                  accent: "#FF8000",
+                  title: en.dashboard.statsAvgRating,
+                  subtitle:
+                    stats.avgRating !== null
+                      ? `${stats.avgRating.toFixed(2)}★ · ${rated.length} ${en.story.units.films}`
+                      : `${rated.length} ${en.story.units.films}`,
+                  films: rated,
+                });
+              }}
+              className="group flex flex-col justify-between p-4 text-left transition-colors hover:bg-[#F2ECE1]/[0.04] focus:outline-none sm:p-5"
+            >
+              <div className="flex w-full items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase transition-colors group-hover:text-[#FF8000]">
                   {en.dashboard.statsAvgRating}
                 </p>
                 <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">01</span>
@@ -908,11 +951,26 @@ export function DashboardView({
                   {localizedPersona.subtitle}
                 </p>
               </div>
-            </div>
+            </motion.button>
 
-            <div className="flex flex-col justify-between p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={() =>
+                openDrilldown({
+                  code: "LEDGER 02 · REVIEWS",
+                  accent: "#FFD859",
+                  title: en.story.units.reviews,
+                  subtitle: `${stats.reviewCount} ${
+                    stats.reviewCount === 1 ? en.story.units.film : en.story.units.films
+                  }`,
+                  films: entries.filter((f) => Boolean(cleanReviewText(f.review))),
+                })
+              }
+              className="group flex flex-col justify-between p-4 text-left transition-colors hover:bg-[#F2ECE1]/[0.04] focus:outline-none sm:p-5"
+            >
+              <div className="flex w-full items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase transition-colors group-hover:text-[#FFD859]">
                   {en.story.units.reviews}
                 </p>
                 <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">02</span>
@@ -925,11 +983,26 @@ export function DashboardView({
                   ? `${Math.round((stats.reviewCount / stats.totalFilms) * 100)}% ${en.story.units.ofDiary}`
                   : "—"}
               </p>
-            </div>
+            </motion.button>
 
-            <div className="flex flex-col justify-between p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={() =>
+                openDrilldown({
+                  code: "LEDGER 03 · REWATCHES",
+                  accent: "#00E054",
+                  title: en.dashboard.statsRewatches,
+                  subtitle: `${stats.rewatches} ${
+                    stats.rewatches === 1 ? en.story.units.film : en.story.units.films
+                  }`,
+                  films: entries.filter((f) => f.rewatch),
+                })
+              }
+              className="group flex flex-col justify-between p-4 text-left transition-colors hover:bg-[#F2ECE1]/[0.04] focus:outline-none sm:p-5"
+            >
+              <div className="flex w-full items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase transition-colors group-hover:text-[#00E054]">
                   {en.dashboard.statsRewatches}
                 </p>
                 <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">03</span>
@@ -940,11 +1013,30 @@ export function DashboardView({
               <p className="mt-2 truncate text-xs text-[#F2ECE1]/60">
                 {stats.uniqueFilms} {en.story.units.films}
               </p>
-            </div>
+            </motion.button>
 
-            <div className="flex flex-col justify-between p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.985 }}
+              onClick={() => {
+                const byRuntime = entries
+                  .filter((f) => Boolean(f.runtime && f.runtime > 0))
+                  .sort((a, b) => (b.runtime ?? 0) - (a.runtime ?? 0));
+                setDrilldown({
+                  code: "LEDGER 04 · RUNTIME",
+                  accent: "#40BCF4",
+                  title: en.dashboard.statsRuntime,
+                  subtitle:
+                    stats.totalHours > 0
+                      ? `${stats.totalHours}h · ${stats.totalDays} ${en.story.units.days}`
+                      : `${byRuntime.length} ${en.story.units.films}`,
+                  films: byRuntime,
+                });
+              }}
+              className="group flex flex-col justify-between p-4 text-left transition-colors hover:bg-[#F2ECE1]/[0.04] focus:outline-none sm:p-5"
+            >
+              <div className="flex w-full items-center justify-between">
+                <p className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50 uppercase transition-colors group-hover:text-[#40BCF4]">
                   {en.dashboard.statsRuntime}
                 </p>
                 <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/25">04</span>
@@ -955,7 +1047,7 @@ export function DashboardView({
               <p className="mt-2 truncate text-xs text-[#F2ECE1]/60">
                 {stats.totalDays > 0 ? `${stats.totalDays} ${en.story.units.days}` : "—"}
               </p>
-            </div>
+            </motion.button>
           </div>
         </section>
 
