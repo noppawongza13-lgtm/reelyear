@@ -47,7 +47,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
   const { t: en, locale } = useI18n();
   const isWideScript =
     locale === "th" || locale === "zh" || locale === "ja" || locale === "ko";
-  const [template, setTemplate] = useState<"ticket" | "film" | "final">("ticket");
+  const [template, setTemplate] = useState<"final" | "ticket" | "film">("final");
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [supportsNativeShare] = useState(() => canNativeSharePng());
@@ -192,9 +192,9 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
         <div className="relative mb-4 grid shrink-0 grid-cols-3 rounded-xl bg-[#0E0F12] p-1">
           {(
             [
+              { id: "final", label: "Final Cut", Icon: Sparkles },
               { id: "ticket", label: en.exportModal.styleTicket, Icon: Ticket },
               { id: "film", label: en.exportModal.styleFilm, Icon: Film },
-              { id: "final", label: "Final Cut", Icon: Sparkles },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = template === id;
