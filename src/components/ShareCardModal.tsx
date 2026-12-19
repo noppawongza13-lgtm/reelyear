@@ -51,9 +51,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [supportsNativeShare] = useState(() => canNativeSharePng());
-  const [stageHeight, setStageHeight] = useState<number | "auto">("auto");
   const cardRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,21 +60,6 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-
-  // Measure the active card height smoothly so the outer dark modal box glides
-  // smoothly between Ticket Stub and 35mm Film Strip heights without snapping.
-  useEffect(() => {
-    const el = measureRef.current;
-    if (!el) return;
-    const update = () => {
-      const h = el.offsetHeight;
-      if (h > 0) setStageHeight((prev) => (prev === h ? prev : h));
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [template]);
 
   const handleDownload = async () => {
     if (!cardRef.current || downloading || sharing) return;
@@ -154,17 +137,17 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: 0.16 }}
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-3 sm:p-5"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 8 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 6 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[96dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#121318] p-4 shadow-2xl sm:p-6"
+        className="relative flex max-h-[96dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#121318] p-4 shadow-2xl will-change-[transform,opacity] sm:p-6"
       >
         {/* Modal Header */}
         <div className="mb-3 flex shrink-0 items-center justify-between">
@@ -230,14 +213,9 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
           })}
         </div>
 
-        {/* Smoothly height-animated outer preview stage — card stays stationary & centered */}
-        <motion.div
-          initial={false}
-          animate={{ height: stageHeight }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="scroll-area scroll-dark relative min-h-0 shrink overflow-x-hidden"
-        >
-          <div ref={measureRef} className="relative flex w-full justify-center py-1">
+        {/* Fixed-aspect 9:16 preview stage (no ResizeObserver height jump on open) */}
+        <div className="scroll-area scroll-dark relative min-h-0 shrink overflow-x-hidden">
+          <div className="relative flex w-full justify-center py-1">
             <AnimatePresence mode="wait" initial={false}>
               {template === "ticket" ? (
                 /* ================================================================ */
@@ -1015,7 +993,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
               )}
             </AnimatePresence>
           </div>
-        </motion.div>
+        </div>
 
         <div className={`mt-4 grid shrink-0 gap-2.5 ${supportsNativeShare ? "grid-cols-2" : "grid-cols-1"}`}>
           {supportsNativeShare && (

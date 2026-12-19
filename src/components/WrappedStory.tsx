@@ -265,12 +265,7 @@ function CastBillingColumn({
       ) : (
         <div className="scroll-area scroll-dark min-h-0 text-left">
           {/* Top-billed #1 Spotlight — clean portrait + 1 standout film credit + #1 bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="border-b border-[#F2ECE1]/12 pb-2 sm:pb-3"
-          >
+          <div className="border-b border-[#F2ECE1]/12 pb-2 sm:pb-3">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <div className="relative shrink-0 p-1">
                 <span className="pointer-events-none absolute top-0 left-0 h-2 w-2 border-t border-l" style={{ borderColor: accent }} />
@@ -329,14 +324,14 @@ function CastBillingColumn({
             {/* #1 Comparison Bar */}
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#F2ECE1]/10 sm:mt-2.5 sm:h-1.5">
               <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: "100%" }}
-                transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full rounded-full"
-                style={{ backgroundColor: accent }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full w-full rounded-full"
+                style={{ backgroundColor: accent, transformOrigin: "left" }}
               />
             </div>
-          </motion.div>
+          </div>
 
           {/* Supporting #2-#5: crisp 2×2 grid on mobile (both Actors & Actresses fit on 1 screen), vertical billing list on sm:+ */}
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 pt-2 sm:block sm:divide-y sm:divide-[#F2ECE1]/10 sm:pt-0">
@@ -346,9 +341,9 @@ function CastBillingColumn({
               return (
                 <motion.div
                   key={person.name}
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.12 + i * 0.05 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2, delay: 0.06 + i * 0.03 }}
                   className="flex items-center gap-2 sm:gap-2.5 sm:py-2"
                 >
                   <span className="font-mono-tech hidden w-4 shrink-0 text-[9px] text-[#F2ECE1]/45 sm:inline">
