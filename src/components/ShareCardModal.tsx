@@ -8,7 +8,7 @@ import {
   exportNodeToPng,
   shareOrDownloadPngDataUrl,
 } from "@/lib/export-png";
-import { Download, X, Ticket, Film, Share2 } from "lucide-react";
+import { Download, X, Ticket, Film, Share2, Sparkles } from "lucide-react";
 import type { ComputedStats, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -47,7 +47,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
   const { t: en, locale } = useI18n();
   const isWideScript =
     locale === "th" || locale === "zh" || locale === "ja" || locale === "ko";
-  const [template, setTemplate] = useState<"ticket" | "film">("ticket");
+  const [template, setTemplate] = useState<"ticket" | "film" | "final">("ticket");
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [supportsNativeShare] = useState(() => canNativeSharePng());
@@ -189,11 +189,12 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
         </div>
 
         {/* Spring-Sliding Template Switcher */}
-        <div className="relative mb-4 grid shrink-0 grid-cols-2 rounded-xl bg-[#0E0F12] p-1">
+        <div className="relative mb-4 grid shrink-0 grid-cols-3 rounded-xl bg-[#0E0F12] p-1">
           {(
             [
               { id: "ticket", label: en.exportModal.styleTicket, Icon: Ticket },
               { id: "film", label: en.exportModal.styleFilm, Icon: Film },
+              { id: "final", label: "Final Cut", Icon: Sparkles },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = template === id;
@@ -203,7 +204,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                 type="button"
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setTemplate(id)}
-                className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
+                className={`relative z-10 flex items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-bold transition-colors sm:gap-1.5 sm:text-xs ${
                   active
                     ? "text-[#141414]"
                     : "text-[#F2ECE1]/60 hover:text-[#F2ECE1]"
@@ -214,12 +215,16 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                     layoutId="export-tab-pill"
                     transition={{ type: "spring", stiffness: 300, damping: 28 }}
                     className={`absolute inset-0 -z-10 rounded-lg shadow-sm ${
-                      id === "ticket" ? "bg-[#F2ECE1]" : "bg-[#FF8000]"
+                      id === "ticket"
+                        ? "bg-[#F2ECE1]"
+                        : id === "film"
+                        ? "bg-[#FF8000]"
+                        : "bg-[#00E054]"
                     }`}
                   />
                 )}
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{label}</span>
               </motion.button>
             );
           })}
@@ -497,7 +502,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   </div>
                 </div>
             </motion.div>
-          ) : (
+          ) : template === "film" ? (
             /* ================================================================ */
             /* 2. SPACIOUS KODAK 35MM CELLULOID FILM STRIP                      */
             /* ================================================================ */
@@ -790,6 +795,222 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                 </span>
               </div>
             </div>
+                </motion.div>
+              ) : (
+                /* ================================================================ */
+                /* 3. FINAL CUT — OFFICIAL SOUVENIR PROGRAM POSTER (9:16 IG STORY)  */
+                /* ================================================================ */
+                <motion.div
+                  key="card-final"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="flex w-full justify-center"
+                >
+                  <div
+                    ref={cardRef}
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(ellipse 80% 42% at 50% 15%, rgba(0,224,84,0.12) 0%, transparent 70%), radial-gradient(ellipse 75% 40% at 50% 85%, rgba(255,128,0,0.09) 0%, transparent 70%)",
+                    }}
+                    className="relative flex aspect-[9/16] w-full max-w-[336px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-[#0E0F12] px-3.5 py-5 text-[#F2ECE1] shadow-2xl sm:max-w-[348px]"
+                  >
+                    {/* Editorial Final Cut Header */}
+                    <div className="text-center">
+                      <p className="font-mono-tech text-[7.5px] font-bold tracking-[0.22em] text-[#FF8000] uppercase">
+                        {en.story.slides.finalEyebrow} · {payload.year}
+                      </p>
+                      <h4
+                        className={`font-display mt-0.5 text-[#F2ECE1] ${
+                          isWideScript ? "text-xl leading-snug" : "text-2xl leading-none"
+                        }`}
+                      >
+                        {en.story.slides.finalTitle}
+                      </h4>
+                    </div>
+
+                    {/* Cream Souvenir Program Ticket (Final Cut 2-Col Inspired) */}
+                    <div className="ticket-paper relative flex flex-col overflow-hidden rounded-xl text-[#141414] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+                      {/* Header Strip */}
+                      <div className="flex items-center justify-between border-b border-[#141414]/15 px-3.5 py-2">
+                        <span className="font-mono-tech truncate text-[7.5px] font-bold tracking-[0.16em] text-[#141414]">
+                          @{payload.profile.username.toUpperCase()} · OFFICIAL PROGRAM
+                        </span>
+                        <span className="cinema-stamp font-mono-tech shrink-0 -rotate-3 rounded bg-[#F2ECE1] px-1.5 py-0.5 text-[7px] font-bold tracking-[0.16em]">
+                          RECAP {payload.year}
+                        </span>
+                      </div>
+
+                      <div className="px-3.5 pt-2.5 pb-2.5">
+                        {/* Top 2-Column Split: Left Hero + Right 2×2 Top 4 */}
+                        <div className="flex items-stretch gap-3">
+                          <div className="flex min-w-0 flex-1 flex-col justify-between">
+                            <div>
+                              <p className="font-display text-[2.35rem] leading-[0.86] text-[#141414]">
+                                {stats.totalFilms}{" "}
+                                <span
+                                  className={`text-[#D93829] ${
+                                    isWideScript ? "text-lg font-semibold" : "text-2xl italic"
+                                  }`}
+                                >
+                                  {en.story.units.films}
+                                </span>
+                              </p>
+                              <p className="font-mono-tech mt-1 truncate text-[7.5px] font-semibold tracking-[0.1em] text-[#57524A] uppercase">
+                                {localizedPersona.title}
+                              </p>
+                            </div>
+
+                            {/* Compact 2×2 KPIs */}
+                            <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1.5 border-t border-[#141414]/15 pt-2">
+                              <div>
+                                <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.12em] text-[#57524A]">
+                                  AVG RATING
+                                </p>
+                                <p className="font-display text-base leading-none text-[#141414]">
+                                  {stats.avgRating !== null ? `${stats.avgRating.toFixed(2)}★` : "—"}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.12em] text-[#57524A]">
+                                  5★ LOGS
+                                </p>
+                                <p className="font-display text-base leading-none text-[#d46900]">
+                                  {fiveCount}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.12em] text-[#57524A]">
+                                  REVIEWS
+                                </p>
+                                <p className="font-display text-base leading-none text-[#D93829]">
+                                  {stats.reviewCount}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.12em] text-[#57524A]">
+                                  HOURS
+                                </p>
+                                <p className="font-display text-base leading-none text-[#008c34]">
+                                  {stats.totalHours > 0 ? `${stats.totalHours}h` : `${stats.rewatches}`}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Right 2×2 Top 4 Posters */}
+                          {top4Items.length > 0 && (
+                            <div className="w-[106px] shrink-0 border-l border-[#141414]/14 pl-2.5">
+                              <p className="font-mono-tech mb-1 text-[6.5px] font-bold tracking-[0.16em] text-[#57524A]">
+                                {payload.profile.favorites.length > 0
+                                  ? "CURRENT TOP 4"
+                                  : `TOP 4 · ${payload.year}`}
+                              </p>
+                              <div className="grid grid-cols-2 gap-1">
+                                {top4Items.map((film, i) => (
+                                  <PosterThumb
+                                    key={film.key}
+                                    title={film.title}
+                                    year={film.year}
+                                    posterUrl={film.posterUrl}
+                                    index={i}
+                                    className="rounded-[3px] border-[#141414]/20 shadow-xs"
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Bottom 2×3 Signature Ledger */}
+                        <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-[#141414]/14 pt-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
+                              TOP GENRE
+                            </p>
+                            <p className="truncate text-[10.5px] font-bold text-[#141414]">
+                              {stats.topGenres[0]?.name ?? "—"}
+                            </p>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
+                              TOP COUNTRY
+                            </p>
+                            <div className="flex min-w-0 items-center gap-1">
+                              {stats.topCountries[0] && (
+                                <CountryFlag
+                                  country={stats.topCountries[0].name}
+                                  className="!h-[10px] !w-[14px] shrink-0 rounded-[1.5px]"
+                                />
+                              )}
+                              <span className="truncate text-[10.5px] font-bold text-[#141414]">
+                                {stats.topCountries[0]
+                                  ? formatCardCountry(stats.topCountries[0].name)
+                                  : "—"}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
+                              TOP DIRECTOR
+                            </p>
+                            <p className="truncate text-[10.5px] font-bold text-[#141414]">
+                              {stats.topDirectors[0]?.name ?? "—"}
+                            </p>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
+                              PEAK MONTH
+                            </p>
+                            <p className="truncate text-[10.5px] font-bold text-[#141414]">
+                              {peakLabel}
+                              {peakCount > 0 ? ` (${peakCount})` : ""}
+                            </p>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
+                              TOP CAST
+                            </p>
+                            <p className="truncate text-[10.5px] font-bold text-[#141414]">
+                              {topCastNames.length > 0 ? topCastNames.join(" · ") : "—"}
+                            </p>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
+                              {payload.year} RELEASES
+                            </p>
+                            <p className="truncate text-[10.5px] font-bold text-[#141414]">
+                              {theatricalCount > 0 ? `${theatricalCount} films` : "—"}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Perforated Tear-Off Stub */}
+                      <div className="relative bg-[#eae2d3]">
+                        <div className="border-t border-dashed border-[#141414]/30" />
+                        <span className="pointer-events-none absolute -top-2 -left-2 h-4 w-4 rounded-full bg-[#0E0F12]" />
+                        <span className="pointer-events-none absolute -top-2 -right-2 h-4 w-4 rounded-full bg-[#0E0F12]" />
+                        <div className="flex items-center justify-between gap-3 px-3.5 py-2">
+                          <TicketBarcode className="h-4 min-w-0 flex-1 opacity-90" />
+                          <span className="font-mono-tech shrink-0 text-[7.5px] font-bold tracking-[0.18em] text-[#141414]">
+                            REEL YEAR · SEAT {String(stats.totalFilms).padStart(3, "0")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* IG Story Safe-Area Bottom Footer */}
+                    <div className="flex items-center justify-between px-1">
+                      <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/45">
+                        REEL YEAR · 35MM
+                      </span>
+                      <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#00E054]/75">
+                        FINAL CUT · {payload.year}
+                      </span>
+                    </div>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
