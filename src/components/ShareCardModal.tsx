@@ -244,12 +244,26 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.16, ease: "easeOut" }}
-                  className="shrink-0"
+                  className="flex w-full justify-center"
                 >
                 <div
                   ref={cardRef}
-                  className="relative flex w-[356px] shrink-0 flex-col overflow-hidden rounded-2xl bg-[#0E0F12] p-3 shadow-2xl"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(ellipse 85% 45% at 50% 18%, rgba(255,128,0,0.12) 0%, transparent 70%)",
+                  }}
+                  className="relative flex aspect-[9/16] w-full max-w-[336px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-[#0E0F12] px-3.5 py-6 shadow-2xl sm:max-w-[348px]"
                 >
+                  {/* IG Story Safe-Area Top Header */}
+                  <div className="flex items-center justify-between px-1">
+                    <span className="font-mono-tech text-[8px] font-bold tracking-[0.22em] text-[#F2ECE1]/45">
+                      REEL YEAR · 35MM
+                    </span>
+                    <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#FF8000]/80">
+                      {payload.year} EDITION
+                    </span>
+                  </div>
+
                   <div className="ticket-paper relative flex flex-col overflow-hidden rounded-xl text-[#141414] shadow-[0_18px_48px_rgba(0,0,0,0.55)]">
                     {/* Top Program Header Strip */}
                     <div className="flex items-center justify-between border-b border-[#141414]/15 px-4 py-2.5">
@@ -471,6 +485,16 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                       </div>
                     </div>
                   </div>
+
+                  {/* IG Story Safe-Area Bottom Footer */}
+                  <div className="flex items-center justify-between px-1">
+                    <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/40">
+                      @{payload.profile.username.toUpperCase()}
+                    </span>
+                    <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/35">
+                      SCREENED IN {payload.year}
+                    </span>
+                  </div>
                 </div>
             </motion.div>
           ) : (
@@ -482,15 +506,30 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.24, ease: "easeOut" }}
-                  className="shrink-0"
+                  transition={{ duration: 0.16, ease: "easeOut" }}
+                  className="flex w-full justify-center"
                 >
             <div
               ref={cardRef}
-              className="relative flex w-[354px] shrink-0 overflow-hidden rounded-xl bg-[#08080a] text-[#F2ECE1] shadow-2xl"
+              style={{
+                backgroundImage:
+                  "radial-gradient(ellipse 85% 45% at 50% 18%, rgba(255,128,0,0.12) 0%, transparent 70%)",
+              }}
+              className="relative flex aspect-[9/16] w-full max-w-[336px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-[#08080a] px-3 py-6 text-[#F2ECE1] shadow-2xl sm:max-w-[348px]"
             >
+              {/* IG Story Safe-Area Top Header */}
+              <div className="flex items-center justify-between px-1">
+                <span className="font-mono-tech text-[8px] font-bold tracking-[0.22em] text-[#E6A23C]/75">
+                  KODAK 5219 · 500T
+                </span>
+                <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/45">
+                  REEL YEAR · {payload.year}
+                </span>
+              </div>
+
+              <div className="relative flex w-full overflow-hidden rounded-xl border border-[#F2ECE1]/12 bg-[#0a0a0d] shadow-2xl">
               {/* Left 35mm Sprocket Perforations + Kodak Amber Markings */}
-              <div className="relative flex w-8 shrink-0 flex-col items-center justify-between border-r border-[#F2ECE1]/10 bg-[#0d0d11] py-3">
+              <div className="relative flex w-7 shrink-0 flex-col items-center justify-between border-r border-[#F2ECE1]/10 bg-[#0d0d11] py-2.5">
                 {Array.from({ length: SPROCKET_COUNT }).map((_, i) => (
                   <span
                     key={`l-${i}`}
@@ -719,7 +758,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
               </div>
 
               {/* Right 35mm Sprocket Perforations + Frame Numbers */}
-              <div className="relative flex w-8 shrink-0 flex-col items-center justify-between border-l border-[#F2ECE1]/10 bg-[#0d0d11] py-3">
+              <div className="relative flex w-7 shrink-0 flex-col items-center justify-between border-l border-[#F2ECE1]/10 bg-[#0d0d11] py-2.5">
                 {Array.from({ length: SPROCKET_COUNT }).map((_, i) => (
                   <span
                     key={`r-${i}`}
@@ -737,6 +776,17 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   style={{ writingMode: "vertical-rl" }}
                 >
                   REEL YEAR · 35MM
+                </span>
+              </div>
+              </div>
+
+              {/* IG Story Safe-Area Bottom Footer */}
+              <div className="flex items-center justify-between px-1">
+                <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/40">
+                  @{payload.profile.username.toUpperCase()}
+                </span>
+                <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#E6A23C]/65">
+                  24 FPS · ARCHIVE
                 </span>
               </div>
             </div>
