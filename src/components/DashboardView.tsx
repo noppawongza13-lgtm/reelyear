@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Play,
-  Download,
+  Share2,
   RotateCcw,
   Search,
   Star,
@@ -488,11 +488,11 @@ export function DashboardView({
     ? formatIntroOwner(locale, payload.profile.displayName, numericScopeYear)
     : null;
 
-  const [selectedRatingKey, setSelectedRatingKey] = useState<string | null>(null);
   const [selectedLogYear, setSelectedLogYear] = useState<string>("all");
   const [onlyReviewed, setOnlyReviewed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"date" | "rating" | "title">("date");
+  const [highlightPage, setHighlightPage] = useState(0);
   const [galleryPage, setGalleryPage] = useState(0);
   const [galleryDir, setGalleryDir] = useState(1);
   const [yearGalleryTab, setYearGalleryTab] = useState<"all" | "theatrical">("all");
@@ -512,7 +512,7 @@ export function DashboardView({
   }, []);
 
   const galleryPageSize = isDesktop ? 12 : 6;
-  const logPageSize = 25;
+  const logPageSize = 10;
 
   // All unique films across the current scope for All-Time Poster Gallery
   const allTimeUniqueFilms = useMemo(() => {
@@ -601,8 +601,19 @@ export function DashboardView({
         seen.add(k);
         return true;
       })
-      .slice(0, 8);
+      .slice(0, 20);
   }, [entries]);
+
+  const highlightPageSize = 4;
+  const totalHighlightPages = Math.max(
+    1,
+    Math.ceil(highlightStrip.length / highlightPageSize)
+  );
+  const safeHighlightPage = Math.min(highlightPage, totalHighlightPages - 1);
+  const visibleHighlights = highlightStrip.slice(
+    safeHighlightPage * highlightPageSize,
+    safeHighlightPage * highlightPageSize + highlightPageSize
+  );
 
   const reviewedCount = useMemo(
     () => entries.filter((f) => Boolean(cleanReviewText(f.review))).length,
@@ -611,11 +622,6 @@ export function DashboardView({
 
   const filteredFilms = useMemo(() => {
     let list = entries;
-
-    if (selectedRatingKey !== null) {
-      const bucket = stats.ratingBuckets.find((b) => b.key === selectedRatingKey);
-      list = bucket ? bucket.films : [];
-    }
 
     if (onlyReviewed) {
       list = list.filter((f) => Boolean(cleanReviewText(f.review)));
@@ -644,12 +650,7 @@ export function DashboardView({
       if (sortBy === "title") return a.title.localeCompare(b.title);
       return (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
     });
-  }, [entries, selectedRatingKey, onlyReviewed, selectedLogYear, scope, searchQuery, sortBy, stats.ratingBuckets]);
-
-  const activeRatingLabel =
-    selectedRatingKey !== null
-      ? stats.ratingBuckets.find((b) => b.key === selectedRatingKey)?.label ?? selectedRatingKey
-      : null;
+  }, [entries, onlyReviewed, selectedLogYear, scope, searchQuery, sortBy]);
 
   const totalLogPages = Math.max(1, Math.ceil(filteredFilms.length / logPageSize));
   const safeLogPage = Math.min(logPage, totalLogPages - 1);
@@ -677,10 +678,10 @@ export function DashboardView({
 
   const handleScopeSwitch = (next: "year" | "all") => {
     onChangeScope(next);
-    setSelectedRatingKey(null);
     setDrilldown(null);
     setSelectedLogYear("all");
     setYearGalleryTab("all");
+    setHighlightPage(0);
     setGalleryPage(0);
     setLogPage(0);
   };
@@ -819,7 +820,7 @@ export function DashboardView({
               onClick={onOpenExport}
               className="inline-flex items-center justify-center gap-1.5 rounded-[4px] bg-[#FF8000] px-3.5 py-2.5 text-xs font-bold text-[#0E0F12] transition-colors hover:bg-[#ff9933] sm:py-2"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Share2 className="h-3.5 w-3.5" />
               {en.dashboard.exportCard}
             </button>
             <button
@@ -1016,50 +1017,158 @@ export function DashboardView({
           </section>
         )}
 
-        {/* ================= 35MM HIGHLIGHT CONTACT-STRIP ================= */}
-        {highlightStrip.length > 0 && (
-          <section className="mt-5 overflow-hidden rounded-[6px] border border-[#F2ECE1]/14 bg-[#0B0C0F]">
-            <div className="flex items-center justify-between border-b border-[#F2ECE1]/10 bg-[#111216] px-4 py-2">
-              <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#FF8000] uppercase">
-                {extra.highlightReel}
-              </span>
-              <span className="font-mono-tech text-[9px] tracking-[0.18em] text-[#F2ECE1]/40">
-                KODAK 5219 · {scope === "all" ? "ARCHIVE" : payload.year}
-              </span>
-            </div>
-            <div className="sprocket-rail-x mx-3 mt-2 opacity-30" aria-hidden="true" />
-            <div className="grid grid-cols-4 gap-2.5 px-3.5 py-3 sm:grid-cols-8 sm:gap-3 sm:px-4">
-              {highlightStrip.map((film, i) => {
-                const hasReview = Boolean(cleanReviewText(film.review));
-                return (
-                  <button
-                    key={`strip-${film.id}-${i}`}
-                    type="button"
-                    onClick={() => setSelectedFilm(film)}
-                    className="group min-w-0 text-left focus:outline-none"
+        {/* ================= TOP SHOWCASE: CURRENT TOP 4 (LEFT) + TOP RATED 4-FILM CAROUSEL (RIGHT) ================= */}
+        {(payload.profile.favorites.length > 0 || highlightStrip.length > 0) && (
+          <section className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {payload.profile.favorites.length > 0 && (
+              <div
+                className={`${plateClass} ${
+                  highlightStrip.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
+                }`}
+              >
+                <PlateHeader
+                  code="CORE FOUR · PROFILE"
+                  title={en.dashboard.favoritesTitle}
+                  sub={en.dashboard.favoritesSub}
+                  isWideScript={isWideScript}
+                />
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {payload.profile.favorites.map((fav, i) => {
+                    const matchedEntry = entries.find(
+                      (e) =>
+                        e.title.toLowerCase() === fav.title.toLowerCase() &&
+                        (!fav.year || !e.year || e.year === fav.year)
+                    );
+                    const favFilm: FilmEntry = matchedEntry ?? {
+                      id: `fav-${i}-${fav.title}`,
+                      title: fav.title,
+                      year: fav.year,
+                      watchedDate: null,
+                      rating: null,
+                      rewatch: false,
+                      liked: true,
+                      review: null,
+                      posterUrl: fav.posterUrl ?? null,
+                    };
+                    const hasReview = Boolean(cleanReviewText(favFilm.review));
+                    return (
+                      <button
+                        key={`${fav.title}-${i}`}
+                        type="button"
+                        onClick={() => setSelectedFilm(favFilm)}
+                        className="group min-w-0 text-left focus:outline-none"
+                      >
+                        <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
+                          <PosterThumb
+                            title={fav.title}
+                            year={fav.year}
+                            posterUrl={fav.posterUrl}
+                            index={i}
+                            className="group-hover:border-[#FF8000]"
+                          />
+                          {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
+                        </div>
+                        <p className="mt-1.5 truncate text-xs font-semibold text-[#F2ECE1] group-hover:text-[#FF8000]">
+                          {fav.title}
+                        </p>
+                        {fav.year && (
+                          <p className="font-mono-tech text-[10px] text-[#F2ECE1]/45">
+                            {fav.year}
+                          </p>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {highlightStrip.length > 0 && (
+              <div
+                className={`${plateClass} ${
+                  payload.profile.favorites.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
+                }`}
+              >
+                <PlateHeader
+                  code={`KODAK 5219 · ${scope === "all" ? "ARCHIVE" : payload.year}`}
+                  icon={<Star className="h-3 w-3 fill-[#FF8000] text-[#FF8000]" />}
+                  title={extra.highlightReel}
+                  sub={`${highlightStrip.length} ${en.story.units.films}`}
+                  isWideScript={isWideScript}
+                  right={
+                    totalHighlightPages > 1 ? (
+                      <div className="inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] p-0.5">
+                        <button
+                          type="button"
+                          disabled={safeHighlightPage === 0}
+                          onClick={() => setHighlightPage((p) => Math.max(0, p - 1))}
+                          aria-label="Previous top rated"
+                          className="flex h-7 w-7 items-center justify-center rounded-[3px] text-[#F2ECE1] transition-colors hover:bg-[#F2ECE1]/10 hover:text-[#FF8000] disabled:opacity-25"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="font-mono-tech min-w-[42px] text-center text-[10px] font-bold text-[#F2ECE1]/80 tabular-nums">
+                          {safeHighlightPage + 1} / {totalHighlightPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={safeHighlightPage >= totalHighlightPages - 1}
+                          onClick={() =>
+                            setHighlightPage((p) => Math.min(totalHighlightPages - 1, p + 1))
+                          }
+                          aria-label="Next top rated"
+                          className="flex h-7 w-7 items-center justify-center rounded-[3px] text-[#F2ECE1] transition-colors hover:bg-[#F2ECE1]/10 hover:text-[#FF8000] disabled:opacity-25"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : undefined
+                  }
+                />
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={safeHighlightPage}
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="grid grid-cols-2 gap-3 sm:grid-cols-4"
                   >
-                    <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
-                      <PosterThumb
-                        title={film.title}
-                        year={film.year}
-                        posterUrl={film.posterUrl}
-                        index={i}
-                        className="border-[#F2ECE1]/18 group-hover:border-[#FF8000]"
-                      />
-                      {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
-                    </div>
-                    <p className="mt-1.5 truncate text-[10px] font-semibold text-[#F2ECE1]/88 group-hover:text-[#FF8000]">
-                      {film.title}
-                    </p>
-                    <p className="font-mono-tech text-[8.5px] text-[#FF8000]">
-                      {String(i + 1).padStart(2, "0")}A{" "}
-                      <span className="text-[#00E054]">{formatStars(film.rating)}</span>
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="sprocket-rail-x mx-3 mb-2 opacity-30" aria-hidden="true" />
+                    {visibleHighlights.map((film, i) => {
+                      const hasReview = Boolean(cleanReviewText(film.review));
+                      const frameNum = safeHighlightPage * highlightPageSize + i + 1;
+                      return (
+                        <button
+                          key={`strip-${film.id}-${frameNum}`}
+                          type="button"
+                          onClick={() => setSelectedFilm(film)}
+                          className="group min-w-0 text-left focus:outline-none"
+                        >
+                          <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
+                            <PosterThumb
+                              title={film.title}
+                              year={film.year}
+                              posterUrl={film.posterUrl}
+                              index={i}
+                              className="border-[#F2ECE1]/18 group-hover:border-[#FF8000]"
+                            />
+                            {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
+                          </div>
+                          <p className="mt-1.5 truncate text-xs font-semibold text-[#F2ECE1] group-hover:text-[#FF8000]">
+                            {film.title}
+                          </p>
+                          <p className="font-mono-tech text-[9px] text-[#FF8000]">
+                            {String(frameNum).padStart(2, "0")}A{" "}
+                            <span className="text-[#00E054]">{formatStars(film.rating)}</span>
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            )}
           </section>
         )}
 
@@ -1072,27 +1181,11 @@ export function DashboardView({
               title={en.dashboard.ratingsTitle}
               sub={en.dashboard.ratingsSub}
               isWideScript={isWideScript}
-              right={
-                selectedRatingKey !== null ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedRatingKey(null);
-                      setLogPage(0);
-                    }}
-                    className="font-mono-tech inline-flex items-center gap-1 rounded-[3px] border border-[#FF8000]/60 bg-[#FF8000]/15 px-2.5 py-1 text-[10.5px] font-semibold text-[#FF8000]"
-                  >
-                    <X className="h-3 w-3" />
-                    {en.dashboard.clearFilter} ({activeRatingLabel})
-                  </button>
-                ) : undefined
-              }
             />
 
             <div className="space-y-1.5">
               {stats.ratingBuckets.map((bucket) => {
                 const widthPct = (bucket.count / maxRatingCount) * 100;
-                const isSelected = selectedRatingKey === bucket.key;
                 const isPeak = stats.modeRating?.key === bucket.key && bucket.count > 0;
                 return (
                   <motion.button
@@ -1103,8 +1196,6 @@ export function DashboardView({
                     transition={{ duration: 0.16 }}
                     disabled={bucket.count === 0}
                     onClick={() => {
-                      setSelectedRatingKey(isSelected ? null : bucket.key);
-                      setLogPage(0);
                       if (bucket.count > 0) {
                         openDrilldown({
                           code: "PLATE 01 · RATINGS",
@@ -1117,15 +1208,11 @@ export function DashboardView({
                         });
                       }
                     }}
-                    className={`group flex w-full items-center gap-3 rounded-[4px] px-2.5 py-1.5 text-left transition-colors disabled:cursor-default disabled:opacity-65 ${
-                      isSelected
-                        ? "bg-[#FF8000]/15 ring-1 ring-[#FF8000]"
-                        : "hover:bg-[#F2ECE1]/6"
-                    }`}
+                    className="group flex w-full items-center gap-2 rounded-[4px] px-2 py-1.5 text-left transition-colors hover:bg-[#F2ECE1]/6 disabled:cursor-default disabled:opacity-65 sm:gap-3 sm:px-2.5"
                   >
                     <span
-                      className={`font-mono-tech w-14 text-xs font-bold ${
-                        isSelected || isPeak ? "text-[#FF8000]" : "text-[#F2ECE1]/80"
+                      className={`font-mono-tech w-11 shrink-0 text-[11px] font-bold sm:w-14 sm:text-xs ${
+                        isPeak ? "text-[#FF8000]" : "text-[#F2ECE1]/80"
                       }`}
                     >
                       {bucket.label}
@@ -1138,17 +1225,15 @@ export function DashboardView({
                         }}
                         transition={{ duration: 0.45 }}
                         className={`h-full rounded-[2px] ${
-                          isSelected
-                            ? "bg-[#FF8000]"
-                            : isPeak
-                            ? "bg-[#FF8000]/85"
+                          isPeak
+                            ? "bg-[#FF8000]/85 group-hover:bg-[#FF8000]"
                             : bucket.value === null
                             ? "bg-[#F2ECE1]/30"
                             : "bg-[#00E054]/75 group-hover:bg-[#00E054]"
                         }`}
                       />
                     </div>
-                    <span className="font-mono-tech w-20 text-right text-[11px] text-[#F2ECE1]/70">
+                    <span className="font-mono-tech w-16 shrink-0 text-right text-[10.5px] text-[#F2ECE1]/70 sm:w-20 sm:text-[11px]">
                       <strong className="text-[#F2ECE1]">{bucket.count}</strong> ({bucket.percentage}%)
                     </span>
                   </motion.button>
@@ -1170,7 +1255,7 @@ export function DashboardView({
               }
               isWideScript={isWideScript}
             />
-            <div className="mt-4 flex h-56 items-end justify-between gap-1.5">
+            <div className="mt-3 flex h-44 items-end justify-between gap-1 sm:mt-4 sm:h-56 sm:gap-1.5">
               {stats.monthlyBuckets.map((m) => {
                 const pct = (m.count / maxMonthCount) * 100;
                 const isPeak =
@@ -1199,14 +1284,14 @@ export function DashboardView({
                         "asc"
                       );
                     }}
-                    className={`group flex h-full flex-1 flex-col items-center justify-end gap-1.5 rounded-[3px] px-0.5 transition-colors ${
+                    className={`group flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-[3px] px-0.5 transition-colors sm:gap-1.5 ${
                       clickable
                         ? "cursor-pointer hover:bg-[#F2ECE1]/6"
                         : "cursor-default"
                     }`}
                     title={`${shortMonths[m.monthIndex]}: ${m.count} ${en.story.units.films}`}
                   >
-                    <span className="font-mono-tech text-[9px] text-[#F2ECE1]/60 transition-colors group-hover:text-[#F2ECE1]">
+                    <span className="font-mono-tech text-[8.5px] text-[#F2ECE1]/60 transition-colors group-hover:text-[#F2ECE1] sm:text-[9px]">
                       {m.count > 0 ? m.count : ""}
                     </span>
                     <motion.div
@@ -1225,7 +1310,7 @@ export function DashboardView({
                           : "bg-[#F2ECE1]/10"
                       }`}
                     />
-                    <span className="font-mono-tech text-[8px] text-[#F2ECE1]/45 transition-colors group-hover:text-[#F2ECE1] sm:text-[9px]">
+                    <span className="font-mono-tech text-[7.5px] text-[#F2ECE1]/45 transition-colors group-hover:text-[#F2ECE1] sm:text-[9px]">
                       {shortMonths[m.monthIndex]}
                     </span>
                   </motion.button>
@@ -1707,35 +1792,6 @@ export function DashboardView({
                 </AnimatePresence>
               </div>
 
-              {/* Compact Bottom Pager Bar */}
-              {totalPages > 1 && (
-                <div className="mt-4 flex items-center justify-between border-t border-[#F2ECE1]/10 pt-3">
-                  <button
-                    type="button"
-                    disabled={safePage === 0}
-                    onClick={() => goPage(safePage - 1)}
-                    className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] px-3 py-1.5 text-[10.5px] font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] disabled:opacity-30"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                    PREV
-                  </button>
-
-                  <span className="font-mono-tech text-[10px] font-bold tracking-[0.16em] text-[#F2ECE1]/55 tabular-nums">
-                    {extra.pageLabel} {safePage + 1} / {totalPages}
-                  </span>
-
-                  <button
-                    type="button"
-                    disabled={safePage >= totalPages - 1}
-                    onClick={() => goPage(safePage + 1)}
-                    className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[#F2ECE1]/16 bg-[#0B0C0F] px-3 py-1.5 text-[10.5px] font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] disabled:opacity-30"
-                  >
-                    NEXT
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-
               {showingTheatricalOnly && !hasTheaterTags && (
                 <p className="font-mono-tech mt-3 text-[10px] text-[#F2ECE1]/45">
                   {en.story.slides.releasesSub}
@@ -1745,14 +1801,10 @@ export function DashboardView({
           );
         })()}
 
-        {/* ================= PLATE 06: REWATCHES & PROFILE TOP 4 ================= */}
+        {/* ================= PLATE 06: REPLAYS + FULL SCREENING LOG ARCHIVE ================= */}
         <section className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
           {stats.mostRewatched.length > 0 && (
-            <div
-              className={`${plateClass} ${
-                payload.profile.favorites.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
-              }`}
-            >
+            <div className={`${plateClass} lg:col-span-5`}>
               <PlateHeader
                 code="PLATE 06 · REPLAYS"
                 icon={<Repeat className="h-3 w-3 text-[#40BCF4]" />}
@@ -1814,70 +1866,12 @@ export function DashboardView({
             </div>
           )}
 
-          {payload.profile.favorites.length > 0 && (
-            <div
-              className={`${plateClass} ${
-                stats.mostRewatched.length > 0 ? "lg:col-span-6" : "lg:col-span-12"
-              }`}
-            >
-              <PlateHeader
-                code="CORE FOUR · PROFILE"
-                title={en.dashboard.favoritesTitle}
-                sub={en.dashboard.favoritesSub}
-                isWideScript={isWideScript}
-              />
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-                {payload.profile.favorites.map((fav, i) => {
-                  const matchedEntry = entries.find(
-                    (e) =>
-                      e.title.toLowerCase() === fav.title.toLowerCase() &&
-                      (!fav.year || !e.year || e.year === fav.year)
-                  );
-                  const favFilm: FilmEntry = matchedEntry ?? {
-                    id: `fav-${i}-${fav.title}`,
-                    title: fav.title,
-                    year: fav.year,
-                    watchedDate: null,
-                    rating: null,
-                    rewatch: false,
-                    liked: true,
-                    review: null,
-                    posterUrl: fav.posterUrl ?? null,
-                  };
-                  const hasReview = Boolean(cleanReviewText(favFilm.review));
-                  return (
-                    <button
-                      key={`${fav.title}-${i}`}
-                      type="button"
-                      onClick={() => setSelectedFilm(favFilm)}
-                      className="group min-w-0 text-left focus:outline-none"
-                    >
-                      <div className="relative transition-transform duration-200 group-hover:-translate-y-0.5">
-                        <PosterThumb
-                          title={fav.title}
-                          year={fav.year}
-                          posterUrl={fav.posterUrl}
-                          index={i}
-                          className="group-hover:border-[#FF8000]"
-                        />
-                        {hasReview && <ReviewCornerBadge label={extra.reviewBadge} />}
-                      </div>
-                      <p className="mt-1.5 truncate text-xs font-semibold text-[#F2ECE1] group-hover:text-[#FF8000]">
-                        {fav.title}
-                      </p>
-                      {fav.year && (
-                        <p className="font-mono-tech text-[10px] text-[#F2ECE1]/45">{fav.year}</p>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* ================= PLATE 07: FULL SCREENING LOG ARCHIVE (Year Tabs + Pagination + Mobile Cards) ================= */}
-        <section className={`mt-5 ${plateClass}`}>
+          {/* FULL SCREENING LOG ARCHIVE (placed cleanly in the old Top 4 / Replays row) */}
+          <div
+            className={`${plateClass} ${
+              stats.mostRewatched.length > 0 ? "lg:col-span-7" : "lg:col-span-12"
+            }`}
+          >
           <div className="mb-4 flex flex-col justify-between gap-3 border-b border-[#F2ECE1]/12 pb-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono-tech mb-1 text-[8.5px] font-bold tracking-[0.2em] text-[#F2ECE1]/42 uppercase">
@@ -1899,7 +1893,6 @@ export function DashboardView({
                       filteredFilms.length
                     )}`}{" "}
                 {en.dashboard.of} {filteredFilms.length}
-                {activeRatingLabel ? ` · ${activeRatingLabel}` : ""}
               </p>
             </div>
 
@@ -2171,6 +2164,7 @@ export function DashboardView({
               </button>
             </div>
           )}
+          </div>
         </section>
           </motion.div>
         </AnimatePresence>
