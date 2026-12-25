@@ -45,7 +45,7 @@ import { StoryCutscene } from "./StoryCutscene";
 import {
   CountryFlag,
   CountrySilhouetteWatermark,
-  getCountryBarBackground,
+  getCountryIso3,
 } from "./CountryPassportArt";
 
 /* ------------------------------------------------------------------ */
@@ -276,8 +276,8 @@ function CastBillingColumn({
         <p className="py-4 text-xs text-[#F2ECE1]/45">No data yet.</p>
       ) : (
         <div className="scroll-area scroll-dark min-h-0 text-left">
-          {/* Top-billed #1 Spotlight — clean portrait + 1 standout film credit + #1 bar */}
-          <div className="border-b border-[#F2ECE1]/12 pb-2 sm:pb-3">
+          {/* Top-billed #1 Spotlight — clean portrait + 1 standout film credit (no bar chart) */}
+          <div className="border-b border-[#F2ECE1]/12 pb-2.5 sm:pb-3">
             <div className="flex items-center gap-2.5 sm:gap-3">
               <div className="relative shrink-0 p-1">
                 <span className="pointer-events-none absolute top-0 left-0 h-2 w-2 border-t border-l" style={{ borderColor: accent }} />
@@ -332,23 +332,11 @@ function CastBillingColumn({
                 )}
               </div>
             </div>
-
-            {/* #1 Comparison Bar */}
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#F2ECE1]/10 sm:mt-2.5 sm:h-1.5">
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full w-full rounded-full"
-                style={{ backgroundColor: accent, transformOrigin: "left" }}
-              />
-            </div>
           </div>
 
-          {/* Supporting #2-#5: crisp 2×2 grid on mobile (both Actors & Actresses fit on 1 screen), vertical billing list on sm:+ */}
-          <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 pt-2 sm:block sm:divide-y sm:divide-[#F2ECE1]/10 sm:pt-0">
+          {/* Supporting #2-#5: crisp Playbill credits (no horizontal bar clutter) */}
+          <div className="grid grid-cols-2 gap-2 pt-2.5 sm:block sm:divide-y sm:divide-[#F2ECE1]/10 sm:pt-0">
             {rest.map((person, i) => {
-              const pct = Math.max(8, (person.count / Math.max(1, lead.count)) * 100);
               const topCredit = person.sampleFilms?.[0]?.title;
               return (
                 <motion.div
@@ -356,9 +344,9 @@ function CastBillingColumn({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.2, delay: 0.06 + i * 0.03 }}
-                  className="flex items-center gap-2 sm:gap-2.5 sm:py-2"
+                  className="flex items-center gap-2 rounded-md bg-[#F2ECE1]/[0.03] px-2 py-1.5 sm:gap-2.5 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-2.5"
                 >
-                  <span className="font-mono-tech hidden w-4 shrink-0 text-[9px] text-[#F2ECE1]/45 sm:inline">
+                  <span className="font-mono-tech hidden w-4 shrink-0 text-[9px] text-[#F2ECE1]/42 sm:inline">
                     0{i + 2}
                   </span>
                   {person.photoUrl ? (
@@ -367,40 +355,43 @@ function CastBillingColumn({
                       src={proxyImg(person.photoUrl) ?? person.photoUrl}
                       alt={person.name}
                       draggable={false}
-                      className="h-7 w-7 shrink-0 rounded-[3px] border border-[#F2ECE1]/18 object-cover sm:h-8 sm:w-8"
+                      className="h-8 w-8 shrink-0 rounded-[3px] border border-[#F2ECE1]/18 object-cover sm:h-9 sm:w-9"
                     />
                   ) : (
-                    <div className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-[#F2ECE1]/18 bg-[#0E0F12] text-xs text-[#F2ECE1] sm:h-8 sm:w-8">
+                    <div className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[#F2ECE1]/18 bg-[#0E0F12] text-xs text-[#F2ECE1] sm:h-9 sm:w-9">
                       {person.name.charAt(0)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-1.5">
-                      <p className="truncate text-[10.5px] font-semibold text-[#F2ECE1] sm:text-xs">
-                        {person.name}
-                      </p>
-                      <span className="font-mono-tech shrink-0 text-[8.5px] font-semibold text-[#F2ECE1]/70 sm:text-[9px]">
-                        {person.count}
-                        <span className="hidden sm:inline">
-                          {" "}
-                          {person.count === 1 ? "film" : "films"}
-                        </span>
-                      </span>
-                    </div>
-                    {topCredit && (
-                      <p className="hidden truncate text-[9px] text-[#F2ECE1]/40 sm:block">
+                    <p className="truncate text-[10.5px] font-semibold text-[#F2ECE1] sm:text-xs">
+                      {person.name}
+                    </p>
+                    {topCredit ? (
+                      <p className="truncate text-[9px] text-[#F2ECE1]/45">
                         {topCredit}
                       </p>
-                    )}
-                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#F2ECE1]/10">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${pct}%` }}
-                        transition={{ duration: 0.6, delay: 0.18 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full opacity-75"
-                        style={{ backgroundColor: accent }}
-                      />
-                    </div>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <span
+                      className="font-mono-tech inline-flex items-center rounded border px-1.5 py-0.5 text-[8.5px] font-bold sm:text-[9.5px]"
+                      style={{
+                        borderColor: `${accent}45`,
+                        backgroundColor: `${accent}14`,
+                        color: accent,
+                      }}
+                    >
+                      {person.count}
+                      <span className="hidden sm:inline">
+                        {" "}
+                        {person.count === 1 ? "film" : "films"}
+                      </span>
+                    </span>
+                    {person.avgRating ? (
+                      <p className="font-mono-tech mt-0.5 hidden text-[8px] text-[#F2ECE1]/45 sm:block">
+                        {person.avgRating.toFixed(1)}★
+                      </p>
+                    ) : null}
                   </div>
                 </motion.div>
               );
@@ -1742,14 +1733,6 @@ export function WrappedStory({
                           ({topGenre.percentage}% of tags)
                         </span>
                       </p>
-                      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#F2ECE1]/10">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: "100%" }}
-                          transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                          className="h-full rounded-full bg-[#FF8000]"
-                        />
-                      </div>
                     </div>
 
                     {/* Fanned archival contact-print posters from #1 genre (Desktop) */}
@@ -1811,50 +1794,49 @@ export function WrappedStory({
                 </motion.div>
               )}
 
-              {/* Hairline-ruled index rows #2-#5 */}
-              <div className="divide-y divide-[#F2ECE1]/10 px-5">
+              {/* Editorial 2×2 Genre Cards for #2-#5 (clean, zero repetitive bars) */}
+              <div className="grid grid-cols-2 gap-2.5 p-4 sm:gap-3 sm:p-5">
                 {restGenres.map((g, i) => {
                   const color = genreColors[(i + 1) % genreColors.length];
                   const topFilm = g.sampleFilms?.[0]?.title;
                   return (
                     <motion.div
                       key={g.name}
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.35, delay: 0.12 + i * 0.07 }}
-                      className="py-2.5 sm:py-3"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.32, delay: 0.12 + i * 0.06 }}
+                      className="flex flex-col justify-between rounded-lg border border-[#F2ECE1]/12 border-l-2 bg-[#0E0F12]/70 p-3 sm:p-3.5"
+                      style={{ borderLeftColor: color }}
                     >
-                      <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                        <div className="flex min-w-0 items-baseline gap-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tech inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50">
                           <span
-                            className="h-2 w-2 shrink-0 rounded-full"
+                            className="h-1.5 w-1.5 rounded-full"
                             style={{ backgroundColor: color }}
                           />
-                          <span className="font-mono-tech shrink-0 text-[10px] text-[#F2ECE1]/45">
-                            0{i + 2}
-                          </span>
-                          <span className="font-display shrink-0 text-2xl leading-none text-[#F2ECE1]">
-                            {g.name}
-                          </span>
-                          {topFilm && (
-                            <span className="hidden truncate text-[10px] text-[#F2ECE1]/40 sm:inline">
-                              · {topFilm}
-                            </span>
-                          )}
-                        </div>
-                        <span className="font-mono-tech shrink-0 text-[10px] text-[#F2ECE1]/70 sm:text-[11px]">
-                          {g.count} films{" "}
-                          <span className="text-[#F2ECE1]/45">({g.percentage}%)</span>
+                          0{i + 2}
+                        </span>
+                        <span
+                          className="font-mono-tech text-[10px] font-bold"
+                          style={{ color }}
+                        >
+                          {g.percentage}%
                         </span>
                       </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-[#F2ECE1]/10">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${Math.max(3, (g.count / Math.max(1, topGenre?.count ?? 1)) * 100)}%` }}
-                          transition={{ duration: 0.55, delay: 0.18 + i * 0.07 }}
-                          className="h-full rounded-full"
-                          style={{ backgroundColor: color }}
-                        />
+
+                      <p className="font-display mt-1.5 truncate text-2xl leading-tight text-[#F2ECE1] sm:text-[1.7rem]">
+                        {g.name}
+                      </p>
+
+                      <div className="mt-1.5 flex items-baseline justify-between gap-2 border-t border-[#F2ECE1]/10 pt-1.5">
+                        <span className="font-mono-tech text-[10px] font-semibold text-[#F2ECE1]/75">
+                          {g.count} {g.count === 1 ? "film" : "films"}
+                        </span>
+                        {topFilm && (
+                          <span className="truncate text-[9.5px] text-[#F2ECE1]/45">
+                            {topFilm}
+                          </span>
+                        )}
                       </div>
                     </motion.div>
                   );
@@ -1865,13 +1847,13 @@ export function WrappedStory({
         );
       }
 
-      /* 7. COUNTRIES — Authentic Cinema Passport with #1 Country Geographic Silhouette, Real Flags, Bars & MRZ (zero scroll) */
+      /* 7. COUNTRIES — Authentic Cinema Passport with 2×3 Visa Stamps (zero bar charts) */
       case "countries": {
-        const topCountryCount = Math.max(1, stats.topCountries[0]?.count ?? 1);
         const mrzName = payload.profile.username
           .toUpperCase()
           .replace(/[^A-Z0-9]/g, "")
           .slice(0, 16);
+        const stampTilts = [-1.4, 1.1, -0.9, 1.3, -1.1, 0.8];
         return (
           <div className={`${wrap} max-w-xl`}>
             <SlideHeading
@@ -1897,47 +1879,66 @@ export function WrappedStory({
                   <span className="font-mono-tech font-semibold tracking-[0.16em] text-[#57524A]">
                     ISSUED: DEC {payload.year}
                   </span>
-                  <span className="font-mono-tech font-bold tracking-[0.16em] text-[#141414]">
-                    #1: {stats.topCountries[0]?.name.toUpperCase() ?? "—"}
+                  <span className="font-mono-tech font-bold tracking-[0.16em] text-[#C83223]">
+                    ★ #1: {stats.topCountries[0]?.name.toUpperCase() ?? "—"}
                   </span>
                 </div>
 
-                {/* Fixed non-scrolling country list matching previous clean layout, with compact flags */}
-                <div className="relative z-10 divide-y divide-[#141414]/10 px-5 py-1 text-left sm:px-6">
+                {/* 2×3 Authentic Visa Stamps Grid */}
+                <div className="relative z-10 grid grid-cols-2 gap-2.5 p-3.5 text-left sm:grid-cols-3 sm:gap-3 sm:p-5">
                   {stats.topCountries.slice(0, 6).map((c, i) => {
-                    const barBackground = getCountryBarBackground(c.name, i);
-                    const widthPct = Math.max(2, (c.count / topCountryCount) * 100);
+                    const isTop = i === 0;
+                    const iso3 = getCountryIso3(c.name) ?? c.name.slice(0, 3).toUpperCase();
+                    const tilt = stampTilts[i % stampTilts.length];
                     return (
                       <motion.div
                         key={c.name}
-                        initial={{ opacity: 0, x: -14 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.07 + i * 0.06 }}
-                        className="flex items-center gap-3.5 py-2"
+                        initial={{ opacity: 0, scale: 0.92, rotate: tilt - 2 }}
+                        animate={{ opacity: 1, scale: 1, rotate: tilt }}
+                        transition={{ duration: 0.35, delay: 0.08 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                        className={`relative flex flex-col justify-between rounded-[6px] border-2 border-dashed p-2.5 sm:p-3 ${
+                          isTop
+                            ? "border-[#C83223]/75 bg-[#C83223]/[0.055]"
+                            : "border-[#141414]/28 bg-[#F2ECE1]/70"
+                        }`}
                       >
-                        <div className="flex w-9 shrink-0 items-center justify-center">
-                          <CountryFlag country={c.name} />
+                        <div className="flex items-center justify-between gap-1.5">
+                          <CountryFlag
+                            country={c.name}
+                            className="!h-[14px] !w-[21px] shrink-0 rounded-[2px] shadow-xs"
+                          />
+                          <span
+                            className={`font-mono-tech text-[9px] font-bold tracking-[0.16em] ${
+                              isTop ? "text-[#C83223]" : "text-[#57524A]"
+                            }`}
+                          >
+                            {isTop ? "★ " : "0" + (i + 1) + " · "}
+                            {iso3}
+                          </span>
                         </div>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="font-display truncate text-2xl leading-none text-[#141414] sm:text-[1.65rem]">
-                              {c.name}
+                        <p className="font-display mt-2 truncate text-xl leading-none text-[#141414] sm:text-[1.35rem]">
+                          {c.name}
+                        </p>
+
+                        <div
+                          className={`mt-2 flex items-baseline justify-between border-t border-dashed pt-1.5 ${
+                            isTop ? "border-[#C83223]/30" : "border-[#141414]/15"
+                          }`}
+                        >
+                          <span
+                            className={`font-mono-tech text-xs font-extrabold ${
+                              isTop ? "text-[#C83223]" : "text-[#141414]"
+                            }`}
+                          >
+                            {c.count}{" "}
+                            <span className="text-[9px] font-semibold opacity-75">
+                              {c.count === 1 ? "film" : "films"}
                             </span>
-                            <span className="font-mono-tech shrink-0 text-[10px] font-bold text-[#141414] sm:text-xs">
-                              {c.count} {c.count === 1 ? "film" : "films"}{" "}
-                              <span className="font-normal text-[#57524A]">({c.percentage}%)</span>
-                            </span>
-                          </div>
-                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#141414]/10">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={{ width: `${widthPct}%` }}
-                              transition={{ duration: 0.8, delay: 0.2 + i * 0.085, ease: [0.22, 1, 0.36, 1] }}
-                              className="h-full rounded-full"
-                              style={{ background: barBackground }}
-                            />
-                          </div>
+                          </span>
+                          <span className="font-mono-tech text-[9.5px] font-semibold text-[#57524A]">
+                            {c.percentage}%
+                          </span>
                         </div>
                       </motion.div>
                     );
@@ -2034,15 +2035,6 @@ export function WrappedStory({
                         {leadDir.name}
                       </h3>
 
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F2ECE1]/10">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: "100%" }}
-                          transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                          className="h-full rounded-full bg-[#00E054]"
-                        />
-                      </div>
-
                       {/* Real 2026 Filmography Strip */}
                       {leadDirFilms.length > 0 && (
                         <div className="mt-2.5 flex items-center gap-2">
@@ -2081,59 +2073,51 @@ export function WrappedStory({
                 </motion.div>
               )}
 
-              {/* Call Sheet Ranks #2-#5 */}
-              <div className="divide-y divide-[#F2ECE1]/10 px-5">
+              {/* Portrait Festival Lineup Cards #2-#5 (zero horizontal bar clutter) */}
+              <div className="grid grid-cols-2 gap-2.5 p-4 sm:grid-cols-4 sm:gap-3 sm:p-5">
                 {restDirs.map((d, i) => {
                   const topFilm = d.sampleFilms?.[0]?.title;
                   return (
                     <motion.div
                       key={d.name}
-                      initial={{ opacity: 0, x: -16 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.35, delay: 0.12 + i * 0.07 }}
-                      className="flex items-center gap-3 py-2.5"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.32, delay: 0.12 + i * 0.06 }}
+                      className="flex flex-col items-center rounded-lg border border-[#F2ECE1]/12 bg-[#0E0F12]/70 p-2.5 text-center sm:p-3"
                     >
-                      <span className="font-mono-tech w-5 shrink-0 text-[10px] text-[#F2ECE1]/45">
-                        0{i + 2}
-                      </span>
-                      {d.photoUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={proxyImg(d.photoUrl) ?? d.photoUrl}
-                          alt={d.name}
-                          draggable={false}
-                          className="h-9 w-9 shrink-0 rounded-[3px] border border-[#F2ECE1]/18 object-cover"
-                        />
-                      ) : (
-                        <div className="font-display flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] border border-[#F2ECE1]/18 bg-[#0E0F12] text-sm text-[#F2ECE1]">
-                          {d.name.charAt(0)}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <div className="flex min-w-0 items-baseline gap-2">
-                            <span className="truncate text-sm font-semibold text-[#F2ECE1]">
-                              {d.name}
-                            </span>
-                            {topFilm && (
-                              <span className="hidden truncate text-[10px] text-[#F2ECE1]/42 sm:inline">
-                                · {topFilm}
-                              </span>
-                            )}
-                          </div>
-                          <span className="font-mono-tech shrink-0 text-[10px] text-[#F2ECE1]/70">
-                            {d.count} {d.count === 1 ? "film" : "films"}
-                          </span>
-                        </div>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#F2ECE1]/10">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${Math.max(4, (d.count / Math.max(1, leadDir?.count ?? 1)) * 100)}%` }}
-                            transition={{ duration: 0.55, delay: 0.18 + i * 0.07 }}
-                            className="h-full rounded-full bg-[#FF8000]/85"
-                          />
-                        </div>
+                      <div className="flex w-full items-center justify-between">
+                        <span className="font-mono-tech text-[9px] font-bold text-[#F2ECE1]/45">
+                          0{i + 2}
+                        </span>
+                        <span className="font-mono-tech rounded bg-[#FF8000]/14 px-1.5 py-0.5 text-[8.5px] font-bold text-[#FF8000]">
+                          {d.count} {d.count === 1 ? "film" : "films"}
+                        </span>
                       </div>
+
+                      <div className="mt-2">
+                        {d.photoUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={proxyImg(d.photoUrl) ?? d.photoUrl}
+                            alt={d.name}
+                            draggable={false}
+                            className="h-14 w-12 rounded-[4px] border border-[#F2ECE1]/20 object-cover sm:h-16 sm:w-14"
+                          />
+                        ) : (
+                          <div className="font-display flex h-14 w-12 items-center justify-center rounded-[4px] border border-[#F2ECE1]/20 bg-[#14161d] text-xl text-[#F2ECE1] sm:h-16 sm:w-14">
+                            {d.name.charAt(0)}
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="mt-2 w-full truncate text-xs font-bold text-[#F2ECE1]">
+                        {d.name}
+                      </p>
+                      {topFilm && (
+                        <p className="mt-0.5 w-full truncate text-[9.5px] text-[#F2ECE1]/48">
+                          {topFilm}
+                        </p>
+                      )}
                     </motion.div>
                   );
                 })}
