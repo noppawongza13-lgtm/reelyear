@@ -92,6 +92,13 @@ export interface RewatchSummaryItem {
   isRewatchFlag: boolean;
 }
 
+export interface DecadeBucket {
+  label: string; // e.g. "2020s", "1990s"
+  decadeStart: number;
+  count: number;
+  percentage: number;
+}
+
 export interface ComputedStats {
   scopeLabel: string;
   totalFilms: number;
@@ -129,5 +136,12 @@ export interface ComputedStats {
   theaterFilms: FilmEntry[];
   currentYearReleases: FilmEntry[];
   mostRewatched: RewatchSummaryItem[];
+  decades: DecadeBucket[];
+  oldestFilm: FilmEntry | null;
+  longestFilm: FilmEntry | null;
+  shortestFilm: FilmEntry | null;
+  longestStreak: number;
+  biggestDay: { date: string; count: number; films: FilmEntry[] } | null;
+  favoriteWeekday: { dayIndex: number; count: number } | null;
   hasEnrichment: boolean;
 }

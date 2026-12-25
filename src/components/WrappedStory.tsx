@@ -21,16 +21,19 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
+  Clock,
 } from "lucide-react";
 import type { BreakdownItem, ComputedStats, FilmEntry, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
 import type { Dictionary } from "@/lib/i18n/types";
 import {
   CRITIC_PERSONAS,
+  HABITS_COPY,
   MONTHLY_COPY,
   RATINGS_META_COPY,
   REWATCH_COPY,
   SHORT_MONTHS,
+  TIME_MACHINE_COPY,
   TIMELINE_EDGE_LABELS,
   formatDaySpan,
   formatIntroOwner,
@@ -72,6 +75,7 @@ type SlideId =
   | "first-last"
   | "monthly"
   | "theaters"
+  | "time-machine"
   | "genres"
   | "countries"
   | "directors"
@@ -110,6 +114,10 @@ const SLIDE_AMBIENCE: Record<
   theaters: {
     glow: "radial-gradient(circle, rgba(255,148,54,0.15) 0%, transparent 72%)",
     watermark: "MARQUEE",
+  },
+  "time-machine": {
+    glow: "radial-gradient(circle, rgba(255,128,0,0.14) 0%, transparent 72%)",
+    watermark: "DECADES",
   },
   genres: {
     glow: "radial-gradient(circle, rgba(255,128,0,0.13) 0%, transparent 72%)",
@@ -276,7 +284,7 @@ function CastBillingColumn({
       {!lead ? (
         <p className="py-4 text-xs text-[#F2ECE1]/45">No data yet.</p>
       ) : (
-        <div className="scroll-area scroll-dark min-h-0 text-left">
+        <div className="min-h-0 overflow-hidden text-left">
           {/* Top-billed #1 Spotlight — clean editorial portrait (no corner brackets) */}
           <div className="border-b border-[#F2ECE1]/12 pb-2.5 sm:pb-3">
             <div className="flex items-center gap-3 sm:gap-3.5">
@@ -885,6 +893,7 @@ export function WrappedStory({
     if (stats.firstFilm || stats.lastFilm) list.push("first-last");
     if (stats.monthlyBuckets.some((m) => m.count > 0)) list.push("monthly");
     if (stats.theaterFilms.length > 0 || stats.currentYearReleases.length > 0) list.push("theaters");
+    if (stats.decades.length > 0 || stats.oldestFilm) list.push("time-machine");
     if (stats.topGenres.length > 0) list.push("genres");
     if (stats.topCountries.length > 0) list.push("countries");
     if (stats.topDirectors.length > 0) list.push("directors");
@@ -894,10 +903,9 @@ export function WrappedStory({
     if (stats.ratingBuckets.some((b) => ["5.0", "4.5", "4.0"].includes(b.key) && b.count > 0))
       list.push("five-star");
     if (stats.featuredReview) list.push("reviews");
-    if (payload.profile.favorites.length > 0 || stats.top4OfYear.length > 0) list.push("top4");
     list.push("final");
     return list;
-  }, [stats, payload.profile.favorites.length]);
+  }, [stats]);
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("slide");
@@ -936,9 +944,14 @@ export function WrappedStory({
   const scrollTimerRef = useRef<number | null>(null);
 
   const cutsceneFor = useCallback(
-    (id: SlideId) =>
-      (en.story.cutscenes as Record<string, { lead: string; punch: string }>)[id as CutsceneKey],
-    [en.story.cutscenes]
+    (id: SlideId) => {
+      if (id === "time-machine") {
+        const tm = TIME_MACHINE_COPY[locale];
+        return { lead: tm.cutsceneLead, punch: tm.cutscenePunch };
+      }
+      return (en.story.cutscenes as Record<string, { lead: string; punch: string }>)[id as CutsceneKey];
+    },
+    [en.story.cutscenes, locale]
   );
 
   /* ---------------- navigation ---------------- */
@@ -1137,12 +1150,8 @@ export function WrappedStory({
               <span>{payload.year}</span>
             </div>
 
-            {/* Minimal 35mm film gate framing the member initial/avatar */}
-            <div className="relative my-2 flex items-center justify-center px-5 py-3">
-              <span className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t border-l border-[#F2ECE1]/45" />
-              <span className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t border-r border-[#F2ECE1]/45" />
-              <span className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b border-l border-[#F2ECE1]/45" />
-              <span className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 border-r border-b border-[#F2ECE1]/45" />
+            {/* Member avatar / monogram — clean editorial frame */}
+            <div className="relative my-2 flex items-center justify-center">
               <motion.div
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -1215,7 +1224,7 @@ export function WrappedStory({
               transition={{ delay: 0.62 }}
               className="font-mono-tech mt-2 w-full max-w-sm border-y border-[#F2ECE1]/12 py-2.5 text-[9px] tracking-[0.22em] text-[#F2ECE1]/45 uppercase"
             >
-              A LETTERBOXD DIARY FEATURE · @{payload.profile.username} · 35MM PRINT
+              REEL YEAR · {payload.year} EDITION · @{payload.profile.username}
             </motion.div>
           </motion.div>
         );
@@ -1455,16 +1464,12 @@ export function WrappedStory({
         );
       }
 
-      /* 4. MONTHLY RHYTHM — Analog Exposure Sheet, Peak Reference Line & Summary Strip */
+      /* 4. MONTHLY RHYTHM — Analog Exposure Sheet, Peak Reference Line & Cinema Habits Strip */
       case "monthly": {
         const mCopy = MONTHLY_COPY[locale];
+        const hCopy = HABITS_COPY[locale];
         const shortMonths = SHORT_MONTHS[locale];
         const peakSet = new Set(stats.peakMonths.map((m) => m.monthIndex));
-        const activeMonthsCount = stats.monthlyBuckets.filter((m) => m.count > 0).length;
-        const avgPerMonth =
-          activeMonthsCount > 0
-            ? (stats.totalFilms / activeMonthsCount).toFixed(1)
-            : "0";
         const peakLabel =
           stats.peakMonths.length === 1
             ? `${en.story.slides.peakMonthPrefix} ${shortMonths[stats.peakMonths[0].monthIndex]} (${stats.peakMonths[0].count} ${en.story.units.films})`
@@ -1544,33 +1549,50 @@ export function WrappedStory({
                 </div>
               </div>
 
-              {/* Compact 3-cell monthly insights ledger */}
+              {/* Cinema Habits 3-cell strip: Streak · Marathon Day · Favorite Weekday */}
               <div className="mt-3.5 grid grid-cols-3 divide-x divide-[#F2ECE1]/10 border-t border-[#F2ECE1]/10 pt-3 text-center">
-                <div className="px-1">
-                  <p className="font-mono-tech text-[8px] tracking-[0.14em] text-[#F2ECE1]/45 uppercase">
-                    {mCopy.avgPerMonth}
+                <div className="px-1.5">
+                  <p className="font-mono-tech truncate text-[8px] tracking-[0.14em] text-[#F2ECE1]/45 uppercase">
+                    {hCopy.streakLabel}
                   </p>
-                  <p className="font-display mt-0.5 text-lg leading-none text-[#F2ECE1] sm:text-xl">
-                    {avgPerMonth}
-                  </p>
-                </div>
-                <div className="px-1">
-                  <p className="font-mono-tech text-[8px] tracking-[0.14em] text-[#F2ECE1]/45 uppercase">
-                    {mCopy.activeMonths}
-                  </p>
-                  <p className="font-display mt-0.5 text-lg leading-none text-[#00E054] sm:text-xl">
-                    {activeMonthsCount} / 12
-                  </p>
-                </div>
-                <div className="px-1">
-                  <p className="font-mono-tech text-[8px] tracking-[0.14em] text-[#F2ECE1]/45 uppercase">
-                    {mCopy.quietest}
-                  </p>
-                  <p className="font-display mt-0.5 truncate text-lg leading-none text-[#40BCF4] sm:text-xl">
-                    {stats.quietMonth
-                      ? `${shortMonths[stats.quietMonth.monthIndex]} (${stats.quietMonth.count})`
+                  <p className="font-display mt-0.5 truncate text-lg leading-tight text-[#FF8000] sm:text-xl">
+                    {stats.longestStreak > 0
+                      ? `${stats.longestStreak} ${hCopy.streakUnit}`
                       : "—"}
                   </p>
+                </div>
+                <div className="px-1.5">
+                  <p className="font-mono-tech truncate text-[8px] tracking-[0.14em] text-[#F2ECE1]/45 uppercase">
+                    {hCopy.marathonLabel}
+                  </p>
+                  <p className="font-display mt-0.5 truncate text-lg leading-tight text-[#00E054] sm:text-xl">
+                    {stats.biggestDay
+                      ? `${stats.biggestDay.count} ${stats.biggestDay.count === 1 ? en.story.units.film : en.story.units.films}`
+                      : "—"}
+                  </p>
+                  {stats.biggestDay ? (
+                    <p className="font-mono-tech mt-0.5 truncate text-[8px] text-[#F2ECE1]/40">
+                      {formatDateShort(stats.biggestDay.date)}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="px-1.5">
+                  <p className="font-mono-tech truncate text-[8px] tracking-[0.14em] text-[#F2ECE1]/45 uppercase">
+                    {hCopy.peakDayLabel}
+                  </p>
+                  <p className="font-display mt-0.5 truncate text-lg leading-tight text-[#40BCF4] sm:text-xl">
+                    {stats.favoriteWeekday
+                      ? hCopy.weekdays[stats.favoriteWeekday.dayIndex]
+                      : "—"}
+                  </p>
+                  {stats.favoriteWeekday ? (
+                    <p className="font-mono-tech mt-0.5 truncate text-[8px] text-[#F2ECE1]/40">
+                      {stats.favoriteWeekday.count}{" "}
+                      {stats.favoriteWeekday.count === 1
+                        ? en.story.units.film
+                        : en.story.units.films}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
@@ -1587,6 +1609,7 @@ export function WrappedStory({
       case "theaters": {
         const hasTheaterTags = stats.theaterFilms.length > 0;
         const films = hasTheaterTags ? stats.theaterFilms : stats.currentYearReleases;
+        const tmCopy = TIME_MACHINE_COPY[locale];
         return (
           <div className="flex h-full w-full max-w-3xl flex-col items-center justify-center gap-2 sm:gap-3">
             <SlideHeading
@@ -1595,8 +1618,9 @@ export function WrappedStory({
               title={hasTheaterTags ? en.story.slides.theatersTitle : en.story.slides.releasesTitle}
               sub={
                 <span className="text-[#00E054]">
-                  {films.length} {films.length === 1 ? "FILM" : "FILMS"}
-                  {hasTheaterTags ? " ON THE BIG SCREEN" : ` RELEASED IN ${payload.year}`}
+                  {hasTheaterTags
+                    ? `${films.length} ${films.length === 1 ? en.story.units.film : en.story.units.films} · BOX OFFICE`
+                    : `${films.length} ${tmCopy.releasesSubPrefix} ${payload.year}`}
                 </span>
               }
             />
@@ -1614,7 +1638,7 @@ export function WrappedStory({
 
             <TicketCard
               fill
-              className="w-full flex-1"
+              className="w-full flex-1 max-h-[520px]"
               headerLeft={
                 hasTheaterTags
                   ? `${films.length} BIG-SCREEN LOGS`
@@ -1649,6 +1673,197 @@ export function WrappedStory({
                 onTotalPagesChange={handleTheatersTotal}
               />
             </TicketCard>
+          </div>
+        );
+      }
+
+      /* 6. TIME MACHINE — Decades Era Spectrum + Oldest / Longest / Shortest Films */
+      case "time-machine": {
+        const tmCopy = TIME_MACHINE_COPY[locale];
+        const topDecade = stats.decades[0];
+        const decadeSlice = stats.decades.slice(0, 5);
+        const decadeTotal = Math.max(
+          1,
+          decadeSlice.reduce((s, d) => s + d.count, 0)
+        );
+        const spectrumSwatches = [
+          "#FF8000",
+          "#D99A4E",
+          "#ACA69B",
+          "#6C6963",
+          "#3B3E47",
+        ];
+        const formatRuntime = (mins: number) => {
+          const h = Math.floor(mins / 60);
+          const m = mins % 60;
+          if (h > 0 && m > 0) return `${h}h ${m}m · ${mins} ${tmCopy.minUnit}`;
+          return `${mins} ${tmCopy.minUnit}`;
+        };
+        const extremes = [
+          stats.oldestFilm
+            ? {
+                key: "oldest",
+                label: tmCopy.oldestLabel,
+                metric: String(stats.oldestFilm.year ?? "—"),
+                accent: "text-[#FF8000]",
+                film: stats.oldestFilm,
+              }
+            : null,
+          stats.longestFilm
+            ? {
+                key: "longest",
+                label: tmCopy.longestLabel,
+                metric: formatRuntime(stats.longestFilm.runtime ?? 0),
+                accent: "text-[#00E054]",
+                film: stats.longestFilm,
+              }
+            : null,
+          stats.shortestFilm
+            ? {
+                key: "shortest",
+                label: tmCopy.shortestLabel,
+                metric: `${stats.shortestFilm.runtime ?? 0} ${tmCopy.minUnit}`,
+                accent: "text-[#40BCF4]",
+                film: stats.shortestFilm,
+              }
+            : null,
+        ].filter((x): x is NonNullable<typeof x> => x !== null);
+
+        return (
+          <div className={`${wrap} max-w-2xl`}>
+            <SlideHeading
+              icon={<Clock className="h-3.5 w-3.5" />}
+              eyebrow={tmCopy.eyebrow}
+              title={tmCopy.title}
+              sub={
+                topDecade ? (
+                  <span className="text-[#FF8000]">
+                    {topDecade.label} · {topDecade.count}{" "}
+                    {topDecade.count === 1 ? en.story.units.film : en.story.units.films} (
+                    {topDecade.percentage}%)
+                  </span>
+                ) : undefined
+              }
+            />
+
+            <div className="w-full overflow-hidden rounded-xl border border-[#F2ECE1]/14 bg-[#12141a] text-left">
+              {/* Top Era Spectrum Bar */}
+              <div className="border-b border-[#F2ECE1]/12 px-4 pt-3 pb-3 sm:px-5 sm:pt-3.5">
+                <div className="font-mono-tech mb-2 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-[#F2ECE1]/45 uppercase">
+                  <span>{tmCopy.decadesLabel}</span>
+                  <span>ERA SPECTRUM · {payload.year}</span>
+                </div>
+                {decadeSlice.length > 0 && (
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#F2ECE1]/[0.06]">
+                    {decadeSlice.map((d, i) => (
+                      <motion.div
+                        key={d.label}
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(d.count / decadeTotal) * 100}%` }}
+                        transition={{
+                          duration: 0.75,
+                          delay: 0.1 + i * 0.06,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        style={{
+                          backgroundColor: spectrumSwatches[i % spectrumSwatches.length],
+                        }}
+                        className="h-full border-r border-[#0E0F12] last:border-r-0"
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Editorial Decade Ledger Tiles */}
+                {decadeSlice.length > 0 && (
+                  <div
+                    className={`mt-3 grid gap-2 ${
+                      decadeSlice.length <= 3
+                        ? "grid-cols-3"
+                        : decadeSlice.length === 4
+                        ? "grid-cols-2 sm:grid-cols-4"
+                        : "grid-cols-3 sm:grid-cols-5"
+                    }`}
+                  >
+                    {decadeSlice.map((d, i) => {
+                      const isTop = i === 0;
+                      return (
+                        <motion.div
+                          key={d.label}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.14 + i * 0.05 }}
+                          className={`rounded-lg border px-2.5 py-2 ${
+                            isTop
+                              ? "border-[#F2ECE1]/18 bg-[#F2ECE1]/[0.035]"
+                              : "border-[#F2ECE1]/10 bg-[#F2ECE1]/[0.015]"
+                          }`}
+                        >
+                          <div className="font-mono-tech flex items-center justify-between text-[8.5px]">
+                            <span className={isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/40"}>
+                              0{i + 1}
+                            </span>
+                            <span className={isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/55"}>
+                              {d.percentage}%
+                            </span>
+                          </div>
+                          <p
+                            className={`font-display mt-0.5 text-xl leading-tight sm:text-2xl ${
+                              isTop ? "text-[#F2ECE1] italic" : "text-[#F2ECE1]/85"
+                            }`}
+                          >
+                            {d.label}
+                          </p>
+                          <p className="font-mono-tech mt-0.5 text-[9px] text-[#F2ECE1]/50">
+                            {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
+                          </p>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom 3 Extreme Film Cards: Oldest · Longest · Shortest */}
+              {extremes.length > 0 && (
+                <div className="grid grid-cols-1 divide-y divide-[#F2ECE1]/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                  {extremes.map((item, idx) => (
+                    <motion.div
+                      key={item.key}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45, delay: 0.34 + idx * 0.08 }}
+                      className="flex items-center gap-3 px-4 py-3 sm:flex-col sm:items-start sm:gap-2.5 sm:px-4 sm:py-3.5"
+                    >
+                      <div className="flex w-full items-center gap-3 sm:items-start">
+                        <div className="w-11 shrink-0 sm:w-14">
+                          <PosterThumb
+                            title={item.film.title}
+                            year={item.film.year}
+                            posterUrl={item.film.posterUrl}
+                            index={idx}
+                            className="border-[#F2ECE1]/18"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`font-mono-tech text-[8.5px] font-bold tracking-[0.16em] uppercase ${item.accent}`}
+                          >
+                            {item.label}
+                          </p>
+                          <p className="font-display mt-0.5 line-clamp-2 text-base leading-snug text-[#F2ECE1] sm:text-lg">
+                            {item.film.title}
+                          </p>
+                          <p className="font-mono-tech mt-1 text-[10px] font-semibold text-[#F2ECE1]/70">
+                            {item.metric}
+                          </p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         );
       }
@@ -2235,7 +2450,7 @@ export function WrappedStory({
                     <span
                       className={`font-mono-tech shrink-0 rounded border px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] ${
                         item.watchCount >= 2
-                          ? "border-[#1D4ED8] bg-[#1D4ED8]/10 text-[#1E40AF]"
+                          ? "border-[#C83223]/65 bg-[#C83223]/[0.07] text-[#C83223]"
                           : "border-[#141414]/25 text-[#57524A]"
                       }`}
                     >
@@ -2386,7 +2601,7 @@ export function WrappedStory({
                 );
               })}
             </div>
-            <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#101116] py-3 shadow-[inset_0_0_60px_rgba(255,128,0,0.06)] sm:py-4">
+            <div className="flex min-h-0 max-h-[500px] w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#101116] py-3 shadow-[inset_0_0_60px_rgba(255,128,0,0.06)] sm:py-4">
               <div
                 className="sprocket-run mx-3 mb-2 h-2.5 shrink-0 text-[#F2ECE1]/30 sm:mx-5"
                 style={{ animationPlayState: paused ? "paused" : "running" }}
@@ -3126,7 +3341,7 @@ export function WrappedStory({
           transition={{ duration: 0.2 }}
           className="font-mono-tech mt-2 flex shrink-0 items-center justify-between text-[9px] tracking-[0.18em] text-[#F2ECE1]/30 uppercase"
         >
-          <span>35MM · REEL {payload.year}</span>
+          <span>35MM · REEL YEAR</span>
           <span data-export-ignore="true" className="hidden sm:inline">
             {en.story.tapHint}
           </span>

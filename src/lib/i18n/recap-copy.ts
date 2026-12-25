@@ -910,3 +910,201 @@ export const DASHBOARD_EXTRA_COPY: Record<Locale, DashboardExtraCopy> = {
     watchedOnLabel: "Assistido",
   },
 };
+
+export interface TimeMachineCopy {
+  eyebrow: string;
+  title: string;
+  decadesLabel: string;
+  oldestLabel: string;
+  longestLabel: string;
+  shortestLabel: string;
+  minUnit: string;
+  cutsceneLead: string;
+  cutscenePunch: string;
+  releasesSubPrefix: string;
+}
+
+export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
+  en: {
+    eyebrow: "CINEMA TIME MACHINE",
+    title: "Eras & extremes.",
+    decadesLabel: "MOST-WATCHED DECADES",
+    oldestLabel: "OLDEST FILM",
+    longestLabel: "LONGEST RUN",
+    shortestLabel: "SHORTEST CUT",
+    minUnit: "min",
+    cutsceneLead: "Across the decades",
+    cutscenePunch: "and screen extremes.",
+    releasesSubPrefix: "FILMS RELEASED IN",
+  },
+  th: {
+    eyebrow: "ไทม์แมชชีนภาพยนตร์",
+    title: "ยุคสมัยและที่สุดแห่งปี",
+    decadesLabel: "ยุคหนังที่คุณดูมากที่สุด",
+    oldestLabel: "เรื่องเก่าที่สุด",
+    longestLabel: "ยาวที่สุด",
+    shortestLabel: "สั้นที่สุด",
+    minUnit: "นาที",
+    cutsceneLead: "ย้อนเวลาข้ามยุคหนัง",
+    cutscenePunch: "และที่สุดของความยาว",
+    releasesSubPrefix: "เรื่องที่เข้าฉายในปี",
+  },
+  zh: {
+    eyebrow: "电影时光机",
+    title: "跨越年代与片长之最",
+    decadesLabel: "最常看的年代",
+    oldestLabel: "最老影片",
+    longestLabel: "最长片长",
+    shortestLabel: "最短片长",
+    minUnit: "分钟",
+    cutsceneLead: "穿越不同年代",
+    cutscenePunch: "与片长之最",
+    releasesSubPrefix: "部上映于",
+  },
+  ja: {
+    eyebrow: "シネマ・タイムマシン",
+    title: "時代と上映時間の極み",
+    decadesLabel: "よく観た年代",
+    oldestLabel: "最古の作品",
+    longestLabel: "最長作品",
+    shortestLabel: "最短作品",
+    minUnit: "分",
+    cutsceneLead: "時代を超えて",
+    cutscenePunch: "最古と最長の記録",
+    releasesSubPrefix: "本が公開：",
+  },
+  ko: {
+    eyebrow: "시네마 타임머신",
+    title: "시대와 러닝타임의 기록",
+    decadesLabel: "가장 많이 본 시대",
+    oldestLabel: "가장 오래된 영화",
+    longestLabel: "가장 긴 영화",
+    shortestLabel: "가장 짧은 영화",
+    minUnit: "분",
+    cutsceneLead: "시대를 넘나들며",
+    cutscenePunch: "가장 길고 짧은 기록",
+    releasesSubPrefix: "편 개봉:",
+  },
+  es: {
+    eyebrow: "MÁQUINA DEL TIEMPO",
+    title: "Décadas y extremos.",
+    decadesLabel: "DÉCADAS MÁS VISTAS",
+    oldestLabel: "MÁS ANTIGUA",
+    longestLabel: "MÁS LARGA",
+    shortestLabel: "MÁS CORTA",
+    minUnit: "min",
+    cutsceneLead: "A través de décadas",
+    cutscenePunch: "y extremos en pantalla.",
+    releasesSubPrefix: "PELÍCULAS ESTRENADAS EN",
+  },
+  fr: {
+    eyebrow: "MACHINE À REMONTER LE TEMPS",
+    title: "Époques et extrêmes.",
+    decadesLabel: "DÉCENNIES PRÉFÉRÉES",
+    oldestLabel: "PLUS ANCIEN",
+    longestLabel: "PLUS LONG",
+    shortestLabel: "PLUS COURT",
+    minUnit: "min",
+    cutsceneLead: "À travers les époques",
+    cutscenePunch: "et les extrêmes.",
+    releasesSubPrefix: "FILMS SORTIS EN",
+  },
+  ru: {
+    eyebrow: "МАШИНА ВРЕМЕНИ",
+    title: "Эпохи и крайности.",
+    decadesLabel: "ЛЮБИМЫЕ ДЕСЯТИЛЕТИЯ",
+    oldestLabel: "САМЫЙ СТАРЫЙ",
+    longestLabel: "САМЫЙ ДЛИННЫЙ",
+    shortestLabel: "САМЫЙ КОРОТКИЙ",
+    minUnit: "мин",
+    cutsceneLead: "Сквозь десятилетия",
+    cutscenePunch: "и рекорды хронометража.",
+    releasesSubPrefix: "ФИЛЬМОВ ВЫШЛО В",
+  },
+  pt: {
+    eyebrow: "MÁQUINA DO TEMPO",
+    title: "Décadas e extremos.",
+    decadesLabel: "DÉCADAS MAIS VISTAS",
+    oldestLabel: "MAIS ANTIGO",
+    longestLabel: "MAIS LONGO",
+    shortestLabel: "MAIS CURTO",
+    minUnit: "min",
+    cutsceneLead: "Através das décadas",
+    cutscenePunch: "e extremos na tela.",
+    releasesSubPrefix: "FILMES LANÇADOS EM",
+  },
+};
+
+export interface HabitsCopy {
+  streakLabel: string;
+  streakUnit: string;
+  marathonLabel: string;
+  peakDayLabel: string;
+  weekdays: [string, string, string, string, string, string, string];
+}
+
+export const HABITS_COPY: Record<Locale, HabitsCopy> = {
+  en: {
+    streakLabel: "LONGEST STREAK",
+    streakUnit: "days",
+    marathonLabel: "MARATHON DAY",
+    peakDayLabel: "CINEMA DAY",
+    weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  },
+  th: {
+    streakLabel: "ดูติดกันยาวสุด",
+    streakUnit: "วันติด",
+    marathonLabel: "วันมาราธอน",
+    peakDayLabel: "วันโปรดดูหนัง",
+    weekdays: ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสฯ", "ศุกร์", "เสาร์"],
+  },
+  zh: {
+    streakLabel: "最长连看",
+    streakUnit: "天",
+    marathonLabel: "单日最多",
+    peakDayLabel: "观影最勤",
+    weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+  },
+  ja: {
+    streakLabel: "最長連続",
+    streakUnit: "日連続",
+    marathonLabel: "1日最多",
+    peakDayLabel: "よく観る曜日",
+    weekdays: ["日曜", "月曜", "火曜", "水曜", "木曜", "金曜", "土曜"],
+  },
+  ko: {
+    streakLabel: "최장 연속",
+    streakUnit: "일 연속",
+    marathonLabel: "하루 최다",
+    peakDayLabel: "최애 요일",
+    weekdays: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
+  },
+  es: {
+    streakLabel: "RACHA MÁXIMA",
+    streakUnit: "días",
+    marathonLabel: "DÍA MARATÓN",
+    peakDayLabel: "DÍA FAVORITO",
+    weekdays: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+  },
+  fr: {
+    streakLabel: "SÉRIE RECORD",
+    streakUnit: "jours",
+    marathonLabel: "JOUR MARATHON",
+    peakDayLabel: "JOUR FAVORI",
+    weekdays: ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"],
+  },
+  ru: {
+    streakLabel: "СЕРИЯ ДНЕЙ",
+    streakUnit: "дн.",
+    marathonLabel: "МАРАФОН",
+    peakDayLabel: "ЛЮБИМЫЙ ДЕНЬ",
+    weekdays: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
+  },
+  pt: {
+    streakLabel: "SEQUÊNCIA",
+    streakUnit: "dias",
+    marathonLabel: "MARATONA",
+    peakDayLabel: "DIA FAVORITO",
+    weekdays: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
+  },
+};

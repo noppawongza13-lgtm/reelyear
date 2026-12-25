@@ -57,6 +57,14 @@ export const CUTSCENE_CONFIGS: Record<string, CutsceneConfig> = {
     badge: "ADMIT ONE",
     headerMeta: "THEATRICAL EXHIBITION · 2026",
   },
+  "time-machine": {
+    variant: "intertitle",
+    bg: "#121318",
+    fg: "#F2ECE1",
+    sub: "rgba(242,236,225,0.58)",
+    accent: "#FF8000",
+    badge: "ACT II · TIME MACHINE",
+  },
   genres: {
     variant: "slate",
     bg: "#D93829",

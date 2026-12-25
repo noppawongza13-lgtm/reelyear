@@ -603,6 +603,93 @@ export function computeStats(
       return (b.film.watchedDate ?? "").localeCompare(a.film.watchedDate ?? "");
     });
 
+  // Decades breakdown (Cinema Time Machine)
+  const decadeMap = new Map<number, number>();
+  let yearTaggedCount = 0;
+  for (const e of entries) {
+    if (e.year && e.year >= 1880 && e.year <= 2100) {
+      const dec = Math.floor(e.year / 10) * 10;
+      decadeMap.set(dec, (decadeMap.get(dec) ?? 0) + 1);
+      yearTaggedCount += 1;
+    }
+  }
+  const decades = Array.from(decadeMap.entries())
+    .map(([decadeStart, count]) => ({
+      label: `${decadeStart}s`,
+      decadeStart,
+      count,
+      percentage: yearTaggedCount > 0 ? Math.round((count / yearTaggedCount) * 100) : 0,
+    }))
+    .sort((a, b) => b.count - a.count || b.decadeStart - a.decadeStart)
+    .slice(0, 5);
+
+  // Extremes: Oldest, Longest, Shortest films
+  const withYear = entries.filter((e) => e.year && e.year >= 1880);
+  const oldestFilm =
+    withYear.length > 0
+      ? [...withYear].sort((a, b) => {
+          const yDiff = (a.year ?? 9999) - (b.year ?? 9999);
+          if (yDiff !== 0) return yDiff;
+          return (b.rating ?? -1) - (a.rating ?? -1);
+        })[0]
+      : null;
+
+  const withRuntime = entries.filter((e) => e.runtime && e.runtime > 0);
+  const longestFilm =
+    withRuntime.length > 0
+      ? [...withRuntime].sort((a, b) => (b.runtime ?? 0) - (a.runtime ?? 0))[0]
+      : null;
+
+  const featureRuntimes = withRuntime.filter((e) => (e.runtime ?? 0) >= 35);
+  const shortPool = featureRuntimes.length > 0 ? featureRuntimes : withRuntime;
+  const shortestFilm =
+    shortPool.length > 0
+      ? [...shortPool].sort((a, b) => (a.runtime ?? 9999) - (b.runtime ?? 9999))[0]
+      : null;
+
+  // Cinema Habits: Longest Streak, Biggest Marathon Day, Favorite Weekday
+  const byDate = new Map<string, FilmEntry[]>();
+  const weekdayCounts = [0, 0, 0, 0, 0, 0, 0];
+  for (const e of entries) {
+    if (!e.watchedDate) continue;
+    const list = byDate.get(e.watchedDate) ?? [];
+    list.push(e);
+    byDate.set(e.watchedDate, list);
+    const dt = new Date(`${e.watchedDate}T12:00:00`);
+    if (!Number.isNaN(dt.getTime())) {
+      weekdayCounts[dt.getDay()] += 1;
+    }
+  }
+
+  let biggestDay: { date: string; count: number; films: FilmEntry[] } | null = null;
+  for (const [date, films] of byDate.entries()) {
+    if (!biggestDay || films.length > biggestDay.count) {
+      biggestDay = { date, count: films.length, films };
+    }
+  }
+
+  const sortedDates = Array.from(byDate.keys()).sort();
+  let longestStreak = sortedDates.length > 0 ? 1 : 0;
+  let curStreak = sortedDates.length > 0 ? 1 : 0;
+  for (let i = 1; i < sortedDates.length; i++) {
+    const prevMs = Date.parse(`${sortedDates[i - 1]}T00:00:00Z`);
+    const curMs = Date.parse(`${sortedDates[i]}T00:00:00Z`);
+    const diffDays = Math.round((curMs - prevMs) / 86400000);
+    if (diffDays === 1) {
+      curStreak += 1;
+      if (curStreak > longestStreak) longestStreak = curStreak;
+    } else if (diffDays > 1) {
+      curStreak = 1;
+    }
+  }
+
+  let favoriteWeekday: { dayIndex: number; count: number } | null = null;
+  weekdayCounts.forEach((count, dayIndex) => {
+    if (count > 0 && (!favoriteWeekday || count > favoriteWeekday.count)) {
+      favoriteWeekday = { dayIndex, count };
+    }
+  });
+
   return {
     scopeLabel,
     totalFilms,
@@ -637,6 +724,13 @@ export function computeStats(
     theaterFilms,
     currentYearReleases,
     mostRewatched,
+    decades,
+    oldestFilm,
+    longestFilm,
+    shortestFilm,
+    longestStreak,
+    biggestDay,
+    favoriteWeekday,
     hasEnrichment,
   };
 }
