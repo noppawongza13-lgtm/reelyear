@@ -246,26 +246,6 @@ html[lang="pt"] .font-display {
   box-shadow: inset 0 0 0 1px rgba(217, 56, 41, 0.35);
 }
 
-/* Subtle shimmer sweep for final card */
-@keyframes ticketShimmer {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-  }
-}
-
-.animate-shimmer {
-  animation: ticketShimmer 3.6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-shimmer {
-    animation: none;
-  }
-}
-
 /* Custom slim scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -315,21 +295,43 @@ html[lang="pt"] .font-display {
 /* The only areas allowed to scroll inside a story slide */
 .scroll-area {
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 236, 225, 0.22) transparent;
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 5px;
+  height: 0;
+}
+
+.scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(242, 236, 225, 0.22);
+  border-radius: 999px;
 }
 
 /* Cream ticket paper scrollbar (Theatrical Releases, Video Rental Slip) */
+.scroll-paper {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(87, 82, 74, 0.35) transparent;
+}
 .scroll-paper::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
+  height: 0;
 }
 .scroll-paper::-webkit-scrollbar-track {
   background: transparent;
   margin: 8px 0;
 }
 .scroll-paper::-webkit-scrollbar-thumb {
-  background: rgba(87, 82, 74, 0.3);
+  background: rgba(87, 82, 74, 0.32);
   border-radius: 999px;
   border: 1px solid rgba(242, 236, 225, 0.8);
 }
@@ -337,32 +339,25 @@ html[lang="pt"] .font-display {
   background: rgba(217, 56, 41, 0.65);
 }
 
-/* Dark 35mm film / lightbox scrollbar (Contact Sheet, Cast, Ratings, Reviews) */
+/* Dark 35mm film / lightbox scrollbar (Contact Sheet, Ratings, Reviews, Modals) */
+.scroll-dark {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 236, 225, 0.24) transparent;
+}
 .scroll-dark::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
+  height: 0;
 }
 .scroll-dark::-webkit-scrollbar-track {
   background: transparent;
   margin: 6px 0;
 }
 .scroll-dark::-webkit-scrollbar-thumb {
-  background: rgba(255, 128, 0, 0.32);
+  background: rgba(242, 236, 225, 0.24);
   border-radius: 999px;
 }
 .scroll-dark::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 128, 0, 0.68);
-}
-
-/* Firefox fallback without disabling ::-webkit-scrollbar in Chromium */
-@supports not selector(::-webkit-scrollbar) {
-  .scroll-paper {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(87, 82, 74, 0.35) transparent;
-  }
-  .scroll-dark {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 128, 0, 0.38) transparent;
-  }
+  background: rgba(255, 128, 0, 0.65);
 }
 
 /* Clapperboard stripes */

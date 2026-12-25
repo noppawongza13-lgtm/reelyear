@@ -132,14 +132,6 @@ export const CUTSCENE_CONFIGS: Record<string, CutsceneConfig> = {
     accent: "#FFD859",
     badge: "ACT III · SUBTITLES",
   },
-  top4: {
-    variant: "slate",
-    bg: "#1B1E25",
-    fg: "#F2ECE1",
-    sub: "rgba(242,236,225,0.58)",
-    accent: "#FF8000",
-    badge: "FINAL REEL",
-  },
   final: {
     variant: "stamp",
     bg: "#F2ECE1",

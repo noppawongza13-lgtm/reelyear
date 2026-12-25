@@ -84,7 +84,6 @@ type SlideId =
   | "ratings"
   | "five-star"
   | "reviews"
-  | "top4"
   | "final";
 
 type Phase = "cutscene" | "slide";
@@ -150,10 +149,6 @@ const SLIDE_AMBIENCE: Record<
   reviews: {
     glow: "radial-gradient(circle, rgba(255,216,89,0.11) 0%, transparent 72%)",
     watermark: "SUBTITLES",
-  },
-  top4: {
-    glow: "radial-gradient(circle, rgba(217,56,41,0.14) 0%, transparent 72%)",
-    watermark: "CORE FOUR",
   },
   final: {
     glow: "radial-gradient(circle, rgba(255,128,0,0.18) 0%, transparent 74%)",
@@ -1257,8 +1252,8 @@ export function WrappedStory({
                 headerLeft={`@${payload.profile.username} · SEASON ${payload.year}`}
                 stampText={`${payload.year} REEL`}
                 animateStamp
-                shimmer
                 showBarcode
+                year={payload.year}
                 className="w-full"
               >
                 <div className="p-3.5 sm:p-4">
@@ -1453,8 +1448,8 @@ export function WrappedStory({
                         </span>
                       }
                     >
-                      <div className="flex flex-1 gap-3.5 p-3.5 sm:gap-4 sm:p-5">
-                        <div className="w-[72px] shrink-0 sm:w-[88px]">
+                      <div className="flex flex-1 gap-3 p-2.5 sm:gap-4 sm:p-5">
+                        <div className="w-[56px] shrink-0 sm:w-[88px]">
                           <PosterThumb
                             title={film.title}
                             year={film.year}
@@ -1465,24 +1460,24 @@ export function WrappedStory({
                         </div>
                         <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
                           <div>
-                            <p className="font-mono-tech text-[9.5px] font-bold tracking-[0.12em] text-[#57524A] uppercase">
+                            <p className="font-mono-tech text-[9px] font-bold tracking-[0.12em] text-[#57524A] uppercase sm:text-[9.5px]">
                               {formatDateShort(film.watchedDate)}
                             </p>
-                            <h3 className="font-display mt-1 line-clamp-2 text-2xl leading-[1.1] text-[#141414] sm:text-[1.65rem]">
+                            <h3 className="font-display mt-0.5 line-clamp-2 text-xl leading-[1.1] text-[#141414] sm:mt-1 sm:text-[1.65rem]">
                               {film.title}
                             </h3>
                             {metaParts.length > 0 && (
-                              <p className="font-mono-tech mt-1.5 truncate text-[9.5px] text-[#57524A]/85">
+                              <p className="font-mono-tech mt-1 truncate text-[9px] text-[#57524A]/85 sm:mt-1.5 sm:text-[9.5px]">
                                 {metaParts.join(" · ")}
                               </p>
                             )}
                             {film.director && (
-                              <p className="mt-0.5 truncate text-[10.5px] text-[#57524A]/75 italic">
+                              <p className="mt-0.5 truncate text-[10px] text-[#57524A]/75 italic sm:text-[10.5px]">
                                 Dir. {film.director}
                               </p>
                             )}
                           </div>
-                          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-dashed border-[#141414]/15 pt-2">
+                          <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-dashed border-[#141414]/15 pt-1.5 sm:mt-2.5 sm:pt-2">
                             <p className={`text-sm font-bold tracking-tight ${tone}`}>
                               {formatStars(film.rating)}
                             </p>
@@ -1734,10 +1729,10 @@ export function WrappedStory({
         );
         const spectrumSwatches = [
           "#FF8000",
-          "#00E054",
-          "#40BCF4",
-          "#E2B959",
-          "#7A7F8A",
+          "#E2A94B",
+          "#C5B08B",
+          "#8C8272",
+          "#57524A",
         ];
         const validYears = payload.entries
           .map((e) => e.year)
@@ -1807,8 +1802,8 @@ export function WrappedStory({
             />
 
             <div className="w-full overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#12141a] text-left shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
-              {/* Top Era Spectrum Bar + Color-Matched Legend Dots */}
-              <div className="border-b border-[#F2ECE1]/12 px-4 pt-3.5 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
+              {/* Top Era Spectrum Bar + Vintage Film Era Legend Dots */}
+              <div className="border-b border-[#F2ECE1]/12 px-3 pt-3.5 pb-3.5 sm:px-5 sm:pt-4 sm:pb-5">
                 <div className="font-mono-tech mb-2 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-[#F2ECE1]/48 uppercase">
                   <span>{tmCopy.decadesLabel}</span>
                   <span>
@@ -1839,15 +1834,19 @@ export function WrappedStory({
                   </div>
                 )}
 
-                {/* Editorial Decade Ledger Tiles with Color-Matched Legend Dots */}
+                {/* Editorial Decade Ledger Tiles with Vintage Film Era Legend Dots (single compact row on mobile) */}
                 {decadeSlice.length > 0 && (
                   <div
-                    className={`mt-3.5 grid gap-2 sm:gap-2.5 ${
-                      decadeSlice.length <= 3
+                    className={`mt-3 grid gap-1 sm:mt-3.5 sm:gap-2.5 ${
+                      decadeSlice.length === 1
+                        ? "grid-cols-1"
+                        : decadeSlice.length === 2
+                        ? "grid-cols-2"
+                        : decadeSlice.length === 3
                         ? "grid-cols-3"
                         : decadeSlice.length === 4
-                        ? "grid-cols-2 sm:grid-cols-4"
-                        : "grid-cols-3 sm:grid-cols-5"
+                        ? "grid-cols-4"
+                        : "grid-cols-5"
                     }`}
                   >
                     {decadeSlice.map((d, i) => {
@@ -1859,22 +1858,22 @@ export function WrappedStory({
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.4, delay: 0.14 + i * 0.05 }}
-                          className={`rounded-lg border px-2.5 py-2.5 sm:px-3 sm:py-3 ${
+                          className={`rounded-lg border px-1.5 py-2 sm:px-3 sm:py-3 ${
                             isTop
                               ? "border-[#F2ECE1]/18 bg-[#F2ECE1]/[0.035]"
                               : "border-[#F2ECE1]/10 bg-[#0E0F12]/70"
                           }`}
                         >
-                          <div className="font-mono-tech flex items-center justify-between text-[8.5px]">
-                            <span className="flex items-center gap-1.5">
+                          <div className="font-mono-tech flex items-center justify-between text-[7.5px] sm:text-[8.5px]">
+                            <span className="flex items-center gap-1 sm:gap-1.5">
                               <span
                                 className="h-1.5 w-1.5 shrink-0 rounded-full"
                                 style={{ backgroundColor: dotColor }}
                               />
                               <span
-                                className={
+                                className={`hidden sm:inline ${
                                   isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/45"
-                                }
+                                }`}
                               >
                                 0{i + 1}
                               </span>
@@ -1888,14 +1887,18 @@ export function WrappedStory({
                             </span>
                           </div>
                           <p
-                            className={`font-display mt-1 text-2xl leading-tight sm:text-[1.7rem] ${
+                            className={`font-display mt-1 text-[13.5px] leading-tight sm:text-[1.7rem] ${
                               isTop ? "text-[#F2ECE1] italic" : "text-[#F2ECE1]/85"
                             }`}
                           >
                             {d.label}
                           </p>
-                          <p className="font-mono-tech mt-0.5 text-[9.5px] text-[#F2ECE1]/55">
-                            {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
+                          <p className="font-mono-tech mt-0.5 truncate text-[8.5px] text-[#F2ECE1]/55 sm:text-[9.5px]">
+                            {d.count}
+                            <span className="hidden sm:inline">
+                              {" "}
+                              {d.count === 1 ? en.story.units.film : en.story.units.films}
+                            </span>
                           </p>
                         </motion.div>
                       );
@@ -1904,24 +1907,32 @@ export function WrappedStory({
                 )}
               </div>
 
-              {/* Bottom 3 Extreme Film Cards: Prominent Poster Showcase (no star ratings) */}
+              {/* Bottom Extreme Film Cards: Prominent Poster Showcase on ALL Viewports (dynamic 1/2/3 cols) */}
               {extremes.length > 0 && (
-                <div className="grid grid-cols-1 divide-y divide-[#F2ECE1]/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <div
+                  className={`grid divide-x divide-[#F2ECE1]/10 ${
+                    extremes.length === 1
+                      ? "mx-auto max-w-[220px] grid-cols-1 divide-x-0"
+                      : extremes.length === 2
+                      ? "grid-cols-2"
+                      : "grid-cols-3"
+                  }`}
+                >
                   {extremes.map((item, idx) => (
                     <motion.div
                       key={item.key}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45, delay: 0.34 + idx * 0.08 }}
-                      className="flex items-center gap-3.5 px-4 py-3 sm:flex-col sm:items-center sm:gap-2.5 sm:px-4 sm:py-4 sm:text-center"
+                      className="flex flex-col items-center gap-2 px-2 py-3 text-center sm:gap-2.5 sm:px-4 sm:py-4"
                     >
                       <p
-                        className={`font-mono-tech hidden text-[9px] font-bold tracking-[0.18em] uppercase sm:block ${item.accent}`}
+                        className={`font-mono-tech text-[7.5px] font-bold tracking-[0.12em] uppercase sm:text-[9px] sm:tracking-[0.18em] ${item.accent}`}
                       >
                         {item.label}
                       </p>
 
-                      <div className="w-14 shrink-0 sm:w-[108px]">
+                      <div className="w-[62px] shrink-0 sm:w-[108px]">
                         <PosterThumb
                           title={item.film.title}
                           year={item.film.year}
@@ -1931,21 +1942,16 @@ export function WrappedStory({
                         />
                       </div>
 
-                      <div className="min-w-0 flex-1 sm:w-full sm:flex-none">
-                        <p
-                          className={`font-mono-tech text-[8.5px] font-bold tracking-[0.16em] uppercase sm:hidden ${item.accent}`}
-                        >
-                          {item.label}
-                        </p>
-                        <p className="font-display mt-0.5 line-clamp-2 text-lg leading-tight text-[#F2ECE1] sm:mt-0 sm:text-xl">
+                      <div className="w-full min-w-0">
+                        <p className="font-display line-clamp-2 text-sm leading-tight text-[#F2ECE1] sm:text-xl">
                           {item.film.title}
                         </p>
                         {item.film.director && (
-                          <p className="mt-0.5 truncate text-[10px] text-[#F2ECE1]/45">
+                          <p className="mt-0.5 hidden truncate text-[10px] text-[#F2ECE1]/45 sm:block">
                             {item.film.director}
                           </p>
                         )}
-                        <p className="font-mono-tech mt-1.5 text-[10.5px] font-bold text-[#F2ECE1]/90 sm:mt-2 sm:border-t sm:border-[#F2ECE1]/10 sm:pt-1.5">
+                        <p className="font-mono-tech mt-1.5 border-t border-[#F2ECE1]/10 pt-1 text-[9px] font-bold text-[#F2ECE1]/90 sm:mt-2 sm:pt-1.5 sm:text-[10.5px]">
                           {item.metric}
                         </p>
                       </div>
@@ -2191,6 +2197,7 @@ export function WrappedStory({
                 stampText="PASSPORT"
                 animateStamp
                 showBarcode
+                year={payload.year}
               >
                 <div className="relative flex flex-col overflow-hidden">
                   {/* Geographic map silhouette of the user's #1 most-watched country */}
@@ -2515,7 +2522,7 @@ export function WrappedStory({
                         </p>
                       )}
                       {d.avgRating ? (
-                        <p className="font-mono-tech mt-1 text-[9px] font-semibold text-[#FF8000]/85">
+                        <p className="font-mono-tech mt-1 text-[9px] font-bold text-[#FF8000]">
                           AVG {d.avgRating.toFixed(1)}★
                         </p>
                       ) : null}
@@ -2579,6 +2586,7 @@ export function WrappedStory({
               stampText="REWATCHED"
               animateStamp
               showBarcode
+              year={payload.year}
             >
               {/* Top 3 Poster Showcase Shelf — cleanly separated columns with centered rank + count */}
               <div className="px-2 pt-3.5 pb-3.5 sm:px-3 sm:pt-4 sm:pb-4">
@@ -2597,20 +2605,20 @@ export function WrappedStory({
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.36, delay: 0.08 + i * 0.08 }}
-                      className="flex flex-col items-center px-2 text-center sm:px-3"
+                      className="flex flex-col items-center px-1.5 text-center sm:px-3"
                     >
                       {/* Unified centered rank + rewatch count badge directly over its poster */}
-                      <div className="mb-2 flex items-center justify-center gap-1.5">
+                      <div className="mb-2 flex items-center justify-center gap-1 whitespace-nowrap sm:gap-1.5">
                         <span
-                          className={`font-mono-tech text-[9.5px] font-extrabold tracking-[0.12em] ${
+                          className={`font-mono-tech text-[8.5px] font-extrabold tracking-[0.08em] sm:text-[9.5px] sm:tracking-[0.12em] ${
                             i === 0 ? "text-[#C83223]" : "text-[#57524A]"
                           }`}
                         >
                           #{i + 1}
                         </span>
-                        <span className="text-[9px] text-[#141414]/25">·</span>
+                        <span className="text-[8.5px] text-[#141414]/25">·</span>
                         <span
-                          className={`font-mono-tech text-[9px] font-bold tracking-[0.06em] ${
+                          className={`font-mono-tech text-[8px] font-bold tracking-[0.04em] sm:text-[9px] sm:tracking-[0.06em] ${
                             item.watchCount >= 2 ? "text-[#C83223]" : "text-[#57524A]"
                           }`}
                         >
@@ -3010,80 +3018,6 @@ export function WrappedStory({
         );
       }
 
-      /* 14. CURRENT TOP 4 — Red-Carpet 3D Poster Fan on Cream Ticket Stub */
-      case "top4": {
-        const useFavorites = payload.profile.favorites.length > 0;
-        const items = useFavorites
-          ? payload.profile.favorites.slice(0, 4).map((f, i) => ({
-              key: `${f.title}-${i}`,
-              title: f.title,
-              year: f.year ?? null,
-              posterUrl: f.posterUrl ?? null,
-              meta: f.year ? String(f.year) : "FAVORITE",
-            }))
-          : stats.top4OfYear.map((f) => ({
-              key: f.id,
-              title: f.title,
-              year: f.year,
-              posterUrl: f.posterUrl ?? null,
-              meta: formatStars(f.rating),
-            }));
-        return (
-          <div className="flex h-full w-full max-w-[336px] flex-col items-center justify-center gap-2.5 sm:max-w-2xl sm:gap-4">
-            <SlideHeading
-              eyebrow={useFavorites ? en.story.slides.top4Eyebrow : en.story.slides.top4FallbackEyebrow}
-              title={useFavorites ? en.story.slides.top4Title : en.story.slides.top4FallbackTitle}
-              color="text-[#40BCF4]"
-            />
-            <div className="w-full">
-              <TicketCard
-                headerLeft={useFavorites ? "LETTERBOXD PROFILE" : `${payload.year} STANDOUTS`}
-                stampText="CORE FOUR"
-                animateStamp
-                shimmer
-                showBarcode
-                className="w-full"
-              >
-                <div className="grid grid-cols-2 gap-x-3.5 gap-y-3 px-4 py-3.5 sm:grid-cols-4 sm:gap-4 sm:p-6">
-                  {items.map((item, i) => (
-                    <motion.div
-                      key={item.key}
-                      initial={{ opacity: 0, y: 18, rotateY: -16, scale: 0.94 }}
-                      animate={{ opacity: 1, y: 0, rotateY: 0, scale: 1 }}
-                      transition={{
-                        delay: 0.08 + i * 0.09,
-                        type: "spring",
-                        stiffness: 210,
-                        damping: 20,
-                      }}
-                      style={{ transformPerspective: 800 }}
-                      className="export-flat-3d mx-auto w-full max-w-[106px] text-left min-[390px]:max-w-[124px] sm:max-w-none"
-                    >
-                      <PosterThumb
-                        title={item.title}
-                        year={item.year}
-                        posterUrl={item.posterUrl}
-                        index={i}
-                        className="border-[#141414]/25 shadow-md"
-                      />
-                      <p className="mt-1.5 truncate text-[11.5px] font-bold leading-tight text-[#141414] sm:text-xs">
-                        <span className="font-mono-tech mr-1 text-[9.5px] font-bold text-[#D93829]">
-                          0{i + 1}
-                        </span>
-                        {item.title}
-                      </p>
-                      <p className="font-mono-tech mt-0.5 text-[9.5px] font-semibold leading-tight text-[#57524A] sm:text-[10px]">
-                        {item.meta}
-                      </p>
-                    </motion.div>
-                  ))}
-                </div>
-              </TicketCard>
-            </div>
-          </div>
-        );
-      }
-
       /* 15. FINAL CUT — Grand Finale Souvenir Program Ticket with Full 2026 Highlights & Top 4 */
       case "final": {
         const finalTop4 =
@@ -3136,8 +3070,8 @@ export function WrappedStory({
                 headerLeft={`@${payload.profile.username} · OFFICIAL ${payload.year} PROGRAM`}
                 stampText={`RECAP ${payload.year}`}
                 animateStamp
-                shimmer
                 showBarcode
+                year={payload.year}
               >
                 <div className="flex flex-col gap-3.5 p-4 text-left sm:flex-row sm:items-stretch sm:gap-5 sm:p-6">
                   {/* Left Column: Hero Count, Persona, Box-Office KPIs & Full Signature Ledger */}
@@ -3185,11 +3119,17 @@ export function WrappedStory({
                           v: `${stats.reviewCount}`,
                           accent: "text-[#D93829]",
                         },
-                        {
-                          l: "HOURS",
-                          v: stats.totalHours > 0 ? `${stats.totalHours}h` : `${stats.rewatches}`,
-                          accent: "text-[#008c34]",
-                        },
+                        stats.totalHours > 0
+                          ? {
+                              l: "HOURS",
+                              v: `${stats.totalHours}h`,
+                              accent: "text-[#008c34]",
+                            }
+                          : {
+                              l: "REWATCHES",
+                              v: `${stats.rewatches}`,
+                              accent: "text-[#008c34]",
+                            },
                       ].map((kpi, idx) => (
                         <div key={kpi.l} className={idx === 0 ? "pr-2" : "px-2"}>
                           <p className="font-mono-tech text-[7.5px] font-semibold tracking-[0.14em] text-[#57524A] sm:text-[8px]">

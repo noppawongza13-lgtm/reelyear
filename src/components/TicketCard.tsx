@@ -13,7 +13,8 @@ interface TicketCardProps {
   showBarcode?: boolean;
   /** Optional custom right-side slot next to the barcode (replaces NO. 02026-35MM) */
   barcodeRight?: React.ReactNode;
-  shimmer?: boolean;
+  /** Year displayed in the default barcode serial number */
+  year?: number;
   notchBgClass?: string;
   /** Flex-column mode: lets an inner scroll area shrink to fit the screen */
   fill?: boolean;
@@ -50,11 +51,10 @@ export function TicketCard({
   animateStamp = false,
   showBarcode = false,
   barcodeRight,
-  shimmer = false,
+  year = 2026,
   notchBgClass = "bg-[#0E0F12]",
   fill = false,
 }: TicketCardProps) {
-  void shimmer;
   return (
     <div
       className={`ticket-paper relative overflow-visible rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.55)] ${
@@ -117,7 +117,7 @@ export function TicketCard({
             <TicketBarcode className="h-5 min-w-0 flex-1 max-w-[128px] opacity-85 sm:h-6 sm:max-w-[140px]" />
             {barcodeRight ?? (
               <span className="font-mono-tech shrink-0 whitespace-nowrap text-[9px] font-semibold tracking-[0.16em] text-[#57524A] sm:text-[10px]">
-                NO. 02026-35MM
+                NO. 0{year}-35MM
               </span>
             )}
           </div>
