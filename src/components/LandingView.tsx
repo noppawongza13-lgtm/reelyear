@@ -8,7 +8,6 @@ import {
   useSpring,
 } from "framer-motion";
 import {
-  Film,
   Link2,
   Upload,
   Sparkles,
@@ -331,7 +330,7 @@ export function LandingView({
       <header className="relative z-40 mt-5 flex w-full max-w-5xl shrink-0 items-center justify-between lg:mt-0">
         <div className="flex items-center gap-2.5">
           <div className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#F2ECE1]/20 bg-[#16181d]">
-            <Film className="reel-spin h-4 w-4 text-[#FF8000]" style={{ animationDuration: "9s" }} />
+            <Ticket className="h-4 w-4 text-[#FF8000]" />
           </div>
           <span className="font-brand-mono text-xs font-semibold tracking-[0.22em] text-[#F2ECE1]">
             {en.brand.name}
