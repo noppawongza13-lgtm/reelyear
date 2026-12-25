@@ -2554,9 +2554,11 @@ export function WrappedStory({
           </div>
         );
 
-      /* 10. COMFORT REWATCHES — Vintage Video-Store Rental Return Card */
+      /* 10. COMFORT REWATCHES — Vintage Video-Store Return Slip: Top 3 Poster Shelf + #4-5 Text Ledger */
       case "rewatches": {
         const rwCopy = REWATCH_COPY[locale];
+        const topThree = stats.mostRewatched.slice(0, 3);
+        const moreRewatches = stats.mostRewatched.slice(3, 5);
         return (
           <div className={`${wrap} max-w-xl`}>
             <SlideHeading
@@ -2576,55 +2578,119 @@ export function WrappedStory({
               animateStamp
               showBarcode
             >
-              {/* Classic Rental Card Column Headers */}
-              <div className="font-mono-tech flex shrink-0 items-center justify-between border-b border-[#141414]/15 bg-[#141414]/[0.03] px-5 py-1.5 text-[9px] font-semibold tracking-[0.16em] text-[#57524A] uppercase">
-                <span>{rwCopy.headerFilm}</span>
-                <span>{rwCopy.headerCount}</span>
-              </div>
+              {/* Top 3 Poster Showcase Shelf */}
+              <div className="px-4 pt-4 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4">
+                <div
+                  className={`grid gap-3 sm:gap-4 ${
+                    topThree.length === 1
+                      ? "mx-auto max-w-[190px] grid-cols-1"
+                      : topThree.length === 2
+                      ? "mx-auto max-w-sm grid-cols-2"
+                      : "grid-cols-3"
+                  }`}
+                >
+                  {topThree.map((item, i) => (
+                    <motion.div
+                      key={item.film.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.36, delay: 0.08 + i * 0.08 }}
+                      className="flex flex-col items-center text-center"
+                    >
+                      <div className="mb-2 flex w-full items-center justify-between gap-1 px-0.5">
+                        <span
+                          className={`font-mono-tech text-[9.5px] font-extrabold tracking-[0.12em] ${
+                            i === 0 ? "text-[#C83223]" : "text-[#57524A]"
+                          }`}
+                        >
+                          0{i + 1}
+                        </span>
+                        <span
+                          className={`font-mono-tech rounded border px-1.5 py-0.5 text-[8px] font-bold tracking-[0.08em] ${
+                            item.watchCount >= 2
+                              ? "border-[#C83223]/65 bg-[#C83223]/[0.07] text-[#C83223]"
+                              : "border-[#141414]/25 text-[#57524A]"
+                          }`}
+                        >
+                          {item.watchCount >= 2
+                            ? rwCopy.timesLabel(item.watchCount)
+                            : rwCopy.returnedLabel}
+                        </span>
+                      </div>
 
-              <div className="divide-y divide-[#141414]/12 px-5 py-1 text-left">
-                {stats.mostRewatched.slice(0, 5).map((item, i) => (
-                  <motion.div
-                    key={item.film.id}
-                    initial={{ opacity: 0, x: -14 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.08 + i * 0.06 }}
-                    className={`${i === 4 ? "hidden sm:flex" : "flex"} items-center gap-3 py-2`}
-                  >
-                    <div className="w-8 shrink-0">
-                      <PosterThumb
-                        title={item.film.title}
-                        year={item.film.year}
-                        posterUrl={item.film.posterUrl}
-                        index={i}
-                        className="border-[#141414]/20"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display truncate text-xl leading-tight text-[#141414] sm:text-2xl">
+                      <div className="w-[74px] sm:w-[104px]">
+                        <PosterThumb
+                          title={item.film.title}
+                          year={item.film.year}
+                          posterUrl={item.film.posterUrl}
+                          index={i}
+                          className="rounded-[5px] border-[#141414]/22 shadow-[0_10px_22px_rgba(20,20,20,0.22)]"
+                        />
+                      </div>
+
+                      <p className="font-display mt-2 line-clamp-2 text-[15px] leading-tight text-[#141414] sm:text-lg">
                         {item.film.title}
                       </p>
-                      <p className="font-mono-tech text-[10px] text-[#57524A]">
-                        {item.film.year ?? "—"} ·{" "}
-                        <span className="font-bold text-[#d46900]">
-                          {formatStars(item.film.rating)}
-                        </span>
+                      <p className="font-mono-tech mt-0.5 text-[9px] text-[#57524A] sm:text-[9.5px]">
+                        {item.film.year ?? "—"}
+                        {item.film.rating ? (
+                          <span className="ml-1 font-bold text-[#d46900]">
+                            · {formatStars(item.film.rating)}
+                          </span>
+                        ) : null}
+                        {item.film.liked ? (
+                          <span className="ml-1 font-bold text-[#C83223]">♥</span>
+                        ) : null}
                       </p>
-                    </div>
-                    <span
-                      className={`font-mono-tech shrink-0 rounded border px-2 py-0.5 text-[9px] font-bold tracking-[0.12em] ${
-                        item.watchCount >= 2
-                          ? "border-[#C83223]/65 bg-[#C83223]/[0.07] text-[#C83223]"
-                          : "border-[#141414]/25 text-[#57524A]"
-                      }`}
-                    >
-                      {item.watchCount >= 2
-                        ? rwCopy.timesLabel(item.watchCount)
-                        : rwCopy.returnedLabel}
-                    </span>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  ))}
+                </div>
               </div>
+
+              {/* #04–#05 Compact Text-Only Return Slip Rows */}
+              {moreRewatches.length > 0 && (
+                <div className="border-t border-dashed border-[#141414]/20 bg-[#141414]/[0.025] px-4 py-1.5 text-left sm:px-5">
+                  <div className="divide-y divide-[#141414]/10">
+                    {moreRewatches.map((item, i) => (
+                      <motion.div
+                        key={item.film.id}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.34 + i * 0.06 }}
+                        className="flex items-center justify-between gap-2.5 py-2"
+                      >
+                        <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
+                          <span className="font-mono-tech shrink-0 text-[9.5px] font-bold tracking-[0.12em] text-[#57524A]/75">
+                            0{i + 4}
+                          </span>
+                          <p className="font-display truncate text-lg leading-tight text-[#141414] sm:text-xl">
+                            {item.film.title}
+                          </p>
+                          <span className="font-mono-tech hidden shrink-0 text-[9.5px] text-[#57524A] sm:inline">
+                            {item.film.year ?? "—"}
+                            {item.film.rating ? (
+                              <span className="ml-1.5 font-bold text-[#d46900]">
+                                {formatStars(item.film.rating)}
+                              </span>
+                            ) : null}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-mono-tech shrink-0 rounded border px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] ${
+                            item.watchCount >= 2
+                              ? "border-[#C83223]/65 bg-[#C83223]/[0.07] text-[#C83223]"
+                              : "border-[#141414]/25 text-[#57524A]"
+                          }`}
+                        >
+                          {item.watchCount >= 2
+                            ? rwCopy.timesLabel(item.watchCount)
+                            : rwCopy.returnedLabel}
+                        </span>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </TicketCard>
           </div>
         );

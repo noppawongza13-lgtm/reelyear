@@ -581,11 +581,15 @@ export function computeStats(
         isRewatchFlag: entry.rewatch,
       });
     } else {
-      const betterFilm =
+      const betterBase =
         (entry.rating ?? -1) >= (prev.film.rating ?? -1) &&
         (entry.posterUrl || !prev.film.posterUrl)
           ? entry
           : prev.film;
+      const betterFilm =
+        prev.film.liked || entry.liked
+          ? { ...betterBase, liked: true }
+          : betterBase;
       rewatchGroup.set(key, {
         film: betterFilm,
         watchCount: prev.watchCount + 1,
@@ -600,6 +604,8 @@ export function computeStats(
       if (b.watchCount !== a.watchCount) return b.watchCount - a.watchCount;
       const rDiff = (b.film.rating ?? -1) - (a.film.rating ?? -1);
       if (rDiff !== 0) return rDiff;
+      const likedDiff = (b.film.liked ? 1 : 0) - (a.film.liked ? 1 : 0);
+      if (likedDiff !== 0) return likedDiff;
       return (b.film.watchedDate ?? "").localeCompare(a.film.watchedDate ?? "");
     });
 
