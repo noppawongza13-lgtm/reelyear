@@ -249,10 +249,14 @@ function CastBillingColumn({
   label,
   people,
   accent,
+  unitFilm,
+  unitFilms,
 }: {
   label: string;
   people: BreakdownItem[];
   accent: string;
+  unitFilm: string;
+  unitFilms: string;
 }) {
   const lead = people[0];
   const rest = people.slice(1, 5);
@@ -308,7 +312,7 @@ function CastBillingColumn({
                     01 · TOP BILLED
                   </span>
                   <span className="font-mono-tech shrink-0 text-[9px] font-semibold text-[#F2ECE1]/70 sm:text-[10px]">
-                    {lead.count} {lead.count === 1 ? "film" : "films"}
+                    {lead.count} {lead.count === 1 ? unitFilm : unitFilms}
                     {lead.avgRating ? (
                       <span className="ml-1 text-[#F2ECE1]/45">· {lead.avgRating.toFixed(1)}★</span>
                     ) : null}
@@ -374,17 +378,16 @@ function CastBillingColumn({
                   </div>
                   <div className="shrink-0 text-right">
                     <span
-                      className="font-mono-tech inline-flex items-center rounded border px-1.5 py-0.5 text-[8.5px] font-bold sm:text-[9.5px]"
+                      className="font-mono-tech inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[8.5px] font-bold sm:text-[9.5px]"
                       style={{
                         borderColor: `${accent}45`,
                         backgroundColor: `${accent}14`,
                         color: accent,
                       }}
                     >
-                      {person.count}
+                      <span>{person.count}</span>
                       <span className="hidden sm:inline">
-                        {" "}
-                        {person.count === 1 ? "film" : "films"}
+                        {person.count === 1 ? unitFilm : unitFilms}
                       </span>
                     </span>
                     {person.avgRating ? (
@@ -1673,6 +1676,9 @@ export function WrappedStory({
         const top5Total = Math.max(1, top5.reduce((sum, g) => sum + g.count, 0));
         const genreColors = ["#FF8000", "#00E054", "#40BCF4", "#D93829", "#A78BFA"];
         const topGenrePosters = (topGenre?.sampleFilms ?? []).slice(0, 4);
+        const usedGenreTitles = new Set<string>(
+          topGenrePosters.map((f) => f.title.toLowerCase())
+        );
 
         return (
           <div className={`${wrap} max-w-2xl`}>
@@ -1728,23 +1734,24 @@ export function WrappedStory({
                         {topGenre.name}
                       </h3>
                       <p className="font-mono-tech mt-1.5 text-xs font-bold text-[#FF8000]">
-                        {topGenre.count} films{" "}
+                        {topGenre.count}{" "}
+                        {topGenre.count === 1 ? en.story.units.film : en.story.units.films}{" "}
                         <span className="font-normal text-[#F2ECE1]/55">
-                          ({topGenre.percentage}% of tags)
+                          ({topGenre.percentage}%)
                         </span>
                       </p>
                     </div>
 
-                    {/* Fanned archival contact-print posters from #1 genre (Desktop) */}
+                    {/* Enlarged fanned archival contact-print posters from #1 genre (Desktop) */}
                     {topGenrePosters.length > 0 && (
-                      <div className="hidden shrink-0 items-center -space-x-2.5 pr-1 sm:flex">
+                      <div className="hidden shrink-0 items-center -space-x-2 pr-1 sm:flex">
                         {topGenrePosters.map((f, idx) => (
                           <motion.div
                             key={f.id}
-                            initial={{ opacity: 0, y: 12, rotate: -5 + idx * 3.5 }}
-                            animate={{ opacity: 1, y: 0, rotate: -5 + idx * 3.5 }}
+                            initial={{ opacity: 0, y: 12, rotate: -4 + idx * 2.7 }}
+                            animate={{ opacity: 1, y: 0, rotate: -4 + idx * 2.7 }}
                             transition={{ delay: 0.16 + idx * 0.07, duration: 0.42 }}
-                            className="w-12 shrink-0"
+                            className="w-16 shrink-0"
                             title={f.title}
                           >
                             <PosterThumb
@@ -1760,7 +1767,7 @@ export function WrappedStory({
                     )}
                   </div>
 
-                  {/* Mobile 4-poster contact strip inside #1 Signature Genre */}
+                  {/* Mobile 4-poster contact strip inside #1 Signature Genre (larger posters) */}
                   {topGenrePosters.length > 0 && (
                     <div className="mt-3 flex items-center gap-2 sm:hidden">
                       {topGenrePosters.map((f, idx) => (
@@ -1769,7 +1776,7 @@ export function WrappedStory({
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.14 + idx * 0.05, duration: 0.35 }}
-                          className="w-10 shrink-0"
+                          className="w-12 shrink-0"
                           title={f.title}
                         >
                           <PosterThumb
@@ -1794,11 +1801,16 @@ export function WrappedStory({
                 </motion.div>
               )}
 
-              {/* Editorial 2×2 Genre Cards for #2-#5 (clean, zero repetitive bars) */}
+              {/* Editorial 2×2 Genre Cards for #2-#5 (deduplicated standout films + avg rating) */}
               <div className="grid grid-cols-2 gap-2.5 p-4 sm:gap-3 sm:p-5">
                 {restGenres.map((g, i) => {
                   const color = genreColors[(i + 1) % genreColors.length];
-                  const topFilm = g.sampleFilms?.[0]?.title;
+                  const candidates = g.sampleFilms ?? [];
+                  const uniquePick =
+                    candidates.find((f) => !usedGenreTitles.has(f.title.toLowerCase())) ??
+                    candidates[0];
+                  if (uniquePick) usedGenreTitles.add(uniquePick.title.toLowerCase());
+                  const topFilm = uniquePick?.title;
                   return (
                     <motion.div
                       key={g.name}
@@ -1821,6 +1833,11 @@ export function WrappedStory({
                           style={{ color }}
                         >
                           {g.percentage}%
+                          {g.avgRating ? (
+                            <span className="ml-1.5 text-[#F2ECE1]/55">
+                              · {g.avgRating.toFixed(1)}★
+                            </span>
+                          ) : null}
                         </span>
                       </div>
 
@@ -1829,8 +1846,8 @@ export function WrappedStory({
                       </p>
 
                       <div className="mt-1.5 flex items-baseline justify-between gap-2 border-t border-[#F2ECE1]/10 pt-1.5">
-                        <span className="font-mono-tech text-[10px] font-semibold text-[#F2ECE1]/75">
-                          {g.count} {g.count === 1 ? "film" : "films"}
+                        <span className="font-mono-tech shrink-0 text-[10px] font-semibold text-[#F2ECE1]/75">
+                          {g.count} {g.count === 1 ? en.story.units.film : en.story.units.films}
                         </span>
                         {topFilm && (
                           <span className="truncate text-[9.5px] text-[#F2ECE1]/45">
@@ -1933,7 +1950,7 @@ export function WrappedStory({
                           >
                             {c.count}{" "}
                             <span className="text-[9px] font-semibold opacity-75">
-                              {c.count === 1 ? "film" : "films"}
+                              {c.count === 1 ? en.story.units.film : en.story.units.films}
                             </span>
                           </span>
                           <span className="font-mono-tech text-[9.5px] font-semibold text-[#57524A]">
@@ -2027,7 +2044,8 @@ export function WrappedStory({
                           ) : null}
                         </div>
                         <span className="font-mono-tech text-xs font-bold text-[#00E054]">
-                          {leadDir.count} {leadDir.count === 1 ? "film" : "films"}
+                          {leadDir.count}{" "}
+                          {leadDir.count === 1 ? en.story.units.film : en.story.units.films}
                         </span>
                       </div>
 
@@ -2090,7 +2108,7 @@ export function WrappedStory({
                           0{i + 2}
                         </span>
                         <span className="font-mono-tech rounded bg-[#FF8000]/14 px-1.5 py-0.5 text-[8.5px] font-bold text-[#FF8000]">
-                          {d.count} {d.count === 1 ? "film" : "films"}
+                          {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
                         </span>
                       </div>
 
@@ -2118,6 +2136,11 @@ export function WrappedStory({
                           {topFilm}
                         </p>
                       )}
+                      {d.avgRating ? (
+                        <p className="font-mono-tech mt-1 text-[9px] font-bold text-[#00E054]/85">
+                          AVG {d.avgRating.toFixed(1)}★
+                        </p>
+                      ) : null}
                     </motion.div>
                   );
                 })}
@@ -2141,11 +2164,15 @@ export function WrappedStory({
                 label={en.story.slides.actorsLabel}
                 people={stats.topActors}
                 accent="#40BCF4"
+                unitFilm={en.story.units.film}
+                unitFilms={en.story.units.films}
               />
               <CastBillingColumn
                 label={en.story.slides.actressesLabel}
                 people={stats.topActresses}
                 accent="#FF8000"
+                unitFilm={en.story.units.film}
+                unitFilms={en.story.units.films}
               />
             </div>
           </div>
