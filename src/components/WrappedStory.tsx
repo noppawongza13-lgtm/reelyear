@@ -3090,11 +3090,11 @@ export function WrappedStory({
                         </p>
                       </div>
                       {stats.totalDays > 0 && (
-                        <div className="hidden shrink-0 rounded-md border border-[#141414]/15 bg-[#141414]/[0.04] px-2.5 py-1 text-right sm:block">
-                          <p className="font-display text-xl leading-none text-[#141414]">
+                        <div className="hidden shrink-0 text-right sm:block">
+                          <p className="font-display text-2xl leading-none text-[#141414]">
                             {stats.totalDays}d
                           </p>
-                          <p className="font-mono-tech text-[7.5px] tracking-[0.14em] text-[#57524A]">
+                          <p className="font-mono-tech mt-0.5 text-[7.5px] tracking-[0.14em] text-[#57524A]">
                             ON SCREEN
                           </p>
                         </div>
@@ -3119,10 +3119,10 @@ export function WrappedStory({
                           v: `${stats.reviewCount}`,
                           accent: "text-[#D93829]",
                         },
-                        stats.totalHours > 0
+                        stats.totalMinutes > 0
                           ? {
-                              l: "HOURS",
-                              v: `${stats.totalHours}h`,
+                              l: "MINUTES",
+                              v: stats.totalMinutes.toLocaleString(),
                               accent: "text-[#008c34]",
                             }
                           : {
@@ -3136,7 +3136,11 @@ export function WrappedStory({
                             {kpi.l}
                           </p>
                           <p
-                            className={`font-display mt-0.5 text-xl leading-none sm:text-2xl ${kpi.accent}`}
+                            className={`font-display mt-0.5 whitespace-nowrap leading-none tabular-nums ${
+                              kpi.v.length >= 6
+                                ? "text-lg sm:text-[22px]"
+                                : "text-xl sm:text-2xl"
+                            } ${kpi.accent}`}
                           >
                             {kpi.v}
                           </p>

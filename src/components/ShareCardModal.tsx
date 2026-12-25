@@ -278,11 +278,11 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                           </p>
                         </div>
                         {stats.totalDays > 0 && (
-                          <div className="shrink-0 rounded border border-[#141414]/15 bg-[#141414]/[0.04] px-2 py-1 text-right">
-                            <p className="font-display text-lg leading-none text-[#141414]">
+                          <div className="shrink-0 text-right">
+                            <p className="font-display text-xl leading-none text-[#141414]">
                               {stats.totalDays}d
                             </p>
-                            <p className="font-mono-tech text-[7px] tracking-[0.12em] text-[#57524A]">
+                            <p className="font-mono-tech mt-0.5 text-[7px] tracking-[0.12em] text-[#57524A]">
                               ON SCREEN
                             </p>
                           </div>
@@ -307,17 +307,27 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                             v: `${stats.reviewCount}`,
                             accent: "text-[#D93829]",
                           },
-                          {
-                            l: "HOURS",
-                            v: stats.totalHours > 0 ? `${stats.totalHours}h` : `${stats.rewatches}`,
-                            accent: "text-[#008c34]",
-                          },
+                          stats.totalMinutes > 0
+                            ? {
+                                l: "MINUTES",
+                                v: stats.totalMinutes.toLocaleString(),
+                                accent: "text-[#008c34]",
+                              }
+                            : {
+                                l: "REWATCHES",
+                                v: `${stats.rewatches}`,
+                                accent: "text-[#008c34]",
+                              },
                         ].map((kpi, idx) => (
                           <div key={kpi.l} className={idx === 0 ? "pr-1.5" : "px-1.5"}>
                             <p className="font-mono-tech text-[7px] font-semibold tracking-[0.12em] text-[#57524A]">
                               {kpi.l}
                             </p>
-                            <p className={`font-display mt-0.5 text-lg leading-none ${kpi.accent}`}>
+                            <p
+                              className={`font-display mt-0.5 whitespace-nowrap leading-none tabular-nums ${
+                                kpi.v.length >= 6 ? "text-[15px]" : "text-lg"
+                              } ${kpi.accent}`}
+                            >
                               {kpi.v}
                             </p>
                           </div>
@@ -563,11 +573,11 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                       </p>
                     </div>
                     {stats.totalDays > 0 && (
-                      <div className="shrink-0 rounded border border-[#F2ECE1]/14 bg-[#0B0C0F] px-2 py-1 text-right">
-                        <p className="font-display text-base leading-none text-[#F2ECE1]">
+                      <div className="shrink-0 text-right">
+                        <p className="font-display text-lg leading-none text-[#F2ECE1]">
                           {stats.totalDays}d
                         </p>
-                        <p className="font-mono-tech text-[6.5px] tracking-[0.12em] text-[#F2ECE1]/45">
+                        <p className="font-mono-tech mt-0.5 text-[6.5px] tracking-[0.12em] text-[#F2ECE1]/45">
                           ON SCREEN
                         </p>
                       </div>
@@ -591,17 +601,27 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                         v: `${stats.reviewCount}`,
                         accent: "text-[#FFD859]",
                       },
-                      {
-                        l: "HOURS",
-                        v: stats.totalHours > 0 ? `${stats.totalHours}h` : `${stats.rewatches}`,
-                        accent: "text-[#00E054]",
-                      },
+                      stats.totalMinutes > 0
+                        ? {
+                            l: "MINUTES",
+                            v: stats.totalMinutes.toLocaleString(),
+                            accent: "text-[#00E054]",
+                          }
+                        : {
+                            l: "REWATCHES",
+                            v: `${stats.rewatches}`,
+                            accent: "text-[#00E054]",
+                          },
                     ].map((kpi, idx) => (
                       <div key={kpi.l} className={idx === 0 ? "pr-1.5" : "px-1.5"}>
                         <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.12em] text-[#F2ECE1]/45">
                           {kpi.l}
                         </p>
-                        <p className={`font-display mt-0.5 text-base leading-none ${kpi.accent}`}>
+                        <p
+                          className={`font-display mt-0.5 whitespace-nowrap leading-none tabular-nums ${
+                            kpi.v.length >= 6 ? "text-[13.5px]" : "text-base"
+                          } ${kpi.accent}`}
+                        >
                           {kpi.v}
                         </p>
                       </div>
@@ -868,10 +888,12 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                               </div>
                               <div>
                                 <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.12em] text-[#57524A]">
-                                  HOURS
+                                  {stats.totalMinutes > 0 ? "MINUTES" : "REWATCHES"}
                                 </p>
-                                <p className="font-display text-base leading-none text-[#008c34]">
-                                  {stats.totalHours > 0 ? `${stats.totalHours}h` : `${stats.rewatches}`}
+                                <p className="font-display whitespace-nowrap text-base leading-none text-[#008c34] tabular-nums">
+                                  {stats.totalMinutes > 0
+                                    ? stats.totalMinutes.toLocaleString()
+                                    : stats.rewatches}
                                 </p>
                               </div>
                             </div>
