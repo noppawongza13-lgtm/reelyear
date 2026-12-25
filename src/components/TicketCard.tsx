@@ -57,7 +57,7 @@ export function TicketCard({
 }: TicketCardProps) {
   return (
     <div
-      className={`ticket-paper relative overflow-visible rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.55)] ${
+      className={`ticket-paper relative overflow-visible rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.78),inset_0_0_0_1px_rgba(87,82,74,0.12),inset_0_-3px_10px_rgba(87,82,74,0.08)] ${
         fill ? "flex min-h-0 flex-col" : ""
       } ${className}`}
     >
