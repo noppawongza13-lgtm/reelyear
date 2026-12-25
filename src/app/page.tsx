@@ -1,18 +1,30 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import type { FilmEntry, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
 import { computeStats, filterEntriesByYear } from "@/lib/stats";
-import { parseLetterboxdFile } from "@/lib/zip-parser";
-import { getDemoRecapData } from "@/lib/demo-data";
 import { LandingView } from "@/components/LandingView";
 import { FilmCountdown } from "@/components/FilmCountdown";
-import { WrappedStory } from "@/components/WrappedStory";
-import { DashboardView } from "@/components/DashboardView";
-import { ShareCardModal } from "@/components/ShareCardModal";
-import { PartialReelNotice } from "@/components/PartialReelNotice";
+
+const WrappedStory = dynamic(
+  () => import("@/components/WrappedStory").then((m) => m.WrappedStory),
+  { ssr: false }
+);
+const DashboardView = dynamic(
+  () => import("@/components/DashboardView").then((m) => m.DashboardView),
+  { ssr: false }
+);
+const ShareCardModal = dynamic(
+  () => import("@/components/ShareCardModal").then((m) => m.ShareCardModal),
+  { ssr: false }
+);
+const PartialReelNotice = dynamic(
+  () => import("@/components/PartialReelNotice").then((m) => m.PartialReelNotice),
+  { ssr: false }
+);
 
 type ViewMode = "landing" | "loading" | "partial" | "story" | "dashboard";
 
@@ -159,6 +171,13 @@ export default function HomePage() {
   const [allTimeProgress, setAllTimeProgress] = useState<{ done: number; total: number } | null>(null);
   const allTimeEnrichingRef = React.useRef(false);
 
+  // Warm up the Story chunk silently during the 3-2-1 film countdown so transition is instant
+  useEffect(() => {
+    if (view === "loading") {
+      void import("@/components/WrappedStory");
+    }
+  }, [view]);
+
   const handleChangeScope = async (nextScope: "year" | "all") => {
     setScope(nextScope);
     if (nextScope !== "all" || !payload || allTimeEnrichingRef.current) return;
@@ -262,6 +281,7 @@ export default function HomePage() {
     setLoadingText(en.loading.parsingZip);
 
     try {
+      const { parseLetterboxdFile } = await import("@/lib/zip-parser");
       const loaded = await parseLetterboxdFile(file, 2026);
       // Keep the display name / avatar we may already have from link mode
       if (payload && payload.profile.username === loaded.profile.username) {
@@ -312,6 +332,7 @@ export default function HomePage() {
     setError(null);
     setView("loading");
     setLoadingText(en.loading.finalizing);
+    const { getDemoRecapData } = await import("@/lib/demo-data");
     const demo = getDemoRecapData();
     const startMs = Date.now();
     try {
