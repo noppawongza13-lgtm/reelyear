@@ -92,63 +92,63 @@ const SLIDE_AMBIENCE: Record<
   { glow: string; watermark: string }
 > = {
   intro: {
-    glow: "radial-gradient(circle, rgba(255,128,0,0.45) 0%, rgba(217,56,41,0.12) 45%, transparent 72%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.16) 0%, transparent 70%)",
     watermark: "PREMIERE",
   },
   "big-number": {
-    glow: "radial-gradient(circle, rgba(0,224,84,0.34) 0%, rgba(255,128,0,0.16) 50%, transparent 74%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.14) 0%, transparent 70%)",
     watermark: "BOX OFFICE",
   },
   "first-last": {
-    glow: "radial-gradient(circle, rgba(64,188,244,0.36) 0%, rgba(0,224,84,0.12) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(242,236,225,0.08) 0%, transparent 72%)",
     watermark: "BOOKENDS",
   },
   monthly: {
-    glow: "radial-gradient(circle, rgba(255,128,0,0.42) 0%, rgba(255,216,89,0.1) 50%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.15) 0%, transparent 70%)",
     watermark: "CALENDAR",
   },
   theaters: {
-    glow: "radial-gradient(circle, rgba(255,168,54,0.42) 0%, rgba(217,56,41,0.18) 52%, transparent 76%)",
+    glow: "radial-gradient(circle, rgba(255,148,54,0.15) 0%, transparent 72%)",
     watermark: "MARQUEE",
   },
   genres: {
-    glow: "radial-gradient(circle, rgba(255,128,0,0.38) 0%, rgba(64,188,244,0.18) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.13) 0%, transparent 72%)",
     watermark: "GENRES",
   },
   countries: {
-    glow: "radial-gradient(circle, rgba(64,188,244,0.42) 0%, rgba(0,224,84,0.12) 52%, transparent 76%)",
+    glow: "radial-gradient(circle, rgba(242,236,225,0.08) 0%, transparent 72%)",
     watermark: "PASSPORT",
   },
   directors: {
-    glow: "radial-gradient(circle, rgba(0,224,84,0.36) 0%, rgba(255,128,0,0.12) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(242,236,225,0.08) 0%, transparent 72%)",
     watermark: "AUTEURS",
   },
   cast: {
-    glow: "radial-gradient(circle, rgba(64,188,244,0.3) 0%, rgba(255,128,0,0.26) 52%, transparent 76%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.11) 0%, transparent 72%)",
     watermark: "STARRING",
   },
   rewatches: {
-    glow: "radial-gradient(circle, rgba(64,188,244,0.42) 0%, rgba(242,236,225,0.1) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(242,236,225,0.08) 0%, transparent 72%)",
     watermark: "REPLAY",
   },
   ratings: {
-    glow: "radial-gradient(circle, rgba(0,224,84,0.36) 0%, rgba(255,128,0,0.24) 50%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.14) 0%, transparent 72%)",
     watermark: "VERDICT",
   },
   "five-star": {
-    glow: "radial-gradient(circle, rgba(255,128,0,0.44) 0%, rgba(255,216,89,0.14) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.16) 0%, transparent 70%)",
     watermark: "5.0 STARS",
   },
   reviews: {
-    glow: "radial-gradient(circle, rgba(255,216,89,0.32) 0%, rgba(255,128,0,0.14) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(255,216,89,0.11) 0%, transparent 72%)",
     watermark: "SUBTITLES",
   },
   top4: {
-    glow: "radial-gradient(circle, rgba(217,56,41,0.34) 0%, rgba(255,128,0,0.2) 52%, transparent 75%)",
+    glow: "radial-gradient(circle, rgba(217,56,41,0.14) 0%, transparent 72%)",
     watermark: "CORE FOUR",
   },
   final: {
-    glow: "radial-gradient(circle, rgba(255,128,0,0.46) 0%, rgba(0,224,84,0.18) 45%, rgba(64,188,244,0.14) 68%, transparent 80%)",
+    glow: "radial-gradient(circle, rgba(255,128,0,0.18) 0%, transparent 74%)",
     watermark: "FIN",
   },
 };
@@ -263,15 +263,12 @@ function CastBillingColumn({
   const leadTopFilm = lead?.sampleFilms?.[0] ?? null;
 
   return (
-    <div
-      className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#F2ECE1]/14 border-t-2 bg-[#12141a] px-3 pt-2.5 pb-2.5 sm:px-4 sm:pt-3.5 sm:pb-3"
-      style={{ borderTopColor: accent }}
-    >
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#F2ECE1]/14 bg-[#12141a] px-3 pt-2.5 pb-2.5 sm:px-4 sm:pt-3.5 sm:pb-3">
       <div className="mb-2 flex shrink-0 items-baseline justify-between border-b border-[#F2ECE1]/12 pb-1.5 sm:mb-2.5 sm:pb-2">
         <p className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#F2ECE1]/80 uppercase sm:text-[10px]">
           {label}
         </p>
-        <span className="font-mono-tech text-[8.5px] font-semibold tracking-[0.14em] sm:text-[9px]" style={{ color: accent }}>
+        <span className="font-mono-tech text-[8.5px] font-semibold tracking-[0.14em] text-[#F2ECE1]/45 sm:text-[9px]">
           PLAYBILL
         </span>
       </div>
@@ -280,28 +277,22 @@ function CastBillingColumn({
         <p className="py-4 text-xs text-[#F2ECE1]/45">No data yet.</p>
       ) : (
         <div className="scroll-area scroll-dark min-h-0 text-left">
-          {/* Top-billed #1 Spotlight — clean portrait + 1 standout film credit (no bar chart) */}
+          {/* Top-billed #1 Spotlight — clean editorial portrait (no corner brackets) */}
           <div className="border-b border-[#F2ECE1]/12 pb-2.5 sm:pb-3">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="relative shrink-0 p-1">
-                <span className="pointer-events-none absolute top-0 left-0 h-2 w-2 border-t border-l" style={{ borderColor: accent }} />
-                <span className="pointer-events-none absolute top-0 right-0 h-2 w-2 border-t border-r" style={{ borderColor: accent }} />
-                <span className="pointer-events-none absolute bottom-0 left-0 h-2 w-2 border-b border-l" style={{ borderColor: accent }} />
-                <span className="pointer-events-none absolute right-0 bottom-0 h-2 w-2 border-r border-b" style={{ borderColor: accent }} />
-                {lead.photoUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={proxyImg(lead.photoUrl) ?? lead.photoUrl}
-                    alt={lead.name}
-                    draggable={false}
-                    className="h-12 w-10 rounded-[2px] border border-[#F2ECE1]/20 object-cover sm:h-16 sm:w-12"
-                  />
-                ) : (
-                  <div className="font-display flex h-12 w-10 items-center justify-center rounded-[2px] border border-[#F2ECE1]/20 bg-[#0E0F12] text-lg text-[#F2ECE1] sm:h-16 sm:w-12 sm:text-xl">
-                    {lead.name.charAt(0)}
-                  </div>
-                )}
-              </div>
+            <div className="flex items-center gap-3 sm:gap-3.5">
+              {lead.photoUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={proxyImg(lead.photoUrl) ?? lead.photoUrl}
+                  alt={lead.name}
+                  draggable={false}
+                  className="h-14 w-11 shrink-0 rounded-[4px] border border-[#F2ECE1]/18 object-cover sm:h-[68px] sm:w-[54px]"
+                />
+              ) : (
+                <div className="font-display flex h-14 w-11 shrink-0 items-center justify-center rounded-[4px] border border-[#F2ECE1]/18 bg-[#0E0F12] text-lg text-[#F2ECE1] sm:h-[68px] sm:w-[54px] sm:text-xl">
+                  {lead.name.charAt(0)}
+                </div>
+              )}
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
@@ -311,7 +302,7 @@ function CastBillingColumn({
                   >
                     01 · TOP BILLED
                   </span>
-                  <span className="font-mono-tech shrink-0 text-[9px] font-semibold text-[#F2ECE1]/70 sm:text-[10px]">
+                  <span className="font-mono-tech shrink-0 text-[9px] font-semibold text-[#F2ECE1]/75 sm:text-[10px]">
                     {lead.count} {lead.count === 1 ? unitFilm : unitFilms}
                     {lead.avgRating ? (
                       <span className="ml-1 text-[#F2ECE1]/45">· {lead.avgRating.toFixed(1)}★</span>
@@ -328,7 +319,7 @@ function CastBillingColumn({
                     </span>
                     <span className="font-medium text-[#F2ECE1]/80">{leadTopFilm.title}</span>
                     {leadTopFilm.rating ? (
-                      <span className="font-mono-tech ml-1.5 text-[9px]" style={{ color: accent }}>
+                      <span className="font-mono-tech ml-1.5 text-[9px] text-[#FF8000]">
                         {formatStars(leadTopFilm.rating)}
                       </span>
                     ) : null}
@@ -338,7 +329,7 @@ function CastBillingColumn({
             </div>
           </div>
 
-          {/* Supporting #2-#5: crisp Playbill credits (no horizontal bar clutter) */}
+          {/* Supporting #2-#5: crisp Playbill typography (no tinted pills) */}
           <div className="grid grid-cols-2 gap-2 pt-2.5 sm:block sm:divide-y sm:divide-[#F2ECE1]/10 sm:pt-0">
             {rest.map((person, i) => {
               const topCredit = person.sampleFilms?.[0]?.title;
@@ -348,9 +339,9 @@ function CastBillingColumn({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.2, delay: 0.06 + i * 0.03 }}
-                  className="flex items-center gap-2 rounded-md bg-[#F2ECE1]/[0.03] px-2 py-1.5 sm:gap-2.5 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-2.5"
+                  className="flex items-center gap-2 rounded-md bg-[#F2ECE1]/[0.025] px-2 py-1.5 sm:gap-2.5 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-2.5"
                 >
-                  <span className="font-mono-tech hidden w-4 shrink-0 text-[9px] text-[#F2ECE1]/42 sm:inline">
+                  <span className="font-mono-tech hidden w-4 shrink-0 text-[9px] text-[#F2ECE1]/40 sm:inline">
                     0{i + 2}
                   </span>
                   {person.photoUrl ? (
@@ -359,10 +350,10 @@ function CastBillingColumn({
                       src={proxyImg(person.photoUrl) ?? person.photoUrl}
                       alt={person.name}
                       draggable={false}
-                      className="h-8 w-8 shrink-0 rounded-[3px] border border-[#F2ECE1]/18 object-cover sm:h-9 sm:w-9"
+                      className="h-8 w-8 shrink-0 rounded-[3px] border border-[#F2ECE1]/16 object-cover sm:h-9 sm:w-9"
                     />
                   ) : (
-                    <div className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[#F2ECE1]/18 bg-[#0E0F12] text-xs text-[#F2ECE1] sm:h-9 sm:w-9">
+                    <div className="font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] border border-[#F2ECE1]/16 bg-[#0E0F12] text-xs text-[#F2ECE1] sm:h-9 sm:w-9">
                       {person.name.charAt(0)}
                     </div>
                   )}
@@ -377,21 +368,15 @@ function CastBillingColumn({
                     ) : null}
                   </div>
                   <div className="shrink-0 text-right">
-                    <span
-                      className="font-mono-tech inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[8.5px] font-bold sm:text-[9.5px]"
-                      style={{
-                        borderColor: `${accent}45`,
-                        backgroundColor: `${accent}14`,
-                        color: accent,
-                      }}
-                    >
-                      <span>{person.count}</span>
+                    <p className="font-mono-tech text-[9.5px] font-semibold text-[#F2ECE1]/85 sm:text-[10.5px]">
+                      {person.count}
                       <span className="hidden sm:inline">
+                        {" "}
                         {person.count === 1 ? unitFilm : unitFilms}
                       </span>
-                    </span>
+                    </p>
                     {person.avgRating ? (
-                      <p className="font-mono-tech mt-0.5 hidden text-[8px] text-[#F2ECE1]/45 sm:block">
+                      <p className="font-mono-tech mt-0.5 hidden text-[8.5px] text-[#F2ECE1]/45 sm:block">
                         {person.avgRating.toFixed(1)}★
                       </p>
                     ) : null}
@@ -1674,7 +1659,7 @@ export function WrappedStory({
         const restGenres = stats.topGenres.slice(1, 5);
         const top5 = stats.topGenres.slice(0, 5);
         const top5Total = Math.max(1, top5.reduce((sum, g) => sum + g.count, 0));
-        const genreColors = ["#FF8000", "#00E054", "#40BCF4", "#D93829", "#A78BFA"];
+        const genreColors = ["#FF8000", "#D9A05B", "#A8A095", "#7A746C", "#524E49"];
         const topGenrePosters = (topGenre?.sampleFilms ?? []).slice(0, 4);
         const usedGenreTitles = new Set<string>(
           topGenrePosters.map((f) => f.title.toLowerCase())
@@ -1725,8 +1710,8 @@ export function WrappedStory({
                           01 · SIGNATURE GENRE
                         </span>
                         {topGenre.avgRating ? (
-                          <span className="font-mono-tech rounded border border-[#FF8000]/35 bg-[#FF8000]/12 px-1.5 py-0.5 text-[8.5px] font-bold text-[#FF8000]">
-                            AVG {topGenre.avgRating.toFixed(1)}★
+                          <span className="font-mono-tech text-[9px] font-semibold text-[#F2ECE1]/55">
+                            · AVG {topGenre.avgRating.toFixed(1)}★
                           </span>
                         ) : null}
                       </div>
@@ -1801,10 +1786,9 @@ export function WrappedStory({
                 </motion.div>
               )}
 
-              {/* Editorial 2×2 Genre Cards for #2-#5 (deduplicated standout films + avg rating) */}
+              {/* Editorial 2×2 Genre Cards for #2-#5 (restrained hairline borders, zero neon rainbow) */}
               <div className="grid grid-cols-2 gap-2.5 p-4 sm:gap-3 sm:p-5">
                 {restGenres.map((g, i) => {
-                  const color = genreColors[(i + 1) % genreColors.length];
                   const candidates = g.sampleFilms ?? [];
                   const uniquePick =
                     candidates.find((f) => !usedGenreTitles.has(f.title.toLowerCase())) ??
@@ -1817,24 +1801,16 @@ export function WrappedStory({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.32, delay: 0.12 + i * 0.06 }}
-                      className="flex flex-col justify-between rounded-lg border border-[#F2ECE1]/12 border-l-2 bg-[#0E0F12]/70 p-3 sm:p-3.5"
-                      style={{ borderLeftColor: color }}
+                      className="flex flex-col justify-between rounded-lg border border-[#F2ECE1]/12 bg-[#0E0F12]/70 p-3 sm:p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-tech inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/50">
-                          <span
-                            className="h-1.5 w-1.5 rounded-full"
-                            style={{ backgroundColor: color }}
-                          />
+                        <span className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/45">
                           0{i + 2}
                         </span>
-                        <span
-                          className="font-mono-tech text-[10px] font-bold"
-                          style={{ color }}
-                        >
+                        <span className="font-mono-tech text-[10px] font-semibold text-[#F2ECE1]/70">
                           {g.percentage}%
                           {g.avgRating ? (
-                            <span className="ml-1.5 text-[#F2ECE1]/55">
+                            <span className="ml-1.5 text-[#FF8000]/85">
                               · {g.avgRating.toFixed(1)}★
                             </span>
                           ) : null}
@@ -2000,7 +1976,7 @@ export function WrappedStory({
                 <span className="text-right">PROD. {payload.year}</span>
               </div>
 
-              {/* #1 Lead Director Spotlight — 35mm Viewfinder + Real Filmography Strip */}
+              {/* #1 Lead Director Spotlight — Clean Editorial Portrait + Filmography Strip */}
               {leadDir && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
@@ -2009,41 +1985,35 @@ export function WrappedStory({
                   className="border-b border-[#F2ECE1]/15 bg-[#F2ECE1]/[0.03] px-5 py-4"
                 >
                   <div className="flex items-center gap-4">
-                    {/* 35mm Viewfinder-Framed Portrait */}
-                    <div className="relative shrink-0 p-1.5">
-                      <span className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-[#00E054]" />
-                      <span className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-[#00E054]" />
-                      <span className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-[#00E054]" />
-                      <span className="pointer-events-none absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 border-[#00E054]" />
-                      {leadDir.photoUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={proxyImg(leadDir.photoUrl) ?? leadDir.photoUrl}
-                          alt={leadDir.name}
-                          draggable={false}
-                          className="h-[78px] w-[62px] rounded-[2px] border border-[#F2ECE1]/20 object-cover sm:h-[94px] sm:w-[74px]"
-                        />
-                      ) : (
-                        <div className="font-display flex h-[78px] w-[62px] items-center justify-center rounded-[2px] border border-[#00E054]/40 bg-[#0E0F12] text-3xl text-[#F2ECE1] sm:h-[94px] sm:w-[74px]">
-                          {leadDir.name.charAt(0)}
-                        </div>
-                      )}
-                    </div>
+                    {/* Clean Archival Portrait (no corner brackets) */}
+                    {leadDir.photoUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={proxyImg(leadDir.photoUrl) ?? leadDir.photoUrl}
+                        alt={leadDir.name}
+                        draggable={false}
+                        className="h-[82px] w-[66px] shrink-0 rounded-[4px] border border-[#F2ECE1]/20 object-cover sm:h-[98px] sm:w-[78px]"
+                      />
+                    ) : (
+                      <div className="font-display flex h-[82px] w-[66px] shrink-0 items-center justify-center rounded-[4px] border border-[#F2ECE1]/20 bg-[#0E0F12] text-3xl text-[#F2ECE1] sm:h-[98px] sm:w-[78px]">
+                        {leadDir.name.charAt(0)}
+                      </div>
+                    )}
 
                     {/* Director details + Filmography mini-posters */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#00E054]">
+                          <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#FF8000]">
                             01 · LEAD AUTEUR
                           </span>
                           {leadDir.avgRating ? (
-                            <span className="font-mono-tech rounded border border-[#00E054]/35 bg-[#00E054]/12 px-1.5 py-0.5 text-[8.5px] font-bold text-[#00E054]">
-                              AVG {leadDir.avgRating.toFixed(1)}★
+                            <span className="font-mono-tech text-[9px] font-semibold text-[#F2ECE1]/55">
+                              · AVG {leadDir.avgRating.toFixed(1)}★
                             </span>
                           ) : null}
                         </div>
-                        <span className="font-mono-tech text-xs font-bold text-[#00E054]">
+                        <span className="font-mono-tech text-xs font-bold text-[#F2ECE1]">
                           {leadDir.count}{" "}
                           {leadDir.count === 1 ? en.story.units.film : en.story.units.films}
                         </span>
@@ -2104,10 +2074,10 @@ export function WrappedStory({
                       className="flex flex-col items-center rounded-lg border border-[#F2ECE1]/12 bg-[#0E0F12]/70 p-2.5 text-center sm:p-3"
                     >
                       <div className="flex w-full items-center justify-between">
-                        <span className="font-mono-tech text-[9px] font-bold text-[#F2ECE1]/45">
+                        <span className="font-mono-tech text-[9px] font-bold text-[#F2ECE1]/42">
                           0{i + 2}
                         </span>
-                        <span className="font-mono-tech rounded bg-[#FF8000]/14 px-1.5 py-0.5 text-[8.5px] font-bold text-[#FF8000]">
+                        <span className="font-mono-tech text-[9.5px] font-semibold text-[#F2ECE1]/80">
                           {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
                         </span>
                       </div>
@@ -2137,7 +2107,7 @@ export function WrappedStory({
                         </p>
                       )}
                       {d.avgRating ? (
-                        <p className="font-mono-tech mt-1 text-[9px] font-bold text-[#00E054]/85">
+                        <p className="font-mono-tech mt-1 text-[9px] font-semibold text-[#FF8000]/85">
                           AVG {d.avgRating.toFixed(1)}★
                         </p>
                       ) : null}

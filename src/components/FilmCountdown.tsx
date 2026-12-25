@@ -51,7 +51,7 @@ export function FilmCountdown({ statusText }: FilmCountdownProps) {
       <div className="font-mono-tech flex w-full max-w-4xl items-center justify-between text-[9px] tracking-[0.24em] text-[#F2ECE1]/45 sm:text-[10px]">
         <span>{t.loading.booth}</span>
         <span className="flex items-center gap-2 text-[#FF8000]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF8000]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D93829]" />
           24 FPS
         </span>
       </div>

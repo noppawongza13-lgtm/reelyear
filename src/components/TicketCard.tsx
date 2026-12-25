@@ -54,21 +54,13 @@ export function TicketCard({
   notchBgClass = "bg-[#0E0F12]",
   fill = false,
 }: TicketCardProps) {
+  void shimmer;
   return (
     <div
       className={`ticket-paper relative overflow-visible rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.55)] ${
         fill ? "flex min-h-0 flex-col" : ""
       } ${className}`}
     >
-      {/* Internal glossy shimmer clipped cleanly to the ticket bounds */}
-      {shimmer && (
-        <div
-          className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-2xl"
-          aria-hidden="true"
-        >
-          <div className="animate-shimmer absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-        </div>
-      )}
 
       {/* Dedicated top ticket header strip for the red stamp — zero overlap, zero clipping */}
       {stampText && (

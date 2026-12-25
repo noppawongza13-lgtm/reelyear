@@ -300,12 +300,12 @@ export function LandingView({
         />
       </div>
 
-      {/* Swaying warm projector beam (soft radial gradient — zero heavy CSS blur filter) */}
+      {/* Subtle warm cinema projector wash */}
       <div
         className="projector-sway pointer-events-none fixed -top-44 left-1/2 h-[640px] w-[920px] rounded-full"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(255,128,0,0.42) 0%, rgba(0,224,84,0.1) 34%, rgba(64,188,244,0.09) 54%, transparent 72%)",
+            "radial-gradient(ellipse at center, rgba(255,128,0,0.16) 0%, rgba(242,236,225,0.035) 45%, transparent 72%)",
         }}
         aria-hidden="true"
       />
@@ -340,7 +340,7 @@ export function LandingView({
 
         <div className="flex items-center gap-2">
           <span className="font-brand-mono hidden items-center gap-1.5 rounded-full border border-[#F2ECE1]/12 bg-[#16181d]/80 px-2.5 py-1 text-[10px] tracking-[0.16em] text-[#F2ECE1]/65 md:inline-flex">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF8000]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D93829]" />
             <Timecode />
           </span>
           <LanguageSwitcher />
@@ -459,11 +459,6 @@ export function LandingView({
                 }}
                 className="absolute top-1/2 left-1/2 -mt-[220px] -ml-[220px] h-[440px] w-[440px] rounded-full"
               />
-            </div>
-
-            {/* Subtle periodic glossy sweep */}
-            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-2xl" aria-hidden="true">
-              <div className="animate-shimmer absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
             </div>
 
             {/* Top Ticket Body */}

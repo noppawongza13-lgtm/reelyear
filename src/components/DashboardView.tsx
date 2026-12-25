@@ -710,12 +710,8 @@ export function DashboardView({
         {/* ================= DOSSIER HEADER (z-40 so LanguageSwitcher never gets clipped) ================= */}
         <header className="relative z-40 flex flex-col justify-between gap-5 border-b border-[#F2ECE1]/16 pb-6 lg:flex-row lg:items-end">
           <div className="flex min-w-0 flex-1 items-start gap-4">
-            {/* Viewfinder-framed Member Avatar */}
-            <div className="relative hidden shrink-0 p-1.5 sm:block">
-              <span className="pointer-events-none absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-[#F2ECE1]/45" />
-              <span className="pointer-events-none absolute top-0 right-0 h-2.5 w-2.5 border-t border-r border-[#F2ECE1]/45" />
-              <span className="pointer-events-none absolute bottom-0 left-0 h-2.5 w-2.5 border-b border-l border-[#F2ECE1]/45" />
-              <span className="pointer-events-none absolute right-0 bottom-0 h-2.5 w-2.5 border-r border-b border-[#F2ECE1]/45" />
+            {/* Clean Member Avatar */}
+            <div className="hidden shrink-0 sm:block">
               <PersonAvatar
                 name={payload.profile.displayName}
                 photoUrl={payload.profile.avatarUrl}
