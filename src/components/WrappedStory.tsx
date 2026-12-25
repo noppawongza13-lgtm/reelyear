@@ -1902,7 +1902,7 @@ export function WrappedStory({
                 )}
               </div>
 
-              {/* Bottom 3 Extreme Film Cards: Enlarged Posters + Director & Star Rating */}
+              {/* Bottom 3 Extreme Film Cards: Prominent Poster Showcase (no star ratings) */}
               {extremes.length > 0 && (
                 <div className="grid grid-cols-1 divide-y divide-[#F2ECE1]/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {extremes.map((item, idx) => (
@@ -1911,43 +1911,41 @@ export function WrappedStory({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45, delay: 0.34 + idx * 0.08 }}
-                      className="flex items-center gap-3.5 px-4 py-3.5 sm:items-start sm:px-5 sm:py-5"
+                      className="flex items-center gap-3.5 px-4 py-3 sm:flex-col sm:items-center sm:gap-2.5 sm:px-4 sm:py-4 sm:text-center"
                     >
-                      <div className="w-12 shrink-0 sm:w-[70px]">
+                      <p
+                        className={`font-mono-tech hidden text-[9px] font-bold tracking-[0.18em] uppercase sm:block ${item.accent}`}
+                      >
+                        {item.label}
+                      </p>
+
+                      <div className="w-14 shrink-0 sm:w-[108px]">
                         <PosterThumb
                           title={item.film.title}
                           year={item.film.year}
                           posterUrl={item.film.posterUrl}
                           index={idx}
-                          className="border-[#F2ECE1]/18 shadow-md"
+                          className="rounded-md border-[#F2ECE1]/20 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
                         />
                       </div>
-                      <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch">
-                        <div>
-                          <p
-                            className={`font-mono-tech text-[8.5px] font-bold tracking-[0.16em] uppercase ${item.accent}`}
-                          >
-                            {item.label}
+
+                      <div className="min-w-0 flex-1 sm:w-full sm:flex-none">
+                        <p
+                          className={`font-mono-tech text-[8.5px] font-bold tracking-[0.16em] uppercase sm:hidden ${item.accent}`}
+                        >
+                          {item.label}
+                        </p>
+                        <p className="font-display mt-0.5 line-clamp-2 text-lg leading-tight text-[#F2ECE1] sm:mt-0 sm:text-xl">
+                          {item.film.title}
+                        </p>
+                        {item.film.director && (
+                          <p className="mt-0.5 truncate text-[10px] text-[#F2ECE1]/45">
+                            {item.film.director}
                           </p>
-                          <p className="font-display mt-1 line-clamp-2 text-lg leading-tight text-[#F2ECE1] sm:text-xl">
-                            {item.film.title}
-                          </p>
-                          {item.film.director && (
-                            <p className="mt-0.5 truncate text-[10px] text-[#F2ECE1]/45">
-                              {item.film.director}
-                            </p>
-                          )}
-                        </div>
-                        <div className="mt-2 border-t border-[#F2ECE1]/10 pt-1.5">
-                          <p className="font-mono-tech text-[10.5px] font-bold text-[#F2ECE1]/90">
-                            {item.metric}
-                          </p>
-                          {item.film.rating ? (
-                            <p className="font-mono-tech mt-0.5 text-[9.5px] font-bold text-[#FF8000]">
-                              {formatStars(item.film.rating)}
-                            </p>
-                          ) : null}
-                        </div>
+                        )}
+                        <p className="font-mono-tech mt-1.5 text-[10.5px] font-bold text-[#F2ECE1]/90 sm:mt-2 sm:border-t sm:border-[#F2ECE1]/10 sm:pt-1.5">
+                          {item.metric}
+                        </p>
                       </div>
                     </motion.div>
                   ))}
