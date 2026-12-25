@@ -100,7 +100,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
     }
   };
 
-  const fiveCount = stats.ratingBuckets.find((b) => b.key === "5.0")?.count ?? 0;
+  const fiveCount = stats.fiveStarFilms.length;
   const localizedPersona =
     CRITIC_PERSONAS[locale][getPersonaKey(stats.avgRating)];
   const shortMonths = SHORT_MONTHS[locale];
@@ -115,7 +115,12 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
     stats.topActors[0]?.name,
     stats.topActresses[0]?.name,
   ].filter((n): n is string => Boolean(n));
-  const theatricalCount = stats.theaterFilms.length;
+  const theatricalCount =
+    stats.theaterFilms.length > 0
+      ? stats.theaterFilms.length
+      : stats.currentYearReleases.length;
+  const theatricalLabel =
+    stats.theaterFilms.length > 0 ? "IN THEATERS" : `${payload.year} RELEASES`;
 
   const top4Items =
     payload.profile.favorites.length > 0
@@ -418,7 +423,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
 
                         <div className="min-w-0">
                           <p className="font-mono-tech text-[7px] font-semibold tracking-[0.14em] text-[#57524A]">
-                            {payload.year} RELEASES
+                            {theatricalLabel}
                           </p>
                           <p className="mt-0.5 truncate text-[11.5px] font-bold text-[#141414]">
                             {theatricalCount > 0 ? `${theatricalCount} films` : "—"}
@@ -721,7 +726,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
 
                     <div className="min-w-0">
                       <p className="font-mono-tech text-[6.5px] tracking-[0.14em] text-[#F2ECE1]/45">
-                        {payload.year} RELEASES
+                        {theatricalLabel}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] font-bold text-[#F2ECE1]">
                         {theatricalCount > 0 ? `${theatricalCount} films` : "—"}
@@ -978,7 +983,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                           </div>
                           <div className="min-w-0">
                             <p className="font-mono-tech text-[6.5px] font-semibold tracking-[0.14em] text-[#57524A]">
-                              {payload.year} RELEASES
+                              {theatricalLabel}
                             </p>
                             <p className="truncate text-[10.5px] font-bold text-[#141414]">
                               {theatricalCount > 0 ? `${theatricalCount} films` : "—"}

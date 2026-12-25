@@ -3090,11 +3090,11 @@ export function WrappedStory({
                         </p>
                       </div>
                       {stats.totalDays > 0 && (
-                        <div className="hidden shrink-0 text-right sm:block">
-                          <p className="font-display text-2xl leading-none text-[#141414]">
+                        <div className="shrink-0 text-right">
+                          <p className="font-display text-xl leading-none text-[#141414] sm:text-2xl">
                             {stats.totalDays}d
                           </p>
-                          <p className="font-mono-tech mt-0.5 text-[7.5px] tracking-[0.14em] text-[#57524A]">
+                          <p className="font-mono-tech mt-0.5 text-[7px] tracking-[0.14em] text-[#57524A] sm:text-[7.5px]">
                             ON SCREEN
                           </p>
                         </div>
@@ -3286,16 +3286,16 @@ export function WrappedStory({
             <div
               data-no-nav
               data-export-ignore="true"
-              className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:gap-3"
+              className="grid w-full shrink-0 grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3"
             >
-              {/* Left half (same size as original Export Share Card): Save this final slide */}
+              {/* Left button (1/3 on mobile so all labels fit cleanly; 1/2 on desktop) */}
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={handleSaveCurrentSlide}
                 disabled={saveState === "saving"}
-                className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition-colors disabled:opacity-70 sm:px-4 sm:text-sm ${
+                className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-3 text-[11px] font-bold transition-colors disabled:opacity-70 sm:gap-2 sm:px-4 sm:text-sm ${
                   saveState === "saved"
                     ? "bg-[#00E054] text-[#0E0F12]"
                     : "bg-[#FF8000] text-[#0E0F12] hover:bg-[#ff9933]"
@@ -3303,24 +3303,24 @@ export function WrappedStory({
               >
                 {saveState === "saving" ? (
                   <>
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin sm:h-4 sm:w-4" />
                     <span className="truncate">{en.story.saving}</span>
                   </>
                 ) : saveState === "saved" ? (
                   <>
-                    <Check className="h-4 w-4 shrink-0" />
+                    <Check className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                     <span className="truncate">{en.story.saved}</span>
                   </>
                 ) : (
                   <>
-                    <Download className="h-4 w-4 shrink-0" />
+                    <Download className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
                     <span className="truncate">{en.story.save}</span>
                   </>
                 )}
               </motion.button>
 
-              {/* Right half: Export Share Card + Full Dashboard packed neatly side-by-side */}
-              <div className="grid grid-cols-2 gap-2">
+              {/* Share Card + Full Dashboard (equal 1/3 slots on mobile, paired in right half on desktop) */}
+              <div className="contents sm:grid sm:grid-cols-2 sm:gap-2">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}

@@ -272,7 +272,7 @@ export const th: Dictionary = {
   exportModal: {
     title: "สร้างการ์ดแชร์",
     sub: "ออกแบบพอดีสำหรับแชร์ลงสตอรี่และโซเชียล",
-    styleTicket: "ตั๋วหนัง (Ticket Stub)",
+    styleTicket: "ตั๋วหนัง",
     styleFilm: "แถบฟิล์ม 35mm",
     downloadBtn: "ดาวน์โหลด PNG",
     downloading: "กำลังล้างฟิล์ม...",
