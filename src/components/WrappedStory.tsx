@@ -172,8 +172,20 @@ function AnimatedCounter({ value }: { value: number }) {
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
   }, [value]);
-  return <span>{display}</span>;
+  return <span>{display.toLocaleString()}</span>;
 }
+
+const MINUTES_IN_SEAT_LABEL: Record<string, string> = {
+  en: "minutes in front of the screen",
+  th: "นาทีที่อยู่หน้าจอ",
+  zh: "分钟沉浸在银幕前",
+  ja: "分、スクリーンの前で",
+  ko: "분 동안 스크린과 함께",
+  es: "minutos frente a la pantalla",
+  fr: "minutes devant l’écran",
+  ru: "минут перед экраном",
+  pt: "minutos em frente à tela",
+};
 
 function SlideHeading({
   eyebrow,
@@ -1233,6 +1245,8 @@ export function WrappedStory({
       /* 2. BIG NUMBER — Authentic Vintage Box-Office Season Ticket with Double Border & Ruled Ledger */
       case "big-number": {
         const weeklyDots = Math.min(7, Math.max(1, Math.round(stats.avgPerWeek)));
+        const hasMinutes = stats.totalMinutes > 0;
+        const heroCount = hasMinutes ? stats.totalMinutes : stats.totalFilms;
         return (
           <div className={`${wrap} max-w-md`}>
             <SlideHeading
@@ -1271,17 +1285,31 @@ export function WrappedStory({
                       <span>SEAT {String(stats.totalFilms).padStart(3, "0")}</span>
                     </div>
 
-                    {/* Hero Number flanked by cinema ornaments */}
-                    <div className="relative my-3 flex items-center justify-center gap-4">
+                    {/* Hero Number (Total Minutes counting up first for dramatic impact) */}
+                    <div className="relative my-3 flex items-center justify-center gap-3">
                       <span className="hidden h-px flex-1 bg-[#141414]/15 sm:block" />
-                      <p className="font-display text-[5.4rem] leading-[0.88] text-[#141414] tabular-nums sm:text-[6.8rem]">
-                        <AnimatedCounter value={stats.totalFilms} />
+                      <p
+                        className={`font-display leading-[0.88] text-[#141414] tabular-nums ${
+                          heroCount >= 10000
+                            ? "text-[4.15rem] sm:text-[5.25rem]"
+                            : "text-[5.2rem] sm:text-[6.4rem]"
+                        }`}
+                      >
+                        <AnimatedCounter value={heroCount} />
                       </p>
                       <span className="hidden h-px flex-1 bg-[#141414]/15 sm:block" />
                     </div>
 
-                    <p className="font-display text-2xl leading-none text-[#141414] italic sm:text-3xl">
-                      {isPartial
+                    <p
+                      className={`font-display leading-tight text-[#141414] ${
+                        isWideScript
+                          ? "text-xl font-semibold sm:text-2xl"
+                          : "text-2xl italic sm:text-3xl"
+                      }`}
+                    >
+                      {hasMinutes
+                        ? `${MINUTES_IN_SEAT_LABEL[locale] ?? MINUTES_IN_SEAT_LABEL.en} · ${payload.year}`
+                        : isPartial
                         ? `recent logs from ${payload.year}`
                         : `${en.story.slides.bigNumberTitle} ${payload.year}`}
                     </p>
@@ -1303,30 +1331,31 @@ export function WrappedStory({
                       </span>
                     </div>
 
-                    {/* Ruled Box-Office Ledger (4 columns separated by clean ink hairlines) */}
-                    <div className="mt-4 grid grid-cols-4 divide-x divide-[#141414]/15 border-t border-[#141414]/15 pt-3">
-                      {[
-                        { v: stats.reviewCount, l: en.story.units.reviews, accent: "text-[#D93829]" },
-                        { v: stats.rewatches, l: en.story.units.rewatch, accent: "text-[#008c34]" },
-                        { v: stats.totalHours > 0 ? stats.totalHours : "—", l: en.story.units.hours, accent: "text-[#d46900]" },
-                        { v: stats.totalDays > 0 ? stats.totalDays : "—", l: en.story.units.days, accent: "text-[#141414]" },
-                      ].map((s, idx) => (
-                        <motion.div
-                          key={s.l}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 + idx * 0.07 }}
-                          className="px-1"
-                        >
-                          <p className={`font-display text-2xl leading-none sm:text-3xl ${s.accent}`}>
-                            {s.v}
-                          </p>
-                          <p className="font-mono-tech mt-1 text-[8px] font-semibold tracking-[0.12em] text-[#57524A] uppercase">
-                            {s.l}
-                          </p>
-                        </motion.div>
-                      ))}
-                    </div>
+                    {/* Delayed 2-Column Follow-up Reveal: Films Watched + Equivalent Full Days */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.85, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className="mt-4 grid grid-cols-2 divide-x divide-[#141414]/15 border-t border-[#141414]/15 pt-3.5"
+                    >
+                      <div className="px-2">
+                        <p className="font-display text-3xl leading-none text-[#D93829] sm:text-4xl">
+                          {stats.totalFilms}
+                        </p>
+                        <p className="font-mono-tech mt-1 text-[8.5px] font-semibold tracking-[0.14em] text-[#57524A] uppercase">
+                          {stats.totalFilms === 1 ? en.story.units.film : en.story.units.films}
+                        </p>
+                      </div>
+                      <div className="px-2">
+                        <p className="font-display text-3xl leading-none text-[#008c34] sm:text-4xl">
+                          {stats.totalDays > 0 ? stats.totalDays : "—"}
+                        </p>
+                        <p className="font-mono-tech mt-1 text-[8.5px] font-semibold tracking-[0.14em] text-[#57524A] uppercase">
+                          {en.story.units.days}
+                          {stats.totalHours > 0 ? ` · ${stats.totalHours}h` : ""}
+                        </p>
+                      </div>
+                    </motion.div>
                   </div>
                 </div>
               </TicketCard>
