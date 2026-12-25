@@ -310,10 +310,10 @@ function CastBillingColumn({
                   >
                     01 · TOP BILLED
                   </span>
-                  <span className="font-mono-tech shrink-0 text-[9px] font-semibold text-[#F2ECE1]/75 sm:text-[10px]">
+                  <span className="font-mono-tech shrink-0 text-[9px] font-semibold text-[#F2ECE1]/80 sm:text-[10px]">
                     {lead.count} {lead.count === 1 ? unitFilm : unitFilms}
                     {lead.avgRating ? (
-                      <span className="ml-1 text-[#F2ECE1]/45">· {lead.avgRating.toFixed(1)}★</span>
+                      <span className="ml-1 font-bold text-[#FF8000]">· {lead.avgRating.toFixed(1)}★</span>
                     ) : null}
                   </span>
                 </div>
@@ -384,7 +384,7 @@ function CastBillingColumn({
                       </span>
                     </p>
                     {person.avgRating ? (
-                      <p className="font-mono-tech mt-0.5 hidden text-[8.5px] text-[#F2ECE1]/45 sm:block">
+                      <p className="font-mono-tech mt-0.5 hidden text-[8.5px] font-semibold text-[#FF8000] sm:block">
                         {person.avgRating.toFixed(1)}★
                       </p>
                     ) : null}
@@ -1416,6 +1416,7 @@ export function WrappedStory({
                   fromX: -54,
                   tone: "text-[#008c34]",
                   stamp: "OPENING",
+                  reelCode: "LOG #001 · OPENING",
                 },
                 {
                   label: isPartial ? "LATEST LOG" : en.story.slides.lastLabel,
@@ -1423,9 +1424,15 @@ export function WrappedStory({
                   fromX: 54,
                   tone: "text-[#d46900]",
                   stamp: "FINALE",
+                  reelCode: `LOG #${String(stats.totalFilms).padStart(3, "0")} · FINALE`,
                 },
-              ].map(({ label, film, fromX, tone, stamp }, idx) =>
-                film ? (
+              ].map(({ label, film, fromX, tone, stamp, reelCode }, idx) => {
+                if (!film) return null;
+                const metaParts: string[] = [];
+                if (film.year) metaParts.push(String(film.year));
+                if (film.runtime) metaParts.push(`${film.runtime}m`);
+                if (film.genres?.[0]) metaParts.push(film.genres[0]);
+                return (
                   <motion.div
                     key={label}
                     initial={{ x: fromX, opacity: 0, rotate: idx === 0 ? -4 : 4 }}
@@ -1438,27 +1445,64 @@ export function WrappedStory({
                       animateStamp
                       className="text-left"
                       showBarcode
+                      barcodeRight={
+                        <span className="font-mono-tech shrink-0 whitespace-nowrap text-[9px] font-bold tracking-[0.14em] text-[#57524A] sm:text-[9.5px]">
+                          {reelCode}
+                        </span>
+                      }
                     >
-                      <div className="flex gap-3 p-3 sm:gap-3.5 sm:p-5">
-                        <div className="w-16 shrink-0 sm:w-20">
-                          <PosterThumb title={film.title} year={film.year} posterUrl={film.posterUrl} index={idx} />
+                      <div className="flex gap-3.5 p-3.5 sm:gap-4 sm:p-5">
+                        <div className="w-[72px] shrink-0 sm:w-[88px]">
+                          <PosterThumb
+                            title={film.title}
+                            year={film.year}
+                            posterUrl={film.posterUrl}
+                            index={idx}
+                            className="border-[#141414]/20 shadow-sm"
+                          />
                         </div>
-                        <div className="flex min-w-0 flex-1 flex-col justify-between">
+                        <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
                           <div>
-                            <h3 className="font-display line-clamp-2 text-2xl leading-tight text-[#141414]">
-                              {film.title}
-                            </h3>
-                            <p className="font-mono-tech mt-1 text-[10px] text-[#57524A]">
+                            <p className="font-mono-tech text-[9.5px] font-bold tracking-[0.12em] text-[#57524A] uppercase">
                               {formatDateShort(film.watchedDate)}
                             </p>
+                            <h3 className="font-display mt-1 line-clamp-2 text-2xl leading-[1.1] text-[#141414] sm:text-[1.65rem]">
+                              {film.title}
+                            </h3>
+                            {metaParts.length > 0 && (
+                              <p className="font-mono-tech mt-1.5 truncate text-[9.5px] text-[#57524A]/85">
+                                {metaParts.join(" · ")}
+                              </p>
+                            )}
+                            {film.director && (
+                              <p className="mt-0.5 truncate text-[10.5px] text-[#57524A]/75 italic">
+                                Dir. {film.director}
+                              </p>
+                            )}
                           </div>
-                          <p className={`text-sm font-bold ${tone}`}>{formatStars(film.rating)}</p>
+                          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-dashed border-[#141414]/15 pt-2">
+                            <p className={`text-sm font-bold tracking-tight ${tone}`}>
+                              {formatStars(film.rating)}
+                            </p>
+                            <div className="flex items-center gap-1.5">
+                              {film.liked && (
+                                <span className="font-mono-tech text-[10px] font-bold text-[#C83223]">
+                                  ♥
+                                </span>
+                              )}
+                              {film.rewatch && (
+                                <span className="font-mono-tech rounded border border-[#C83223]/50 px-1.5 py-0.5 text-[7.5px] font-bold tracking-[0.1em] text-[#C83223]">
+                                  REWATCH
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </TicketCard>
                   </motion.div>
-                ) : null
-              )}
+                );
+              })}
             </div>
           </div>
         );
@@ -1677,7 +1721,7 @@ export function WrappedStory({
         );
       }
 
-      /* 6. TIME MACHINE — Decades Era Spectrum + Oldest / Longest / Shortest Films */
+      /* 6. TIME MACHINE — Decades Era Spectrum + Year Span + Enlarged Oldest / Longest / Shortest Films */
       case "time-machine": {
         const tmCopy = TIME_MACHINE_COPY[locale];
         const topDecade = stats.decades[0];
@@ -1688,11 +1732,22 @@ export function WrappedStory({
         );
         const spectrumSwatches = [
           "#FF8000",
-          "#D99A4E",
-          "#ACA69B",
-          "#6C6963",
-          "#3B3E47",
+          "#00E054",
+          "#40BCF4",
+          "#E2B959",
+          "#7A7F8A",
         ];
+        const validYears = payload.entries
+          .map((e) => e.year)
+          .filter((y): y is number => typeof y === "number" && y >= 1888 && y <= payload.year + 1);
+        const minFilmYear =
+          validYears.length > 0 ? Math.min(...validYears) : stats.oldestFilm?.year ?? null;
+        const maxFilmYear =
+          validYears.length > 0 ? Math.max(...validYears) : payload.year;
+        const yearSpan =
+          minFilmYear !== null && maxFilmYear >= minFilmYear
+            ? maxFilmYear - minFilmYear
+            : null;
         const formatRuntime = (mins: number) => {
           const h = Math.floor(mins / 60);
           const m = mins % 60;
@@ -1741,20 +1796,27 @@ export function WrappedStory({
                     {topDecade.label} · {topDecade.count}{" "}
                     {topDecade.count === 1 ? en.story.units.film : en.story.units.films} (
                     {topDecade.percentage}%)
+                    {minFilmYear && yearSpan !== null && yearSpan > 0
+                      ? ` · ${minFilmYear}–${maxFilmYear} (${yearSpan}Y)`
+                      : ""}
                   </span>
                 ) : undefined
               }
             />
 
-            <div className="w-full overflow-hidden rounded-xl border border-[#F2ECE1]/14 bg-[#12141a] text-left">
-              {/* Top Era Spectrum Bar */}
-              <div className="border-b border-[#F2ECE1]/12 px-4 pt-3 pb-3 sm:px-5 sm:pt-3.5">
-                <div className="font-mono-tech mb-2 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-[#F2ECE1]/45 uppercase">
+            <div className="w-full overflow-hidden rounded-2xl border border-[#F2ECE1]/15 bg-[#12141a] text-left shadow-[0_24px_70px_rgba(0,0,0,0.55)]">
+              {/* Top Era Spectrum Bar + Color-Matched Legend Dots */}
+              <div className="border-b border-[#F2ECE1]/12 px-4 pt-3.5 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
+                <div className="font-mono-tech mb-2 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-[#F2ECE1]/48 uppercase">
                   <span>{tmCopy.decadesLabel}</span>
-                  <span>ERA SPECTRUM · {payload.year}</span>
+                  <span>
+                    {minFilmYear && yearSpan !== null && yearSpan > 0
+                      ? `TIMELINE · ${minFilmYear} — ${maxFilmYear}`
+                      : `ERA SPECTRUM · ${payload.year}`}
+                  </span>
                 </div>
                 {decadeSlice.length > 0 && (
-                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#F2ECE1]/[0.06]">
+                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#F2ECE1]/[0.06]">
                     {decadeSlice.map((d, i) => (
                       <motion.div
                         key={d.label}
@@ -1769,15 +1831,16 @@ export function WrappedStory({
                           backgroundColor: spectrumSwatches[i % spectrumSwatches.length],
                         }}
                         className="h-full border-r border-[#0E0F12] last:border-r-0"
+                        title={`${d.label}: ${d.count}`}
                       />
                     ))}
                   </div>
                 )}
 
-                {/* Editorial Decade Ledger Tiles */}
+                {/* Editorial Decade Ledger Tiles with Color-Matched Legend Dots */}
                 {decadeSlice.length > 0 && (
                   <div
-                    className={`mt-3 grid gap-2 ${
+                    className={`mt-3.5 grid gap-2 sm:gap-2.5 ${
                       decadeSlice.length <= 3
                         ? "grid-cols-3"
                         : decadeSlice.length === 4
@@ -1787,34 +1850,49 @@ export function WrappedStory({
                   >
                     {decadeSlice.map((d, i) => {
                       const isTop = i === 0;
+                      const dotColor = spectrumSwatches[i % spectrumSwatches.length];
                       return (
                         <motion.div
                           key={d.label}
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.4, delay: 0.14 + i * 0.05 }}
-                          className={`rounded-lg border px-2.5 py-2 ${
+                          className={`rounded-lg border px-2.5 py-2.5 sm:px-3 sm:py-3 ${
                             isTop
                               ? "border-[#F2ECE1]/18 bg-[#F2ECE1]/[0.035]"
-                              : "border-[#F2ECE1]/10 bg-[#F2ECE1]/[0.015]"
+                              : "border-[#F2ECE1]/10 bg-[#0E0F12]/70"
                           }`}
                         >
                           <div className="font-mono-tech flex items-center justify-between text-[8.5px]">
-                            <span className={isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/40"}>
-                              0{i + 1}
+                            <span className="flex items-center gap-1.5">
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: dotColor }}
+                              />
+                              <span
+                                className={
+                                  isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/45"
+                                }
+                              >
+                                0{i + 1}
+                              </span>
                             </span>
-                            <span className={isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/55"}>
+                            <span
+                              className={
+                                isTop ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/60"
+                              }
+                            >
                               {d.percentage}%
                             </span>
                           </div>
                           <p
-                            className={`font-display mt-0.5 text-xl leading-tight sm:text-2xl ${
+                            className={`font-display mt-1 text-2xl leading-tight sm:text-[1.7rem] ${
                               isTop ? "text-[#F2ECE1] italic" : "text-[#F2ECE1]/85"
                             }`}
                           >
                             {d.label}
                           </p>
-                          <p className="font-mono-tech mt-0.5 text-[9px] text-[#F2ECE1]/50">
+                          <p className="font-mono-tech mt-0.5 text-[9.5px] text-[#F2ECE1]/55">
                             {d.count} {d.count === 1 ? en.story.units.film : en.story.units.films}
                           </p>
                         </motion.div>
@@ -1824,7 +1902,7 @@ export function WrappedStory({
                 )}
               </div>
 
-              {/* Bottom 3 Extreme Film Cards: Oldest · Longest · Shortest */}
+              {/* Bottom 3 Extreme Film Cards: Enlarged Posters + Director & Star Rating */}
               {extremes.length > 0 && (
                 <div className="grid grid-cols-1 divide-y divide-[#F2ECE1]/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {extremes.map((item, idx) => (
@@ -1833,30 +1911,42 @@ export function WrappedStory({
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.45, delay: 0.34 + idx * 0.08 }}
-                      className="flex items-center gap-3 px-4 py-3 sm:flex-col sm:items-start sm:gap-2.5 sm:px-4 sm:py-3.5"
+                      className="flex items-center gap-3.5 px-4 py-3.5 sm:items-start sm:px-5 sm:py-5"
                     >
-                      <div className="flex w-full items-center gap-3 sm:items-start">
-                        <div className="w-11 shrink-0 sm:w-14">
-                          <PosterThumb
-                            title={item.film.title}
-                            year={item.film.year}
-                            posterUrl={item.film.posterUrl}
-                            index={idx}
-                            className="border-[#F2ECE1]/18"
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
+                      <div className="w-12 shrink-0 sm:w-[70px]">
+                        <PosterThumb
+                          title={item.film.title}
+                          year={item.film.year}
+                          posterUrl={item.film.posterUrl}
+                          index={idx}
+                          className="border-[#F2ECE1]/18 shadow-md"
+                        />
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col justify-between self-stretch">
+                        <div>
                           <p
                             className={`font-mono-tech text-[8.5px] font-bold tracking-[0.16em] uppercase ${item.accent}`}
                           >
                             {item.label}
                           </p>
-                          <p className="font-display mt-0.5 line-clamp-2 text-base leading-snug text-[#F2ECE1] sm:text-lg">
+                          <p className="font-display mt-1 line-clamp-2 text-lg leading-tight text-[#F2ECE1] sm:text-xl">
                             {item.film.title}
                           </p>
-                          <p className="font-mono-tech mt-1 text-[10px] font-semibold text-[#F2ECE1]/70">
+                          {item.film.director && (
+                            <p className="mt-0.5 truncate text-[10px] text-[#F2ECE1]/45">
+                              {item.film.director}
+                            </p>
+                          )}
+                        </div>
+                        <div className="mt-2 border-t border-[#F2ECE1]/10 pt-1.5">
+                          <p className="font-mono-tech text-[10.5px] font-bold text-[#F2ECE1]/90">
                             {item.metric}
                           </p>
+                          {item.film.rating ? (
+                            <p className="font-mono-tech mt-0.5 text-[9.5px] font-bold text-[#FF8000]">
+                              {formatStars(item.film.rating)}
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                     </motion.div>
@@ -1868,13 +1958,13 @@ export function WrappedStory({
         );
       }
 
-      /* 6. TOP GENRES — Criterion-Style Film Archive Index + #1 Genre Contact-Print Posters & Spectrum Bar */
+      /* 7. TOP GENRES — Criterion-Style Film Archive Index + #1 Genre Contact-Print Posters & Color-Matched Spectrum Bar */
       case "genres": {
         const topGenre = stats.topGenres[0];
         const restGenres = stats.topGenres.slice(1, 5);
         const top5 = stats.topGenres.slice(0, 5);
         const top5Total = Math.max(1, top5.reduce((sum, g) => sum + g.count, 0));
-        const genreColors = ["#FF8000", "#D9A05B", "#A8A095", "#7A746C", "#524E49"];
+        const genreColors = ["#FF8000", "#00E054", "#40BCF4", "#E2B959", "#7A7F8A"];
         const topGenrePosters = (topGenre?.sampleFilms ?? []).slice(0, 4);
         const usedGenreTitles = new Set<string>(
           topGenrePosters.map((f) => f.title.toLowerCase())
@@ -1895,7 +1985,7 @@ export function WrappedStory({
                   <span>PROGRAM INDEX · GENRES</span>
                   <span>TASTE SPECTRUM · {payload.year}</span>
                 </div>
-                <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-[#F2ECE1]/10">
+                <div className="mt-2 flex h-2.5 w-full overflow-hidden rounded-full bg-[#F2ECE1]/10">
                   {top5.map((g, idx) => (
                     <motion.div
                       key={`spec-${g.name}`}
@@ -1921,11 +2011,15 @@ export function WrappedStory({
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono-tech text-[9px] font-bold tracking-[0.22em] text-[#FF8000]">
+                        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[9px] font-bold tracking-[0.22em] text-[#FF8000]">
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: genreColors[0] }}
+                          />
                           01 · SIGNATURE GENRE
                         </span>
                         {topGenre.avgRating ? (
-                          <span className="font-mono-tech text-[9px] font-semibold text-[#F2ECE1]/55">
+                          <span className="font-mono-tech text-[10px] font-bold text-[#FF8000]">
                             · AVG {topGenre.avgRating.toFixed(1)}★
                           </span>
                         ) : null}
@@ -2019,13 +2113,17 @@ export function WrappedStory({
                       className="flex flex-col justify-between rounded-lg border border-[#F2ECE1]/12 bg-[#0E0F12]/70 p-3 sm:p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/45">
+                        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#F2ECE1]/55">
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: genreColors[(i + 1) % genreColors.length] }}
+                          />
                           0{i + 2}
                         </span>
                         <span className="font-mono-tech text-[10px] font-semibold text-[#F2ECE1]/70">
                           {g.percentage}%
                           {g.avgRating ? (
-                            <span className="ml-1.5 text-[#FF8000]/85">
+                            <span className="ml-1.5 font-bold text-[#FF8000]">
                               · {g.avgRating.toFixed(1)}★
                             </span>
                           ) : null}
@@ -2055,7 +2153,7 @@ export function WrappedStory({
         );
       }
 
-      /* 7. COUNTRIES — Authentic Cinema Passport with 2×3 Visa Stamps (1→6 in order, then #1 red seal stamps down) */
+      /* 8. COUNTRIES — Authentic Cinema Passport with 2×3 Visa Stamps (1→6 in order, then tactile #1 slam + recoil + ink ring) */
       case "countries": {
         const shownCountries = stats.topCountries.slice(0, 6);
         const mrzName = payload.profile.username
@@ -2063,7 +2161,8 @@ export function WrappedStory({
           .replace(/[^A-Z0-9]/g, "")
           .slice(0, 16);
         const stampTilts = [-1.4, 1.1, -0.9, 1.3, -1.1, 0.8];
-        const topStampDelay = 0.1 + shownCountries.length * 0.08 + 0.16;
+        const topStampDelay = 0.12 + shownCountries.length * 0.08 + 0.16;
+        const impactDelay = topStampDelay + 0.13;
         return (
           <div className={`${wrap} max-w-xl`}>
             <SlideHeading
@@ -2073,124 +2172,191 @@ export function WrappedStory({
               color="text-[#40BCF4]"
               sub={`${stats.topCountries.length} TOP DESTINATIONS STAMPED IN ${payload.year}`}
             />
-            <TicketCard
+            <motion.div
+              animate={{
+                y: [0, 3.5, -1, 0],
+                rotate: [0, -0.45, 0.18, 0],
+              }}
+              transition={{
+                delay: impactDelay,
+                duration: 0.28,
+                times: [0, 0.35, 0.7, 1],
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="w-full"
-              headerLeft={`PASSPORT HOLDER · @${payload.profile.username}`}
-              stampText="PASSPORT"
-              animateStamp
-              showBarcode
             >
-              <div className="relative flex flex-col overflow-hidden">
-                {/* Geographic map silhouette of the user's #1 most-watched country */}
-                <CountrySilhouetteWatermark country={stats.topCountries[0]?.name} />
+              <TicketCard
+                className="w-full"
+                headerLeft={`PASSPORT HOLDER · @${payload.profile.username}`}
+                stampText="PASSPORT"
+                animateStamp
+                showBarcode
+              >
+                <div className="relative flex flex-col overflow-hidden">
+                  {/* Geographic map silhouette of the user's #1 most-watched country */}
+                  <CountrySilhouetteWatermark country={stats.topCountries[0]?.name} />
 
-                {/* Passport summary strip (#1 label reveals right as the #1 red seal lands) */}
-                <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#141414]/12 bg-[#141414]/[0.03] px-5 py-1.5 text-[9px] sm:px-6">
-                  <span className="font-mono-tech font-semibold tracking-[0.16em] text-[#57524A]">
-                    ISSUED: DEC {payload.year}
-                  </span>
-                  <motion.span
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: topStampDelay, duration: 0.25 }}
-                    className="font-mono-tech font-bold tracking-[0.16em] text-[#C83223]"
-                  >
-                    ★ #1: {stats.topCountries[0]?.name.toUpperCase() ?? "—"}
-                  </motion.span>
-                </div>
+                  {/* Passport summary strip (#1 label snaps in right on impact) */}
+                  <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#141414]/12 bg-[#141414]/[0.03] px-5 py-1.5 text-[9px] sm:px-6">
+                    <span className="font-mono-tech font-semibold tracking-[0.16em] text-[#57524A]">
+                      ISSUED: DEC {payload.year}
+                    </span>
+                    <motion.span
+                      initial={{ opacity: 0, scale: 1.18 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: impactDelay, duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className="font-mono-tech font-bold tracking-[0.16em] text-[#C83223]"
+                    >
+                      ★ #1: {stats.topCountries[0]?.name.toUpperCase() ?? "—"}
+                    </motion.span>
+                  </div>
 
-                {/* 2×3 Authentic Visa Stamps Grid — 1→6 appear in reading order, then #1 red seal stamps down */}
-                <div className="relative z-10 grid grid-cols-2 gap-2.5 p-3.5 text-left sm:grid-cols-3 sm:gap-3 sm:p-5">
-                  {shownCountries.map((c, i) => {
-                    const isTop = i === 0;
-                    const iso3 = getCountryIso3(c.name) ?? c.name.slice(0, 3).toUpperCase();
-                    const tilt = stampTilts[i % stampTilts.length];
-                    return (
-                      <motion.div
-                        key={c.name}
-                        initial={{ opacity: 0, scale: 0.94, rotate: tilt - 1.5 }}
-                        animate={{ opacity: 1, scale: 1, rotate: tilt }}
-                        transition={{
-                          duration: 0.28,
-                          delay: 0.08 + i * 0.08,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="relative flex flex-col justify-between rounded-[6px] border-2 border-dashed border-[#141414]/28 bg-[#F2ECE1]/70 p-2.5 sm:p-3"
-                      >
-                        {/* Vermilion #1 border & rubber stamp slamming down after all 6 appear */}
-                        {isTop && (
-                          <>
-                            <motion.div
-                              aria-hidden="true"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              transition={{ delay: topStampDelay, duration: 0.2 }}
-                              className="pointer-events-none absolute -inset-[2px] rounded-[6px] border-2 border-dashed border-[#C83223]/80 bg-[#C83223]/[0.06]"
-                            />
-                            <motion.span
-                              initial={{ opacity: 0, scale: 1.65, rotate: -14 }}
-                              animate={{ opacity: 1, scale: 1, rotate: -7 }}
-                              transition={{
-                                type: "spring",
-                                stiffness: 420,
-                                damping: 20,
-                                delay: topStampDelay,
-                              }}
-                              className="font-mono-tech pointer-events-none absolute -top-2.5 left-1/2 z-20 -translate-x-1/2 rounded-[3px] border-[1.5px] border-[#C83223] bg-[#F2ECE1] px-1.5 py-0.5 text-[7.5px] font-extrabold tracking-[0.14em] text-[#C83223] shadow-xs"
-                            >
-                              ★ #1
-                            </motion.span>
-                          </>
-                        )}
-                        <div className="flex items-center justify-between gap-1.5">
-                          <CountryFlag
-                            country={c.name}
-                            className="!h-[14px] !w-[21px] shrink-0 rounded-[2px] shadow-xs"
-                          />
-                          <span className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#57524A]">
-                            0{i + 1} · {iso3}
-                          </span>
-                        </div>
-
-                        <p className="font-display mt-2 truncate text-xl leading-none text-[#141414] sm:text-[1.35rem]">
-                          {c.name}
-                        </p>
-
-                        <div
-                          className={`mt-2 flex items-baseline justify-between border-t border-dashed pt-1.5 ${
-                            isTop ? "border-[#C83223]/30" : "border-[#141414]/15"
-                          }`}
+                  {/* 2×3 Authentic Visa Stamps Grid — 1→6 appear in reading order, then #1 slams down with recoil + ink shockwave */}
+                  <div className="relative z-10 grid grid-cols-2 gap-2.5 p-3.5 text-left sm:grid-cols-3 sm:gap-3 sm:p-5">
+                    {shownCountries.map((c, i) => {
+                      const isTop = i === 0;
+                      const iso3 = getCountryIso3(c.name) ?? c.name.slice(0, 3).toUpperCase();
+                      const tilt = stampTilts[i % stampTilts.length];
+                      return (
+                        <motion.div
+                          key={c.name}
+                          initial={{ opacity: 0, scale: 0.94, rotate: tilt - 1.5 }}
+                          animate={{ opacity: 1, scale: 1, rotate: tilt }}
+                          transition={{
+                            duration: 0.28,
+                            delay: 0.08 + i * 0.08,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="relative"
                         >
-                          <span
-                            className={`font-mono-tech text-xs font-extrabold ${
-                              isTop ? "text-[#C83223]" : "text-[#141414]"
-                            }`}
+                          <motion.div
+                            animate={
+                              isTop
+                                ? {
+                                    scale: [1, 0.955, 1.02, 1],
+                                    y: [0, 2.5, -0.5, 0],
+                                  }
+                                : undefined
+                            }
+                            transition={
+                              isTop
+                                ? {
+                                    delay: impactDelay,
+                                    duration: 0.26,
+                                    times: [0, 0.35, 0.7, 1],
+                                    ease: [0.22, 1, 0.36, 1],
+                                  }
+                                : undefined
+                            }
+                            className="relative flex h-full flex-col justify-between rounded-[6px] border-2 border-dashed border-[#141414]/28 bg-[#F2ECE1]/70 p-2.5 sm:p-3"
                           >
-                            {c.count}{" "}
-                            <span className="text-[9px] font-semibold opacity-75">
-                              {c.count === 1 ? en.story.units.film : en.story.units.films}
-                            </span>
-                          </span>
-                          <span className="font-mono-tech text-[9.5px] font-semibold text-[#57524A]">
-                            {c.percentage}%
-                          </span>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
+                            {/* Vermilion #1 border, ink shockwave & heavy rubber stamp slam */}
+                            {isTop && (
+                              <>
+                                <motion.div
+                                  aria-hidden="true"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                  transition={{ delay: impactDelay, duration: 0.14 }}
+                                  className="pointer-events-none absolute -inset-[2px] rounded-[6px] border-2 border-dashed border-[#C83223]/85 bg-[#C83223]/[0.065]"
+                                />
+                                {/* Ink shockwave expanding outward on impact */}
+                                <motion.span
+                                  aria-hidden="true"
+                                  initial={{ opacity: 0, scale: 0.7 }}
+                                  animate={{
+                                    opacity: [0, 0.65, 0],
+                                    scale: [0.75, 1.55, 1.9],
+                                  }}
+                                  transition={{
+                                    delay: impactDelay,
+                                    duration: 0.42,
+                                    times: [0, 0.22, 1],
+                                    ease: "easeOut",
+                                  }}
+                                  className="pointer-events-none absolute -top-2.5 left-1/2 z-10 h-5 w-12 -translate-x-1/2 rounded-[4px] border-2 border-[#C83223]/75"
+                                />
+                                <motion.span
+                                  initial={{ opacity: 0, scale: 2.9, y: -24, rotate: -24 }}
+                                  animate={{
+                                    opacity: [0, 1, 1, 1],
+                                    scale: [2.9, 0.9, 1.05, 1],
+                                    y: [-24, 2, -0.5, 0],
+                                    rotate: [-24, -4.5, -8, -7],
+                                  }}
+                                  transition={{
+                                    delay: topStampDelay,
+                                    duration: 0.32,
+                                    times: [0, 0.42, 0.74, 1],
+                                    ease: [0.22, 1, 0.36, 1],
+                                  }}
+                                  className="font-mono-tech pointer-events-none absolute -top-2.5 left-1/2 z-20 -translate-x-1/2 rounded-[3px] border-[1.5px] border-[#C83223] bg-[#F2ECE1] px-1.5 py-0.5 text-[7.5px] font-extrabold tracking-[0.14em] text-[#C83223] shadow-xs"
+                                >
+                                  ★ #1
+                                </motion.span>
+                              </>
+                            )}
+                            <div className="flex items-center justify-between gap-1.5">
+                              <CountryFlag
+                                country={c.name}
+                                className="!h-[14px] !w-[21px] shrink-0 rounded-[2px] shadow-xs"
+                              />
+                              <span className="font-mono-tech text-[9px] font-bold tracking-[0.16em] text-[#57524A]">
+                                0{i + 1} · {iso3}
+                              </span>
+                            </div>
 
-                {/* Classic Passport Machine-Readable Zone (MRZ) */}
-                <div className="font-mono-tech relative z-10 shrink-0 border-t border-[#141414]/12 bg-[#141414]/[0.045] px-5 py-1.5 text-[8px] leading-tight tracking-[0.2em] text-[#57524A]/80 select-none sm:px-6">
-                  <p className="truncate">
-                    P&lt;REEL{payload.year}&lt;&lt;{mrzName}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
-                  </p>
-                  <p className="truncate">
-                    35MM00{payload.year}&lt;CINEMA&lt;PASSPORT&lt;{stats.topCountries.length}STAMPS&lt;&lt;&lt;&lt;&lt;
-                  </p>
+                            <p className="font-display mt-2 truncate text-xl leading-none text-[#141414] sm:text-[1.35rem]">
+                              {c.name}
+                            </p>
+
+                            <div
+                              className={`mt-2 flex items-baseline justify-between border-t border-dashed pt-1.5 ${
+                                isTop ? "border-[#C83223]/30" : "border-[#141414]/15"
+                              }`}
+                            >
+                              {isTop ? (
+                                <motion.span
+                                  initial={{ color: "#141414" }}
+                                  animate={{ color: "#C83223" }}
+                                  transition={{ delay: impactDelay, duration: 0.14 }}
+                                  className="font-mono-tech text-xs font-extrabold"
+                                >
+                                  {c.count}{" "}
+                                  <span className="text-[9px] font-semibold opacity-75">
+                                    {c.count === 1 ? en.story.units.film : en.story.units.films}
+                                  </span>
+                                </motion.span>
+                              ) : (
+                                <span className="font-mono-tech text-xs font-extrabold text-[#141414]">
+                                  {c.count}{" "}
+                                  <span className="text-[9px] font-semibold opacity-75">
+                                    {c.count === 1 ? en.story.units.film : en.story.units.films}
+                                  </span>
+                                </span>
+                              )}
+                              <span className="font-mono-tech text-[9.5px] font-semibold text-[#57524A]">
+                                {c.percentage}%
+                              </span>
+                            </div>
+                          </motion.div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Classic Passport Machine-Readable Zone (MRZ) */}
+                  <div className="font-mono-tech relative z-10 shrink-0 border-t border-[#141414]/12 bg-[#141414]/[0.045] px-5 py-1.5 text-[8px] leading-tight tracking-[0.2em] text-[#57524A]/80 select-none sm:px-6">
+                    <p className="truncate">
+                      P&lt;REEL{payload.year}&lt;&lt;{mrzName}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                    </p>
+                    <p className="truncate">
+                      35MM00{payload.year}&lt;CINEMA&lt;PASSPORT&lt;{stats.topCountries.length}STAMPS&lt;&lt;&lt;&lt;&lt;
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </TicketCard>
+              </TicketCard>
+            </motion.div>
           </div>
         );
       }
@@ -2245,20 +2411,20 @@ export function WrappedStory({
                     {/* Director details + Filmography mini-posters */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#00E054]">
+                          01 · LEAD AUTEUR
+                        </span>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono-tech text-[9px] font-bold tracking-[0.2em] text-[#FF8000]">
-                            01 · LEAD AUTEUR
-                          </span>
                           {leadDir.avgRating ? (
-                            <span className="font-mono-tech text-[9px] font-semibold text-[#F2ECE1]/55">
-                              · AVG {leadDir.avgRating.toFixed(1)}★
+                            <span className="font-mono-tech text-[10px] font-bold text-[#FF8000]">
+                              AVG {leadDir.avgRating.toFixed(1)}★
                             </span>
                           ) : null}
+                          <span className="font-mono-tech text-xs font-bold text-[#F2ECE1]">
+                            {leadDir.count}{" "}
+                            {leadDir.count === 1 ? en.story.units.film : en.story.units.films}
+                          </span>
                         </div>
-                        <span className="font-mono-tech text-xs font-bold text-[#F2ECE1]">
-                          {leadDir.count}{" "}
-                          {leadDir.count === 1 ? en.story.units.film : en.story.units.films}
-                        </span>
                       </div>
 
                       <h3 className="font-display mt-0.5 truncate text-3xl leading-tight text-[#F2ECE1] italic sm:text-4xl">
