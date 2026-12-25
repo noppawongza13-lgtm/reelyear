@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "ReelYear — Your Year in Film";
+export const alt = "Seatlog — Your Year in Movies";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -143,7 +143,7 @@ export default function OpenGraphImage() {
                   padding: "3px 8px",
                 }}
               >
-                REEL YEAR · 2026
+                SEATLOG · 2026
               </span>
             </div>
 

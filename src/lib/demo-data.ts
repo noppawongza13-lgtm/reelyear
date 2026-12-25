@@ -458,7 +458,7 @@ export function getDemoRecapData(): RecapPayload {
     source: "demo",
     year: 2026,
     profile: {
-      username: "reelyear",
+      username: "seatlog",
       displayName: "Sample Reel",
       avatarUrl: null,
       bio: "Sample 2026 reel — paste your Letterboxd link or upload your .zip export for your real stats.",

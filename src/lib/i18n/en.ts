@@ -5,7 +5,7 @@ import type { Dictionary } from "./types";
  */
 export const en: Dictionary = {
   brand: {
-    name: "REEL YEAR",
+    name: "SEATLOG",
     tagline: "Your Year in Film",
   },
   nav: {
@@ -45,7 +45,7 @@ export const en: Dictionary = {
   },
   guide: {
     eyebrow: "PROJECTION BOOTH MANUAL",
-    title: "How to use ReelYear",
+    title: "How to use Seatlog",
     subtitle: "Everything you need to screen and share your year in film.",
     close: "Close guide",
     tabs: {
@@ -126,7 +126,7 @@ export const en: Dictionary = {
   },
   loading: {
     eyebrow: "NOW PROJECTING",
-    booth: "REEL YEAR · PROJECTION BOOTH",
+    booth: "SEATLOG · PROJECTION BOOTH",
     fetchingLink: "Reading your 2026 diary pages...",
     parsingZip: "Unrolling your archive locally...",
     enrichingTmdb: "Fetching genres, countries & runtimes...",

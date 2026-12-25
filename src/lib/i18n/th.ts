@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const th: Dictionary = {
   brand: {
-    name: "REEL YEAR",
+    name: "SEATLOG",
     tagline: "หนึ่งปีแห่งโลกภาพยนตร์ของคุณ",
   },
   nav: {
@@ -42,7 +42,7 @@ export const th: Dictionary = {
   },
   guide: {
     eyebrow: "คู่มือห้องฉายภาพยนตร์",
-    title: "วิธีใช้งาน ReelYear",
+    title: "วิธีใช้งาน Seatlog",
     subtitle: "ขั้นตอนง่ายๆ สำหรับเปิดดูสรุปหนังประจำปีและเซฟแชร์ลงสตอรี่",
     close: "ปิดคู่มือ",
     tabs: {
@@ -123,7 +123,7 @@ export const th: Dictionary = {
   },
   loading: {
     eyebrow: "กำลังเดินเครื่องฉาย",
-    booth: "REEL YEAR · ห้องฉายภาพยนตร์",
+    booth: "SEATLOG · ห้องฉายภาพยนตร์",
     fetchingLink: "กำลังอ่านไดอารี่ปี 2026 ของคุณ...",
     parsingZip: "กำลังคลี่ม้วนฟิล์มในเครื่องคุณ...",
     enrichingTmdb: "กำลังดึงแนวหนัง ประเทศ และรายชื่อนักแสดง...",

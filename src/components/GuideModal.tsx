@@ -252,7 +252,7 @@ export function GuideModal({ onClose }: GuideModalProps) {
           {/* Bottom Colophon on Desktop Spine */}
           <div className="mt-6 hidden border-t border-[#F2ECE1]/12 pt-3 pl-3 md:block">
             <p className="font-mono-tech text-[8px] tracking-[0.2em] text-[#F2ECE1]/40 uppercase">
-              REEL YEAR · EDITION
+              SEATLOG · EDITION
             </p>
             <p className="font-mono-tech mt-0.5 text-[8px] tracking-[0.16em] text-[#F2ECE1]/30 uppercase">
               PRINT MANUAL · 35MM
@@ -435,7 +435,7 @@ export function GuideModal({ onClose }: GuideModalProps) {
           {/* Printed Page Footer Bar */}
           <div className="mt-auto flex shrink-0 items-center justify-between border-t border-[#141414]/18 px-4 py-2 sm:px-6">
             <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#57524A] uppercase">
-              PROJECTION BOOTH · REEL YEAR
+              PROJECTION BOOTH · SEATLOG
             </span>
             <span className="font-mono-tech text-[8px] font-bold tracking-[0.18em] text-[#141414]/60 uppercase">
               ESC TO CLOSE

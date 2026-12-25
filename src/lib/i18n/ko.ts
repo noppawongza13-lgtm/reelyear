@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const ko: Dictionary = {
   brand: {
-    name: "REEL YEAR",
+    name: "SEATLOG",
     tagline: "당신의 한 해, 한 편의 필름",
   },
   nav: {
@@ -42,7 +42,7 @@ export const ko: Dictionary = {
   },
   guide: {
     eyebrow: "영사실 사용 설명서",
-    title: "ReelYear 사용 방법",
+    title: "Seatlog 사용 방법",
     subtitle: "한 해의 영화 기록을 상영하고 공유하는 가장 쉬운 방법.",
     close: "닫기",
     tabs: {
@@ -117,7 +117,7 @@ export const ko: Dictionary = {
   },
   loading: {
     eyebrow: "영사기 가동 중",
-    booth: "REEL YEAR · 영사실",
+    booth: "SEATLOG · 영사실",
     fetchingLink: "2026년 다이어리를 읽어오는 중...",
     parsingZip: "로컬에서 필름 아카이브를 펼치는 중...",
     enrichingTmdb: "장르, 국가, 출연진 정보를 불러오는 중...",

@@ -194,7 +194,7 @@ export function canNativeSharePng(): boolean {
 export async function shareOrDownloadPngDataUrl(
   dataUrl: string,
   filename: string,
-  title = "ReelYear"
+  title = "Seatlog"
 ): Promise<"shared" | "downloaded" | "cancelled"> {
   if (canNativeSharePng()) {
     try {

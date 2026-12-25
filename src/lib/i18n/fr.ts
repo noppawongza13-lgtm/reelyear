@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const fr: Dictionary = {
   brand: {
-    name: "REEL YEAR",
+    name: "SEATLOG",
     tagline: "Votre année de cinéma",
   },
   nav: {
@@ -42,7 +42,7 @@ export const fr: Dictionary = {
   },
   guide: {
     eyebrow: "MANUEL DE CABINE",
-    title: "Mode d’emploi ReelYear",
+    title: "Mode d’emploi Seatlog",
     subtitle: "Tout pour projeter et partager votre année cinéphile.",
     close: "Fermer le guide",
     tabs: {
@@ -122,7 +122,7 @@ export const fr: Dictionary = {
   },
   loading: {
     eyebrow: "PROJECTION EN COURS",
-    booth: "REEL YEAR · CABINE DE PROJECTION",
+    booth: "SEATLOG · CABINE DE PROJECTION",
     fetchingLink: "Lecture de votre journal 2026...",
     parsingZip: "Déroulement de votre archive en local...",
     enrichingTmdb: "Récupération des genres, pays et castings...",

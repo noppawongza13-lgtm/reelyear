@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const zh: Dictionary = {
   brand: {
-    name: "REEL YEAR",
+    name: "SEATLOG",
     tagline: "你的年度观影胶片",
   },
   nav: {
@@ -41,7 +41,7 @@ export const zh: Dictionary = {
   },
   guide: {
     eyebrow: "放映室使用手册",
-    title: "如何使用 ReelYear",
+    title: "如何使用 Seatlog",
     subtitle: "轻松生成并分享你的年度观影回顾。",
     close: "关闭指南",
     tabs: {
@@ -116,7 +116,7 @@ export const zh: Dictionary = {
   },
   loading: {
     eyebrow: "正在放映",
-    booth: "REEL YEAR · 放映室",
+    booth: "SEATLOG · 放映室",
     fetchingLink: "正在读取你的 2026 观影日记...",
     parsingZip: "正在本地展开胶片档案...",
     enrichingTmdb: "正在匹配类型、制片国与演职员...",

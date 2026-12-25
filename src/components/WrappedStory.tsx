@@ -1092,7 +1092,7 @@ export function WrappedStory({
         resetRootPosition: true,
       });
       const slideNum = String(index + 1).padStart(2, "0");
-      const filename = `reel-${payload.year}-${payload.profile.username}-${slideNum}-${currentSlide}.png`;
+      const filename = `seatlog-${payload.year}-${payload.profile.username}-${slideNum}-${currentSlide}.png`;
       downloadPngDataUrl(dataUrl, filename);
 
       setSaveState("saved");
@@ -1219,7 +1219,7 @@ export function WrappedStory({
               transition={{ delay: 0.62 }}
               className="font-mono-tech mt-2 w-full max-w-sm border-y border-[#F2ECE1]/12 py-2.5 text-[9px] tracking-[0.22em] text-[#F2ECE1]/45 uppercase"
             >
-              REEL YEAR · {payload.year} EDITION · @{payload.profile.username}
+              SEATLOG · {payload.year} EDITION · @{payload.profile.username}
             </motion.div>
           </motion.div>
         );
@@ -3519,7 +3519,7 @@ export function WrappedStory({
           transition={{ duration: 0.2 }}
           className="font-mono-tech mt-2 flex shrink-0 items-center justify-between text-[9px] tracking-[0.18em] text-[#F2ECE1]/30 uppercase"
         >
-          <span>35MM · REEL YEAR</span>
+          <span>35MM · SEATLOG</span>
           <span data-export-ignore="true" className="hidden sm:inline">
             {en.story.tapHint}
           </span>

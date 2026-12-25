@@ -139,7 +139,7 @@ export const CUTSCENE_CONFIGS: Record<string, CutsceneConfig> = {
     sub: "#57524A",
     accent: "#D93829",
     badge: "FIN · 2026",
-    headerMeta: "REEL YEAR · FINAL CUT",
+    headerMeta: "SEATLOG · FINAL CUT",
   },
 };
 
@@ -617,7 +617,7 @@ function IntertitleCutscene({
         <div className="space-y-2.5">
           <div className="font-mono-tech flex items-center justify-between text-[9px] tracking-[0.22em] text-[#F2ECE1]/42 uppercase">
             <span>PLATE {String(sceneNumber).padStart(2, "0")}</span>
-            <span>REEL YEAR · 35MM</span>
+            <span>SEATLOG · 35MM</span>
           </div>
           <CutsceneTimerBar
             trackColor="rgba(242,236,225,0.16)"
