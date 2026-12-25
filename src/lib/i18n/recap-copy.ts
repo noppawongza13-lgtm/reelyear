@@ -922,6 +922,7 @@ export interface TimeMachineCopy {
   cutsceneLead: string;
   cutscenePunch: string;
   releasesSubPrefix: string;
+  countriesSubPrefix: string;
 }
 
 export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
@@ -936,6 +937,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "Across the decades",
     cutscenePunch: "and screen extremes.",
     releasesSubPrefix: "FILMS RELEASED IN",
+    countriesSubPrefix: "TOP DESTINATIONS STAMPED IN",
   },
   th: {
     eyebrow: "ไทม์แมชชีนภาพยนตร์",
@@ -948,6 +950,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "ย้อนเวลาข้ามยุคหนัง",
     cutscenePunch: "และที่สุดของความยาว",
     releasesSubPrefix: "เรื่องที่เข้าฉายในปี",
+    countriesSubPrefix: "ประเทศที่เดินทางผ่านจอในปี",
   },
   zh: {
     eyebrow: "电影时光机",
@@ -960,6 +963,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "穿越不同年代",
     cutscenePunch: "与片长之最",
     releasesSubPrefix: "部上映于",
+    countriesSubPrefix: "个国家与地区的光影足迹 ·",
   },
   ja: {
     eyebrow: "シネマ・タイムマシン",
@@ -972,6 +976,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "時代を超えて",
     cutscenePunch: "最古と最長の記録",
     releasesSubPrefix: "本が公開：",
+    countriesSubPrefix: "か国を巡った映画の旅 ·",
   },
   ko: {
     eyebrow: "시네마 타임머신",
@@ -984,6 +989,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "시대를 넘나들며",
     cutscenePunch: "가장 길고 짧은 기록",
     releasesSubPrefix: "편 개봉:",
+    countriesSubPrefix: "개국을 여행한 영화 여권 ·",
   },
   es: {
     eyebrow: "MÁQUINA DEL TIEMPO",
@@ -996,6 +1002,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "A través de décadas",
     cutscenePunch: "y extremos en pantalla.",
     releasesSubPrefix: "PELÍCULAS ESTRENADAS EN",
+    countriesSubPrefix: "DESTINOS SELLADOS EN",
   },
   fr: {
     eyebrow: "MACHINE À REMONTER LE TEMPS",
@@ -1008,6 +1015,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "À travers les époques",
     cutscenePunch: "et les extrêmes.",
     releasesSubPrefix: "FILMS SORTIS EN",
+    countriesSubPrefix: "DESTINATIONS TAMPONNÉES EN",
   },
   ru: {
     eyebrow: "МАШИНА ВРЕМЕНИ",
@@ -1020,6 +1028,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "Сквозь десятилетия",
     cutscenePunch: "и рекорды хронометража.",
     releasesSubPrefix: "ФИЛЬМОВ ВЫШЛО В",
+    countriesSubPrefix: "СТРАН В КИНОПАСПОРТЕ ЗА",
   },
   pt: {
     eyebrow: "MÁQUINA DO TEMPO",
@@ -1032,6 +1041,7 @@ export const TIME_MACHINE_COPY: Record<Locale, TimeMachineCopy> = {
     cutsceneLead: "Através das décadas",
     cutscenePunch: "e extremos na tela.",
     releasesSubPrefix: "FILMES LANÇADOS EM",
+    countriesSubPrefix: "DESTINOS CARIMBADOS EM",
   },
 };
 

@@ -54,7 +54,7 @@ import {
 /* ------------------------------------------------------------------ */
 /* Timing (slightly unhurried so every frame is comfortable to read)   */
 /* ------------------------------------------------------------------ */
-const CUTSCENE_MS = 3800;
+const CUTSCENE_MS = 2900;
 const SLIDE_MS = 6500;
 const HOLD_DELAY_MS = 200;
 const TAP_TOLERANCE_PX = 10;
@@ -892,13 +892,13 @@ export function WrappedStory({
     const list: SlideId[] = ["intro", "big-number"];
     if (stats.firstFilm || stats.lastFilm) list.push("first-last");
     if (stats.monthlyBuckets.some((m) => m.count > 0)) list.push("monthly");
-    if (stats.theaterFilms.length > 0 || stats.currentYearReleases.length > 0) list.push("theaters");
     if (stats.decades.length > 0 || stats.oldestFilm) list.push("time-machine");
-    if (stats.topGenres.length > 0) list.push("genres");
     if (stats.topCountries.length > 0) list.push("countries");
+    if (stats.topGenres.length > 0) list.push("genres");
+    if (stats.mostRewatched.length > 0) list.push("rewatches");
     if (stats.topDirectors.length > 0) list.push("directors");
     if (stats.topActors.length > 0 || stats.topActresses.length > 0) list.push("cast");
-    if (stats.mostRewatched.length > 0) list.push("rewatches");
+    if (stats.theaterFilms.length > 0 || stats.currentYearReleases.length > 0) list.push("theaters");
     list.push("ratings");
     if (stats.ratingBuckets.some((b) => ["5.0", "4.5", "4.0"].includes(b.key) && b.count > 0))
       list.push("five-star");
@@ -2168,7 +2168,7 @@ export function WrappedStory({
               eyebrow={en.story.slides.countriesEyebrow}
               title={en.story.slides.countriesTitle}
               color="text-[#40BCF4]"
-              sub={`${stats.topCountries.length} TOP DESTINATIONS STAMPED IN ${payload.year}`}
+              sub={`${stats.topCountries.length} ${TIME_MACHINE_COPY[locale].countriesSubPrefix} ${payload.year}`}
             />
             <motion.div
               animate={{
