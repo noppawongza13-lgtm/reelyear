@@ -1408,7 +1408,7 @@ export function WrappedStory({
               </span>
             </div>
 
-            <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-5">
+            <div className="grid w-full grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2 sm:gap-5">
               {[
                 {
                   label: isPartial ? "EARLIEST IN FEED" : en.story.slides.firstLabel,
@@ -1438,12 +1438,14 @@ export function WrappedStory({
                     initial={{ x: fromX, opacity: 0, rotate: idx === 0 ? -4 : 4 }}
                     animate={{ x: 0, opacity: 1, rotate: idx === 0 ? -1.5 : 1.5 }}
                     transition={{ type: "spring", stiffness: 170, damping: 18, delay: 0.12 + idx * 0.18 }}
+                    className="h-full"
                   >
                     <TicketCard
+                      fill
                       headerLeft={label}
                       stampText={stamp}
                       animateStamp
-                      className="text-left"
+                      className="h-full text-left"
                       showBarcode
                       barcodeRight={
                         <span className="font-mono-tech shrink-0 whitespace-nowrap text-[9px] font-bold tracking-[0.14em] text-[#57524A] sm:text-[9.5px]">
@@ -1451,7 +1453,7 @@ export function WrappedStory({
                         </span>
                       }
                     >
-                      <div className="flex gap-3.5 p-3.5 sm:gap-4 sm:p-5">
+                      <div className="flex flex-1 gap-3.5 p-3.5 sm:gap-4 sm:p-5">
                         <div className="w-[72px] shrink-0 sm:w-[88px]">
                           <PosterThumb
                             title={film.title}
@@ -2578,12 +2580,12 @@ export function WrappedStory({
               animateStamp
               showBarcode
             >
-              {/* Top 3 Poster Showcase Shelf */}
-              <div className="px-4 pt-4 pb-3.5 sm:px-5 sm:pt-5 sm:pb-4">
+              {/* Top 3 Poster Showcase Shelf — cleanly separated columns with centered rank + count */}
+              <div className="px-2 pt-3.5 pb-3.5 sm:px-3 sm:pt-4 sm:pb-4">
                 <div
-                  className={`grid gap-3 sm:gap-4 ${
+                  className={`grid divide-x divide-[#141414]/12 ${
                     topThree.length === 1
-                      ? "mx-auto max-w-[190px] grid-cols-1"
+                      ? "mx-auto max-w-[200px] grid-cols-1 divide-x-0"
                       : topThree.length === 2
                       ? "mx-auto max-w-sm grid-cols-2"
                       : "grid-cols-3"
@@ -2595,21 +2597,21 @@ export function WrappedStory({
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.36, delay: 0.08 + i * 0.08 }}
-                      className="flex flex-col items-center text-center"
+                      className="flex flex-col items-center px-2 text-center sm:px-3"
                     >
-                      <div className="mb-2 flex w-full items-center justify-between gap-1 px-0.5">
+                      {/* Unified centered rank + rewatch count badge directly over its poster */}
+                      <div className="mb-2 flex items-center justify-center gap-1.5">
                         <span
                           className={`font-mono-tech text-[9.5px] font-extrabold tracking-[0.12em] ${
                             i === 0 ? "text-[#C83223]" : "text-[#57524A]"
                           }`}
                         >
-                          0{i + 1}
+                          #{i + 1}
                         </span>
+                        <span className="text-[9px] text-[#141414]/25">·</span>
                         <span
-                          className={`font-mono-tech rounded border px-1.5 py-0.5 text-[8px] font-bold tracking-[0.08em] ${
-                            item.watchCount >= 2
-                              ? "border-[#C83223]/65 bg-[#C83223]/[0.07] text-[#C83223]"
-                              : "border-[#141414]/25 text-[#57524A]"
+                          className={`font-mono-tech text-[9px] font-bold tracking-[0.06em] ${
+                            item.watchCount >= 2 ? "text-[#C83223]" : "text-[#57524A]"
                           }`}
                         >
                           {item.watchCount >= 2
@@ -2618,7 +2620,7 @@ export function WrappedStory({
                         </span>
                       </div>
 
-                      <div className="w-[74px] sm:w-[104px]">
+                      <div className="w-[74px] sm:w-[106px]">
                         <PosterThumb
                           title={item.film.title}
                           year={item.film.year}
@@ -2661,22 +2663,24 @@ export function WrappedStory({
                       >
                         <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
                           <span className="font-mono-tech shrink-0 text-[9.5px] font-bold tracking-[0.12em] text-[#57524A]/75">
-                            0{i + 4}
+                            #{i + 4}
                           </span>
-                          <p className="font-display truncate text-lg leading-tight text-[#141414] sm:text-xl">
-                            {item.film.title}
-                          </p>
-                          <span className="font-mono-tech hidden shrink-0 text-[9.5px] text-[#57524A] sm:inline">
-                            {item.film.year ?? "—"}
-                            {item.film.rating ? (
-                              <span className="ml-1.5 font-bold text-[#d46900]">
-                                {formatStars(item.film.rating)}
-                              </span>
-                            ) : null}
-                          </span>
+                          <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-2">
+                            <p className="font-display truncate text-lg leading-tight text-[#141414] sm:text-xl">
+                              {item.film.title}
+                            </p>
+                            <span className="font-mono-tech block shrink-0 text-[9px] text-[#57524A] sm:inline sm:text-[9.5px]">
+                              {item.film.year ?? "—"}
+                              {item.film.rating ? (
+                                <span className="ml-1.5 font-bold text-[#d46900]">
+                                  {formatStars(item.film.rating)}
+                                </span>
+                              ) : null}
+                            </span>
+                          </div>
                         </div>
                         <span
-                          className={`font-mono-tech shrink-0 rounded border px-2 py-0.5 text-[8.5px] font-bold tracking-[0.1em] ${
+                          className={`font-mono-tech shrink-0 rounded border px-2 py-0.5 text-[8.5px] font-bold tracking-[0.08em] ${
                             item.watchCount >= 2
                               ? "border-[#C83223]/65 bg-[#C83223]/[0.07] text-[#C83223]"
                               : "border-[#141414]/25 text-[#57524A]"
