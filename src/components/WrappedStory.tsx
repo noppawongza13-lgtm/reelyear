@@ -1840,13 +1840,16 @@ export function WrappedStory({
         );
       }
 
-      /* 7. COUNTRIES — Authentic Cinema Passport with 2×3 Visa Stamps (zero bar charts) */
+      /* 7. COUNTRIES — Authentic Cinema Passport with 2×3 Visa Stamps (#6→#2 first, then dramatic #1 stamp) */
       case "countries": {
+        const shownCountries = stats.topCountries.slice(0, 6);
         const mrzName = payload.profile.username
           .toUpperCase()
           .replace(/[^A-Z0-9]/g, "")
           .slice(0, 16);
         const stampTilts = [-1.4, 1.1, -0.9, 1.3, -1.1, 0.8];
+        const otherCount = Math.max(0, shownCountries.length - 1);
+        const topStampDelay = 0.12 + otherCount * 0.09 + 0.2;
         return (
           <div className={`${wrap} max-w-xl`}>
             <SlideHeading
@@ -1867,28 +1870,53 @@ export function WrappedStory({
                 {/* Geographic map silhouette of the user's #1 most-watched country */}
                 <CountrySilhouetteWatermark country={stats.topCountries[0]?.name} />
 
-                {/* Passport summary strip */}
+                {/* Passport summary strip (#1 label reveals right as the #1 stamp lands) */}
                 <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#141414]/12 bg-[#141414]/[0.03] px-5 py-1.5 text-[9px] sm:px-6">
                   <span className="font-mono-tech font-semibold tracking-[0.16em] text-[#57524A]">
                     ISSUED: DEC {payload.year}
                   </span>
-                  <span className="font-mono-tech font-bold tracking-[0.16em] text-[#C83223]">
+                  <motion.span
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: topStampDelay, duration: 0.25 }}
+                    className="font-mono-tech font-bold tracking-[0.16em] text-[#C83223]"
+                  >
                     ★ #1: {stats.topCountries[0]?.name.toUpperCase() ?? "—"}
-                  </span>
+                  </motion.span>
                 </div>
 
-                {/* 2×3 Authentic Visa Stamps Grid */}
+                {/* 2×3 Authentic Visa Stamps Grid — #6..#2 appear first, then #1 slams down last */}
                 <div className="relative z-10 grid grid-cols-2 gap-2.5 p-3.5 text-left sm:grid-cols-3 sm:gap-3 sm:p-5">
-                  {stats.topCountries.slice(0, 6).map((c, i) => {
+                  {shownCountries.map((c, i) => {
                     const isTop = i === 0;
                     const iso3 = getCountryIso3(c.name) ?? c.name.slice(0, 3).toUpperCase();
                     const tilt = stampTilts[i % stampTilts.length];
+                    const orderDelay = isTop
+                      ? topStampDelay
+                      : 0.1 + (shownCountries.length - 1 - i) * 0.09;
                     return (
                       <motion.div
                         key={c.name}
-                        initial={{ opacity: 0, scale: 0.92, rotate: tilt - 2 }}
+                        initial={
+                          isTop
+                            ? { opacity: 0, scale: 1.38, rotate: tilt - 6 }
+                            : { opacity: 0, scale: 0.92, rotate: tilt - 2 }
+                        }
                         animate={{ opacity: 1, scale: 1, rotate: tilt }}
-                        transition={{ duration: 0.35, delay: 0.08 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                        transition={
+                          isTop
+                            ? {
+                                type: "spring",
+                                stiffness: 380,
+                                damping: 20,
+                                delay: orderDelay,
+                              }
+                            : {
+                                duration: 0.3,
+                                delay: orderDelay,
+                                ease: [0.22, 1, 0.36, 1],
+                              }
+                        }
                         className={`relative flex flex-col justify-between rounded-[6px] border-2 border-dashed p-2.5 sm:p-3 ${
                           isTop
                             ? "border-[#C83223]/75 bg-[#C83223]/[0.055]"
