@@ -3,18 +3,18 @@ import type { Dictionary } from "./types";
 export const th: Dictionary = {
   brand: {
     name: "SEATLOG",
-    tagline: "หนึ่งปีแห่งโลกภาพยนตร์ของคุณ",
+    tagline: "สรุปการดูหนังประจำปีของคุณ",
   },
   nav: {
     guide: "คู่มือ",
     language: "ภาษา",
   },
   landing: {
-    eyebrow: "ฉบับฟิล์ม 35MM · รอบฉายสรุปประจำปี",
+    eyebrow: "รีแคปปี 2026 · SEATLOG",
     headlineLine1: "ปี 2026 ของคุณ",
-    headlineLine2: "ในฟิล์มม้วนเดียว",
+    headlineLine2: "ในตั๋วใบเดียว",
     subcopy:
-      "เปลี่ยนไดอารี่ Letterboxd ให้กลายเป็นสรุปหนังประจำปีสไตล์ตั๋วหนังและฟิล์ม 35mm ครบทั้งกราฟดาว แนวหนัง ประเทศ ผู้กำกับ และการ์ดสวยๆ พร้อมแชร์",
+      "เปลี่ยนไดอารี่ Letterboxd ให้กลายเป็นสรุปหนังประจำปีสไตล์ตั๋วหนัง ครบทั้งเวลาดูหนัง แนวหนัง ประเทศ ผู้กำกับ และการ์ดสวยๆ พร้อมแชร์",
     tabLink: "วางลิงก์",
     tabUpload: "อัปโหลด ZIP / CSV",
     quickFeed: "ดึงด่วนจากฟีด",
@@ -23,7 +23,7 @@ export const th: Dictionary = {
     linkPlaceholder: "http://boxd.it/... หรือ username",
     linkHelper:
       "ดูแบบด่วนจากฟีดสาธารณะ (50 เรื่องล่าสุด) หากต้องการครบทั้งปีแนะนำให้อัปโหลดไฟล์ ZIP",
-    startScreening: "เริ่มฉายรอบพิเศษ",
+    startScreening: "ดูสรุปปี 2026",
     uploadTitle: "วางไฟล์ Export จาก Letterboxd ที่นี่",
     uploadSub: "รองรับทั้งไฟล์ .zip และ diary.csv — ประมวลผลในเครื่องคุณ 100% ไม่ส่งขึ้นเซิร์ฟเวอร์",
     uploadButton: "เลือกไฟล์",
@@ -37,7 +37,7 @@ export const th: Dictionary = {
       "สถิติการให้คะแนนละเอียด 5★ → 0.5★",
       "ผู้กำกับและนักแสดงที่คุณดูบ่อยสุด",
       "แนวหนังคู่ใจ & พาสปอร์ตหนังรอบโลก",
-      "การ์ดตั๋วหนัง & แถบฟิล์ม 35mm พร้อมแชร์",
+      "การ์ดตั๋วหนัง & แถบฟิล์ม พร้อมแชร์",
     ],
   },
   guide: {
@@ -122,13 +122,13 @@ export const th: Dictionary = {
     continuePartial: "ดูต่อด้วยข้อมูลเท่าที่มี",
   },
   loading: {
-    eyebrow: "กำลังเดินเครื่องฉาย",
-    booth: "SEATLOG · ห้องฉายภาพยนตร์",
+    eyebrow: "กำลังเตรียมรีแคป",
+    booth: "SEATLOG · กำลังสรุปข้อมูล",
     fetchingLink: "กำลังอ่านไดอารี่ปี 2026 ของคุณ...",
-    parsingZip: "กำลังคลี่ม้วนฟิล์มในเครื่องคุณ...",
+    parsingZip: "กำลังอ่านไฟล์ในเครื่องคุณ...",
     enrichingTmdb: "กำลังดึงแนวหนัง ประเทศ และรายชื่อนักแสดง...",
-    finalizing: "กำลังตัดต่อม้วนฟิล์มปี 2026...",
-    framesHint: "กำลังฉาย",
+    finalizing: "กำลังจัดทำสรุปปี 2026 ของคุณ...",
+    framesHint: "กำลังโหลด",
   },
   story: {
     skipToDashboard: "แดชบอร์ด",

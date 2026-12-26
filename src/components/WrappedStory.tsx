@@ -20,6 +20,7 @@ import {
   Check,
   Loader2,
   Clock,
+  Link2,
 } from "lucide-react";
 import type { BreakdownItem, ComputedStats, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
@@ -34,6 +35,7 @@ import {
   THEATER_HIGHLIGHT_COPY,
   TIME_MACHINE_COPY,
   TIMELINE_EDGE_LABELS,
+  UTILITY_COPY,
   formatDaySpan,
   formatIntroOwner,
   formatReviewSpotlightReason,
@@ -475,6 +477,7 @@ export function WrappedStory({
   const [scrollPaused, setScrollPaused] = useState(false);
   const [docHidden, setDocHidden] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const paused =
     held || manualPaused || scrollPaused || docHidden || modalOpen || saveState === "saving";
@@ -630,6 +633,29 @@ export function WrappedStory({
       window.setTimeout(() => setSaveState("idle"), 1800);
     } catch {
       setSaveState("idle");
+    }
+  };
+
+  const handleCopySiteLink = async () => {
+    const shareUrl =
+      typeof window !== "undefined" ? window.location.origin : "https://seatlog.app";
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors
     }
   };
 
@@ -2847,6 +2873,35 @@ export function WrappedStory({
                 </motion.button>
               </div>
             </motion.div>
+
+            {/* Low-profile Copy Site Link pill for easy TikTok / chat sharing */}
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 1.24 }}
+              whileTap={{ scale: 0.97 }}
+              type="button"
+              data-no-nav
+              data-export-ignore="true"
+              onClick={handleCopySiteLink}
+              className={`font-mono-tech inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-semibold tracking-[0.08em] transition-colors sm:text-[11px] ${
+                copiedLink
+                  ? "border-[#00E054]/60 bg-[#00E054]/12 text-[#00E054]"
+                  : "border-[#F2ECE1]/14 bg-[#16181d]/75 text-[#F2ECE1]/65 hover:border-[#F2ECE1]/35 hover:text-[#F2ECE1]"
+              }`}
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="h-3 w-3 shrink-0" />
+                  <span>{UTILITY_COPY[locale].linkCopied}</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3 w-3 shrink-0" />
+                  <span>{UTILITY_COPY[locale].shareSiteLink}</span>
+                </>
+              )}
+            </motion.button>
           </div>
         );
       }

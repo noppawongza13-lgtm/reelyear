@@ -1175,3 +1175,60 @@ export const THEATER_HIGHLIGHT_COPY: Record<Locale, TheaterHighlightCopy> = {
     highestRatedBadge: "MAIS BEM AVALIADOS",
   },
 };
+
+/* ------------------------------------------------------------------ */
+/* 11. Landing ZIP Badge + Final Cut Share Link Copy                  */
+/* ------------------------------------------------------------------ */
+export interface UtilityCopy {
+  recommendedBadge: string;
+  shareSiteLink: string;
+  linkCopied: string;
+}
+
+export const UTILITY_COPY: Record<Locale, UtilityCopy> = {
+  en: {
+    recommendedBadge: "BEST",
+    shareSiteLink: "Share Seatlog with friends · Copy link",
+    linkCopied: "Link copied — ready to share!",
+  },
+  th: {
+    recommendedBadge: "แนะนำ",
+    shareSiteLink: "แชร์เว็บนี้ให้เพื่อน · คัดลอกลิงก์",
+    linkCopied: "คัดลอกลิงก์แล้ว พร้อมส่งต่อ!",
+  },
+  zh: {
+    recommendedBadge: "推荐",
+    shareSiteLink: "分享给朋友 · 复制链接",
+    linkCopied: "链接已复制，快去分享吧！",
+  },
+  ja: {
+    recommendedBadge: "おすすめ",
+    shareSiteLink: "友達にシェア · リンクをコピー",
+    linkCopied: "リンクをコピーしました！",
+  },
+  ko: {
+    recommendedBadge: "추천",
+    shareSiteLink: "친구에게 공유 · 링크 복사",
+    linkCopied: "링크가 복사되었습니다!",
+  },
+  es: {
+    recommendedBadge: "MEJOR",
+    shareSiteLink: "Compartir Seatlog · Copiar enlace",
+    linkCopied: "¡Enlace copiado!",
+  },
+  fr: {
+    recommendedBadge: "CONSEILLÉ",
+    shareSiteLink: "Partager Seatlog · Copier le lien",
+    linkCopied: "Lien copié !",
+  },
+  ru: {
+    recommendedBadge: "ЛУЧШЕ",
+    shareSiteLink: "Поделиться Seatlog · Копировать ссылку",
+    linkCopied: "Ссылка скопирована!",
+  },
+  pt: {
+    recommendedBadge: "MELHOR",
+    shareSiteLink: "Compartilhar Seatlog · Copiar link",
+    linkCopied: "Link copiado!",
+  },
+};

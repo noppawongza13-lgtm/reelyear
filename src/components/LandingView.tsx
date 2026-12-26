@@ -21,6 +21,7 @@ import {
   Clapperboard,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { UTILITY_COPY } from "@/lib/i18n/recap-copy";
 import { Timecode } from "./Timecode";
 import { AttributionFooter } from "./AttributionFooter";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -43,12 +44,12 @@ const FEATURE_HIGHLIGHT_META = [
 ];
 
 const MARQUEE_ITEMS = [
-  "35MM EDITION",
-  "NOW SHOWING",
-  "24 FPS",
+  "SEATLOG 2026",
+  "YOUR YEAR IN MOVIES",
+  "WATCH TIME",
   "RATING VERDICT",
   "CINEMA PASSPORT",
-  "COMFORT REELS",
+  "REWATCHES",
   "TIME MACHINE",
   "TOP 4 FAVORITES",
 ];
@@ -532,7 +533,18 @@ export function LandingView({
                       >
                         <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </motion.span>
-                      <span>{label}</span>
+                      <span className="truncate">{label}</span>
+                      {id === "upload" && (
+                        <span
+                          className={`font-mono-tech shrink-0 rounded-full px-1.5 py-0.5 text-[8px] leading-none font-extrabold tracking-[0.06em] uppercase ${
+                            active
+                              ? "bg-[#00E054]/20 text-[#00E054]"
+                              : "bg-[#008c34]/15 text-[#008c34]"
+                          }`}
+                        >
+                          {UTILITY_COPY[locale].recommendedBadge}
+                        </span>
+                      )}
                     </motion.button>
                   );
                 })}
