@@ -838,7 +838,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                       {/* Header Strip */}
                       <div className="flex items-center justify-between border-b border-[#141414]/15 px-3.5 py-2">
                         <span className="font-mono-tech truncate text-[7.5px] font-bold tracking-[0.16em] text-[#141414]">
-                          @{payload.profile.username.toUpperCase()} · OFFICIAL PROGRAM
+                          @{payload.profile.username.toUpperCase()} · SEATLOG {payload.year}
                         </span>
                         <span className="cinema-stamp font-mono-tech shrink-0 -rotate-3 rounded bg-[#F2ECE1] px-1.5 py-0.5 text-[7px] font-bold tracking-[0.16em]">
                           RECAP {payload.year}

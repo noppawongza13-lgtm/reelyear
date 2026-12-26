@@ -686,7 +686,7 @@ export function WrappedStory({
             className={`${wrap} export-clear-filter max-w-xl text-center`}
           >
             <div className="font-mono-tech flex items-center gap-3 text-[10px] tracking-[0.28em] text-[#F2ECE1]/55">
-              <span>OFFICIAL SELECTION</span>
+              <span>SEATLOG</span>
               <span className="text-[#FF8000]">·</span>
               <span>{payload.year}</span>
             </div>
@@ -2575,7 +2575,7 @@ export function WrappedStory({
               className="w-full"
             >
               <TicketCard
-                headerLeft={`@${payload.profile.username} · OFFICIAL ${payload.year} PROGRAM`}
+                headerLeft={`@${payload.profile.username} · SEATLOG ${payload.year}`}
                 stampText={`RECAP ${payload.year}`}
                 animateStamp
                 showBarcode

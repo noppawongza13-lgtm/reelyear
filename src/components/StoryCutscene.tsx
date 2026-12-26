@@ -819,7 +819,7 @@ function StampCutscene({
         <div className="relative flex items-start justify-between gap-3 border-b border-[#141414]/15 pb-4">
           <div>
             <p className="font-mono-tech text-[9px] font-semibold tracking-[0.22em] text-[#57524A] uppercase sm:text-[11px]">
-              {cfg.headerMeta ?? "OFFICIAL PRINT · 2026"}
+              {cfg.headerMeta ?? "SEATLOG · 2026"}
             </p>
             <p className="font-mono-tech mt-1 text-[9px] tracking-[0.18em] text-[#57524A]/70">
               NO. {String(sceneNumber).padStart(3, "0")} · 35MM EDITION

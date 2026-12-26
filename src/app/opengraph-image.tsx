@@ -156,10 +156,10 @@ export default function OpenGraphImage() {
                   color: "#57524A",
                 }}
               >
-                OFFICIAL PROGRAM
+                2026 RECAP
               </span>
               <span style={{ fontSize: 54, lineHeight: 1.05, marginTop: 6 }}>
-                15 Frames
+                14 Frames
               </span>
               <span
                 style={{
