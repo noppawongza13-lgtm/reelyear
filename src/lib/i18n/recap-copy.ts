@@ -1118,3 +1118,60 @@ export const HABITS_COPY: Record<Locale, HabitsCopy> = {
     weekdays: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
   },
 };
+
+/* ------------------------------------------------------------------ */
+/* 10. 2026 Releases / Theater Highlights Banner Copy                 */
+/* ------------------------------------------------------------------ */
+export interface TheaterHighlightCopy {
+  inTheatersLabel: string;
+  releasesLabel: (year: number) => string;
+  highestRatedBadge: string;
+}
+
+export const THEATER_HIGHLIGHT_COPY: Record<Locale, TheaterHighlightCopy> = {
+  en: {
+    inTheatersLabel: "films watched in theaters",
+    releasesLabel: (y) => `${y} releases watched`,
+    highestRatedBadge: "HIGHEST RATED",
+  },
+  th: {
+    inTheatersLabel: "เรื่องที่ดูในโรง",
+    releasesLabel: (y) => `เรื่องที่เข้าฉายในปี ${y}`,
+    highestRatedBadge: "คัดจากคะแนนสูงสุด",
+  },
+  zh: {
+    inTheatersLabel: "部影院观影",
+    releasesLabel: (y) => `部 ${y} 年新片`,
+    highestRatedBadge: "评分最高",
+  },
+  ja: {
+    inTheatersLabel: "本を映画館で鑑賞",
+    releasesLabel: (y) => `本の ${y}年公開作`,
+    highestRatedBadge: "高評価ピックアップ",
+  },
+  ko: {
+    inTheatersLabel: "편 극장 관람",
+    releasesLabel: (y) => `편의 ${y}년 개봉작`,
+    highestRatedBadge: "최고 평점",
+  },
+  es: {
+    inTheatersLabel: "películas en cine",
+    releasesLabel: (y) => `estrenos de ${y} vistos`,
+    highestRatedBadge: "MEJOR PUNTUADAS",
+  },
+  fr: {
+    inTheatersLabel: "films vus en salle",
+    releasesLabel: (y) => `sorties ${y} vues`,
+    highestRatedBadge: "LES MIEUX NOTÉS",
+  },
+  ru: {
+    inTheatersLabel: "фильмов в кинотеатре",
+    releasesLabel: (y) => `новинок ${y} года`,
+    highestRatedBadge: "ВЫСШИЕ ОЦЕНКИ",
+  },
+  pt: {
+    inTheatersLabel: "filmes no cinema",
+    releasesLabel: (y) => `lançamentos de ${y} vistos`,
+    highestRatedBadge: "MAIS BEM AVALIADOS",
+  },
+};

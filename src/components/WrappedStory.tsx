@@ -31,6 +31,7 @@ import {
   RATINGS_META_COPY,
   REWATCH_COPY,
   SHORT_MONTHS,
+  THEATER_HIGHLIGHT_COPY,
   TIME_MACHINE_COPY,
   TIMELINE_EDGE_LABELS,
   formatDaySpan,
@@ -1169,25 +1170,12 @@ export function WrappedStory({
         );
       }
 
-      /* 5. THEATERS / BEST OF 2026 — Top 3 Awards Podium on Vintage Marquee Ticket */
+      /* 5. THEATERS / 2026 RELEASES — Prominent Count Banner + 3 Equal Highest-Rated Highlights */
       case "theaters": {
         const hasTheaterTags = stats.theaterFilms.length > 0;
         const films = hasTheaterTags ? stats.theaterFilms : stats.currentYearReleases;
-        const tmCopy = TIME_MACHINE_COPY[locale];
-        const top3 = films.slice(0, 3);
-        const podiumItems =
-          top3.length === 3
-            ? [
-                { film: top3[1], rank: 2, isWinner: false, delay: 0.56 },
-                { film: top3[0], rank: 1, isWinner: true, delay: 0.78 },
-                { film: top3[2], rank: 3, isWinner: false, delay: 0.66 },
-              ]
-            : top3.map((film, idx) => ({
-                film,
-                rank: idx + 1,
-                isWinner: idx === 0,
-                delay: 0.56 + idx * 0.12,
-              }));
+        const thCopy = THEATER_HIGHLIGHT_COPY[locale];
+        const highlights = films.slice(0, 3);
 
         return (
           <div className={`${wrap} max-w-2xl`}>
@@ -1195,13 +1183,6 @@ export function WrappedStory({
               icon={<Ticket className="h-3.5 w-3.5" />}
               eyebrow={hasTheaterTags ? en.story.slides.theatersEyebrow : en.story.slides.releasesEyebrow}
               title={hasTheaterTags ? en.story.slides.theatersTitle : en.story.slides.releasesTitle}
-              sub={
-                <span className="text-[#00E054]">
-                  {hasTheaterTags
-                    ? `${films.length} ${films.length === 1 ? en.story.units.film : en.story.units.films} · BOX OFFICE`
-                    : `${films.length} ${tmCopy.releasesSubPrefix} ${payload.year}`}
-                </span>
-              }
             />
 
             <SlideReveal className="flex w-full flex-col items-center gap-2.5 sm:gap-3">
@@ -1220,81 +1201,66 @@ export function WrappedStory({
                 className="w-full"
                 headerLeft={
                   hasTheaterTags
-                    ? `TOP ${top3.length} OF ${films.length} · BIG SCREEN`
-                    : `TOP ${top3.length} OF ${films.length} · ${payload.year} RELEASES`
+                    ? `BOX OFFICE · ${payload.year}`
+                    : `${payload.year} RELEASES · SHOWCASE`
                 }
-                stampText={hasTheaterTags ? "BOX OFFICE" : `BEST OF ${payload.year}`}
+                stampText={hasTheaterTags ? "BOX OFFICE" : `${payload.year} PICKS`}
                 animateStamp
                 showBarcode
                 year={payload.year}
                 barcodeRight={
                   <span className="font-mono-tech shrink-0 whitespace-nowrap text-[9px] font-bold tracking-[0.14em] text-[#57524A] sm:text-[9.5px]">
-                    TOP {top3.length} / {films.length} · {payload.year}
+                    {highlights.length} OF {films.length} · {payload.year}
                   </span>
                 }
               >
-                <div className="px-3 pt-4 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
+                {/* Prominent Total Count Strip — clearly displays how many theater / current-year releases were watched */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#141414]/20 bg-[#141414]/[0.03] px-4 py-3 text-left sm:px-6 sm:py-3.5">
+                  <div className="flex items-baseline gap-2 sm:gap-2.5">
+                    <span className="font-display text-3xl leading-none font-bold tracking-tight text-[#141414] sm:text-4xl">
+                      {films.length}
+                    </span>
+                    <span className="text-xs font-semibold text-[#141414]/80 sm:text-sm">
+                      {hasTheaterTags
+                        ? thCopy.inTheatersLabel
+                        : thCopy.releasesLabel(payload.year)}
+                    </span>
+                  </div>
+                  <span className="font-mono-tech shrink-0 rounded-[4px] border border-[#d46900]/35 bg-[#FF8000]/[0.09] px-2 py-0.5 text-[8.5px] font-bold tracking-[0.12em] text-[#b85800] uppercase sm:text-[9.5px]">
+                    ★ {thCopy.highestRatedBadge}
+                  </span>
+                </div>
+
+                {/* 3 Equal Highest-Rated Showcase Posters (No forced #1/#2/#3 ranking) */}
+                <div className="px-3 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-5">
                   <div
-                    className={`grid items-end gap-2.5 sm:gap-5 ${
-                      podiumItems.length === 1
-                        ? "mx-auto max-w-[190px] grid-cols-1"
-                        : podiumItems.length === 2
+                    className={`grid items-start gap-2.5 sm:gap-5 ${
+                      highlights.length === 1
+                        ? "mx-auto max-w-[180px] grid-cols-1"
+                        : highlights.length === 2
                         ? "mx-auto max-w-md grid-cols-2"
                         : "grid-cols-3"
                     }`}
                   >
-                    {podiumItems.map(({ film, rank, isWinner, delay }, i) => (
+                    {highlights.map((film, i) => (
                       <motion.div
                         key={film.id}
-                        initial={{ opacity: 0, y: isWinner ? 20 : 14, scale: isWinner ? 0.95 : 0.97 }}
+                        initial={{ opacity: 0, y: 14, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
-                        className={`flex flex-col items-center text-center ${
-                          isWinner && podiumItems.length === 3 ? "pb-2 sm:pb-4" : ""
-                        }`}
+                        transition={{ duration: 0.45, delay: 0.52 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                        className="flex flex-col items-center text-center"
                       >
-                        {/* Rank Header */}
-                        <div className="mb-2 flex items-center justify-center gap-1.5">
-                          <span
-                            className={`font-mono-tech rounded-[3px] px-1.5 py-0.5 text-[9px] font-extrabold tracking-[0.14em] ${
-                              isWinner
-                                ? "border border-[#C83223]/75 bg-[#C83223]/[0.08] text-[#C83223]"
-                                : "text-[#57524A]"
-                            }`}
-                          >
-                            {isWinner ? "★ #1" : `#${rank}`}
-                          </span>
-                        </div>
-
-                        {/* Poster — #1 Winner is visibly larger and elevated */}
-                        <div
-                          className={
-                            isWinner && podiumItems.length === 3
-                              ? "w-[96px] sm:w-[144px]"
-                              : "w-[78px] sm:w-[114px]"
-                          }
-                        >
+                        <div className="w-[86px] sm:w-[132px]">
                           <PosterThumb
                             title={film.title}
                             year={film.year}
                             posterUrl={film.posterUrl}
                             index={i}
-                            className={`rounded-md ${
-                              isWinner
-                                ? "border-[#141414]/30 shadow-[0_16px_34px_rgba(20,20,20,0.32)]"
-                                : "border-[#141414]/20 shadow-[0_10px_22px_rgba(20,20,20,0.2)]"
-                            }`}
+                            className="rounded-md border-[#141414]/22 shadow-[0_12px_26px_rgba(20,20,20,0.24)]"
                           />
                         </div>
 
-                        {/* Full Title + Director + Rating */}
-                        <p
-                          className={`font-display mt-2.5 line-clamp-2 leading-tight text-[#141414] ${
-                            isWinner
-                              ? "text-base font-semibold sm:text-xl"
-                              : "text-sm sm:text-lg"
-                          }`}
-                        >
+                        <p className="font-display mt-2.5 line-clamp-2 text-sm leading-tight font-medium text-[#141414] sm:text-lg">
                           {film.title}
                         </p>
                         {film.director && (
@@ -1960,7 +1926,7 @@ export function WrappedStory({
                   {/* Classic Passport Machine-Readable Zone (MRZ) */}
                   <div className="font-mono-tech relative z-10 shrink-0 border-t border-[#141414]/12 bg-[#141414]/[0.045] px-5 py-1.5 text-[8px] leading-tight tracking-[0.2em] text-[#57524A]/80 select-none sm:px-6">
                     <p className="truncate">
-                      P&lt;REEL{payload.year}&lt;&lt;{mrzName}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                      P&lt;SEAT{payload.year}&lt;&lt;{mrzName}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                     </p>
                     <p className="truncate">
                       35MM00{payload.year}&lt;CINEMA&lt;PASSPORT&lt;{stats.topCountries.length}STAMPS&lt;&lt;&lt;&lt;&lt;
