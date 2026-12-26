@@ -79,8 +79,8 @@ export const pt: Dictionary = {
           desc: "Pressione e segure como nos Stories do Instagram ou use o botão de pausa no canto superior direito.",
         },
         {
-          title: "Arraste as páginas de pôsteres",
-          desc: "Em Estreias 2026 e Folha de Contato, arraste os pôsteres para os lados (ou toque em ‹ ›) para virar a página.",
+          title: "Atalhos de teclado (PC)",
+          desc: "Use as setas esquerda / direita (← →) para navegar pelos quadros e a barra de espaço para pausar.",
         },
         {
           title: "Painel completo",

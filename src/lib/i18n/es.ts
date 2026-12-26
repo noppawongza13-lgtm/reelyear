@@ -79,8 +79,8 @@ export const es: Dictionary = {
           desc: "Mantén pulsada la pantalla como en Instagram Stories o usa el botón de pausa arriba a la derecha.",
         },
         {
-          title: "Desliza las páginas de pósters",
-          desc: "En Estrenos 2026 y Hoja de Contactos, desliza a los lados sobre los pósters (o usa ‹ ›) para pasar página.",
+          title: "Atajos de teclado (PC)",
+          desc: "Usa las flechas izquierda / derecha (← →) para cambiar de pantalla y la barra espaciadora para pausar.",
         },
         {
           title: "Panel completo del archivo",

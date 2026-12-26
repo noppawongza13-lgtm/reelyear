@@ -30,7 +30,7 @@ function InkControlsDiagram() {
           FIG. 02 — SCREEN ZONES
         </span>
         <span className="font-mono-tech text-[8px] tracking-[0.16em] text-[#57524A]">
-          TAP · HOLD · SWIPE
+          TAP · HOLD · KEYS
         </span>
       </div>
 

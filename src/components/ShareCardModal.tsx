@@ -8,7 +8,7 @@ import {
   exportNodeToPng,
   shareOrDownloadPngDataUrl,
 } from "@/lib/export-png";
-import { Download, X, Ticket, Film, Share2, Sparkles } from "lucide-react";
+import { Download, X, Ticket, Film, Share2, Clapperboard } from "lucide-react";
 import type { ComputedStats, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
 import {
@@ -180,7 +180,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
         <div className="relative mb-4 grid shrink-0 grid-cols-3 rounded-xl bg-[#0E0F12] p-1">
           {(
             [
-              { id: "final", label: "Final Cut", Icon: Sparkles },
+              { id: "final", label: "Final Cut", Icon: Clapperboard },
               { id: "ticket", label: en.exportModal.styleTicket, Icon: Ticket },
               { id: "film", label: en.exportModal.styleFilm, Icon: Film },
             ] as const

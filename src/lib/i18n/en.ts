@@ -82,8 +82,8 @@ export const en: Dictionary = {
           desc: "Press and hold anywhere like an IG Story to freeze the frame, or tap the Pause button at the top right.",
         },
         {
-          title: "Swipe Poster Pages",
-          desc: "On 2026 Theatrical Releases and Contact Sheet, swipe left/right directly on the posters (or tap ‹ ›) to flip pages.",
+          title: "Keyboard Shortcuts (Desktop)",
+          desc: "Use the Left / Right arrow keys (← →) to step through frames, and press Spacebar to pause or resume anytime.",
         },
         {
           title: "Full Archive Dashboard",

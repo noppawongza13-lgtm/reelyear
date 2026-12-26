@@ -10,7 +10,7 @@ import {
 import {
   Link2,
   Upload,
-  Sparkles,
+  Play,
   ArrowRight,
   AlertCircle,
   Star,
@@ -18,6 +18,7 @@ import {
   Users,
   Globe,
   BookOpen,
+  Clapperboard,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { Timecode } from "./Timecode";
@@ -38,7 +39,7 @@ const FEATURE_HIGHLIGHT_META = [
   { icon: Star, color: "text-[#FF8000]" },
   { icon: Users, color: "text-[#40BCF4]" },
   { icon: Globe, color: "text-[#FFD859]" },
-  { icon: Sparkles, color: "text-[#FF8000]" },
+  { icon: Clapperboard, color: "text-[#FF8000]" },
 ];
 
 const MARQUEE_ITEMS = [
@@ -694,7 +695,7 @@ export function LandingView({
                   onClick={onLoadDemo}
                   className="font-mono-tech inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] text-[#141414] uppercase underline decoration-[#D93829] decoration-2 underline-offset-4 transition-colors hover:text-[#D93829] sm:text-[11px]"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Play className="h-3.5 w-3.5" />
                   {en.landing.demoCta}
                 </button>
               </div>

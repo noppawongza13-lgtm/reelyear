@@ -79,8 +79,8 @@ export const fr: Dictionary = {
           desc: "Appuyez longuement comme sur une Story, ou utilisez le bouton Pause en haut à droite.",
         },
         {
-          title: "Glissez les pages d’affiches",
-          desc: "Sur Sorties 2026 et Planche-Contact, glissez sur les affiches (ou touchez ‹ ›) pour tourner les pages.",
+          title: "Raccourcis clavier (PC)",
+          desc: "Utilisez les flèches gauche / droite (← →) pour naviguer et la barre Espace pour mettre en pause.",
         },
         {
           title: "Tableau de bord complet",
