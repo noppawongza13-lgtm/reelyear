@@ -2166,7 +2166,7 @@ export function WrappedStory({
           </div>
         );
 
-      /* 10. COMFORT REWATCHES — Vintage Video-Store Return Slip: Top 3 Poster Shelf + #4-5 Text Ledger */
+      /* 10. COMFORT REWATCHES — Vintage Video-Store Return Slip: 3 Poster Highlights + Extra Text Rows */
       case "rewatches": {
         const rwCopy = REWATCH_COPY[locale];
         const topThree = stats.mostRewatched.slice(0, 3);
@@ -2192,7 +2192,7 @@ export function WrappedStory({
               showBarcode
               year={payload.year}
             >
-              {/* Top 3 Poster Showcase Shelf — cleanly separated columns with centered rank + count */}
+              {/* 3 Poster Showcase Shelf — cleanly separated columns with centered rewatch count (no rank numbers) */}
               <div className="px-2 pt-3.5 pb-3.5 sm:px-3 sm:pt-4 sm:pb-4">
                 <div
                   className={`grid divide-x divide-[#141414]/12 ${
@@ -2211,19 +2211,13 @@ export function WrappedStory({
                       transition={{ duration: 0.4, delay: 0.98 + i * 0.08 }}
                       className="flex flex-col items-center px-1.5 text-center sm:px-3"
                     >
-                      {/* Unified centered rank + rewatch count badge directly over its poster */}
-                      <div className="mb-2 flex items-center justify-center gap-1 whitespace-nowrap sm:gap-1.5">
+                      {/* Centered rewatch count badge directly over its poster */}
+                      <div className="mb-2 flex items-center justify-center whitespace-nowrap">
                         <span
-                          className={`font-mono-tech text-[8.5px] font-extrabold tracking-[0.08em] sm:text-[9.5px] sm:tracking-[0.12em] ${
-                            i === 0 ? "text-[#C83223]" : "text-[#57524A]"
-                          }`}
-                        >
-                          #{i + 1}
-                        </span>
-                        <span className="text-[8.5px] text-[#141414]/25">·</span>
-                        <span
-                          className={`font-mono-tech text-[8px] font-bold tracking-[0.04em] sm:text-[9px] sm:tracking-[0.06em] ${
-                            item.watchCount >= 2 ? "text-[#C83223]" : "text-[#57524A]"
+                          className={`font-mono-tech rounded border px-1.5 py-0.5 text-[8px] font-bold tracking-[0.06em] sm:px-2 sm:text-[9px] ${
+                            item.watchCount >= 2
+                              ? "border-[#C83223]/55 bg-[#C83223]/[0.07] text-[#C83223]"
+                              : "border-[#141414]/22 text-[#57524A]"
                           }`}
                         >
                           {item.watchCount >= 2
@@ -2261,7 +2255,7 @@ export function WrappedStory({
                 </div>
               </div>
 
-              {/* #04–#05 Compact Text-Only Return Slip Rows */}
+              {/* Extra Compact Text-Only Return Slip Rows (no rank numbers) */}
               {moreRewatches.length > 0 && (
                 <div className="border-t border-dashed border-[#141414]/20 bg-[#141414]/[0.025] px-4 py-1.5 text-left sm:px-5">
                   <div className="divide-y divide-[#141414]/10">
@@ -2273,23 +2267,18 @@ export function WrappedStory({
                         transition={{ delay: 1.2 + i * 0.06 }}
                         className="flex items-center justify-between gap-2.5 py-2"
                       >
-                        <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
-                          <span className="font-mono-tech shrink-0 text-[9.5px] font-bold tracking-[0.12em] text-[#57524A]/75">
-                            #{i + 4}
+                        <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-2">
+                          <p className="font-display truncate text-lg leading-tight text-[#141414] sm:text-xl">
+                            {item.film.title}
+                          </p>
+                          <span className="font-mono-tech block shrink-0 text-[9px] text-[#57524A] sm:inline sm:text-[9.5px]">
+                            {item.film.year ?? "—"}
+                            {item.film.rating ? (
+                              <span className="ml-1.5 font-bold text-[#d46900]">
+                                {formatStars(item.film.rating)}
+                              </span>
+                            ) : null}
                           </span>
-                          <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-2">
-                            <p className="font-display truncate text-lg leading-tight text-[#141414] sm:text-xl">
-                              {item.film.title}
-                            </p>
-                            <span className="font-mono-tech block shrink-0 text-[9px] text-[#57524A] sm:inline sm:text-[9.5px]">
-                              {item.film.year ?? "—"}
-                              {item.film.rating ? (
-                                <span className="ml-1.5 font-bold text-[#d46900]">
-                                  {formatStars(item.film.rating)}
-                                </span>
-                              ) : null}
-                            </span>
-                          </div>
                         </div>
                         <span
                           className={`font-mono-tech shrink-0 rounded border px-2 py-0.5 text-[8.5px] font-bold tracking-[0.08em] ${
