@@ -54,7 +54,7 @@ import {
 /* Timing (slightly unhurried so every frame is comfortable to read)   */
 /* ------------------------------------------------------------------ */
 const CUTSCENE_MS = 2900;
-const SLIDE_MS = 7000;
+const SLIDE_MS = 8000;
 const HOLD_DELAY_MS = 200;
 const TAP_TOLERANCE_PX = 10;
 const SCROLL_PAUSE_MS = 1600;
@@ -185,7 +185,7 @@ function AnimatedCounter({ value, delayMs = 0 }: { value: number; delayMs?: numb
 
 function SlideReveal({
   children,
-  delay = 0.38,
+  delay = 0.86,
   className = "w-full",
 }: {
   children: React.ReactNode;
@@ -196,7 +196,7 @@ function SlideReveal({
     <motion.div
       initial={{ opacity: 0, y: 28, scale: 0.95, rotateX: 6 }}
       animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-      transition={{ duration: 0.64, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.78, delay, ease: [0.16, 1, 0.3, 1] }}
       style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
       className={`export-flat-3d ${className}`}
     >
@@ -238,15 +238,15 @@ function SlideHeading({
 
   return (
     <motion.div
-      initial={{ y: 26, scale: 1.04 }}
+      initial={{ y: 28, scale: 1.04 }}
       animate={{ y: 0, scale: 1 }}
-      transition={{ duration: 0.64, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.76, delay: 0.82, ease: [0.16, 1, 0.3, 1] }}
       className="shrink-0 text-center"
     >
       <motion.p
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
         className={`font-mono-tech mb-1 inline-flex items-center gap-1.5 text-[10px] tracking-[0.26em] sm:text-xs ${color}`}
       >
         {icon}
@@ -265,7 +265,7 @@ function SlideHeading({
           <motion.span
             initial={{ y: "106%", opacity: 0.2 }}
             animate={{ y: "0%", opacity: 1 }}
-            transition={{ duration: 0.56, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.62, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="block"
           >
             {title}
@@ -276,7 +276,7 @@ function SlideHeading({
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.46, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.48, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className="font-mono-tech mt-1 text-[10px] tracking-[0.14em] text-[#F2ECE1]/60 sm:text-xs"
         >
           {sub}
@@ -379,7 +379,7 @@ function CastBillingColumn({
                   key={person.name}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 0.2, delay: 0.06 + i * 0.03 }}
+                  transition={{ duration: 0.28, delay: 1.02 + i * 0.05 }}
                   className="flex items-center gap-2 rounded-md bg-[#F2ECE1]/[0.025] px-2 py-1.5 sm:gap-2.5 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-2.5"
                 >
                   <span className="font-mono-tech hidden w-4 shrink-0 text-[9px] text-[#F2ECE1]/40 sm:inline">
@@ -761,7 +761,7 @@ export function WrappedStory({
             <motion.div
               initial={{ scale: 0.94, y: 28, opacity: 0, rotateX: 6 }}
               animate={{ scale: 1, y: 0, opacity: 1, rotateX: 0 }}
-              transition={{ duration: 0.64, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.78, delay: 0.86, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
               className="ticket-float-3d export-flat-3d w-full"
             >
@@ -795,7 +795,7 @@ export function WrappedStory({
                             : "text-[5.2rem] sm:text-[6.4rem]"
                         }`}
                       >
-                        <AnimatedCounter value={heroCount} delayMs={420} />
+                        <AnimatedCounter value={heroCount} delayMs={960} />
                       </p>
                       <span className="hidden h-px flex-1 bg-[#141414]/15 sm:block" />
                     </div>
@@ -835,7 +835,7 @@ export function WrappedStory({
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1.3, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ delay: 1.85, duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
                       className="mt-4 grid grid-cols-2 divide-x divide-[#141414]/15 border-t border-[#141414]/15 pt-3.5"
                     >
                       <div className="px-2">
@@ -887,7 +887,7 @@ export function WrappedStory({
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.36, duration: 0.35 }}
+              transition={{ delay: 0.82, duration: 0.45 }}
               className="flex w-full max-w-md shrink-0 items-center gap-3 px-2"
             >
               <span className="font-mono-tech shrink-0 text-[9px] font-bold tracking-[0.16em] text-[#00E054]">
@@ -898,14 +898,14 @@ export function WrappedStory({
                   <motion.div
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.9, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.95, delay: 0.92, ease: [0.22, 1, 0.36, 1] }}
                     style={{ transformOrigin: "0% 50%" }}
                     className="absolute inset-0 bg-gradient-to-r from-[#00E054] via-[#40BCF4] to-[#FF8000]"
                   />
                   <motion.span
                     initial={{ left: "0%" }}
                     animate={{ left: "100%" }}
-                    transition={{ duration: 1.1, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 1.1, delay: 0.92, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FF8000] shadow-[0_0_12px_#FF8000]"
                   />
                 </div>
@@ -913,7 +913,7 @@ export function WrappedStory({
                   <motion.span
                     initial={{ opacity: 0, scale: 0.85 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.78, duration: 0.35 }}
+                    transition={{ delay: 1.24, duration: 0.4 }}
                     className="font-mono-tech absolute rounded-full border border-[#40BCF4]/40 bg-[#0E0F12] px-2.5 py-0.5 text-[8.5px] font-bold tracking-[0.14em] text-[#40BCF4] shadow-sm"
                   >
                     {formatDaySpan(locale, daySpan)}
@@ -954,7 +954,7 @@ export function WrappedStory({
                     key={label}
                     initial={{ x: fromX, opacity: 0, rotate: idx === 0 ? -4 : 4 }}
                     animate={{ x: 0, opacity: 1, rotate: idx === 0 ? -1.5 : 1.5 }}
-                    transition={{ type: "spring", stiffness: 170, damping: 18, delay: 0.44 + idx * 0.16 }}
+                    transition={{ type: "spring", stiffness: 155, damping: 19, delay: 0.9 + idx * 0.18 }}
                     className="h-full"
                   >
                     <TicketCard
@@ -1081,7 +1081,7 @@ export function WrappedStory({
                         <motion.span
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
-                          transition={{ delay: 0.72 + i * 0.03 }}
+                          transition={{ delay: 1.18 + i * 0.03 }}
                           className={`font-mono-tech text-[9px] sm:text-[10px] ${
                             isPeak ? "font-bold text-[#FF8000]" : "text-[#F2ECE1]/55"
                           }`}
@@ -1091,7 +1091,7 @@ export function WrappedStory({
                         <motion.div
                           initial={{ height: 0 }}
                           animate={{ height: `${Math.max(m.count > 0 ? 6 : 2, pct)}%` }}
-                          transition={{ duration: 0.8, delay: 0.52 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.82, delay: 0.98 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                           className={`w-full rounded-t-[3px] ${
                             isPeak
                               ? "bg-[#FF8000]"
@@ -1247,7 +1247,7 @@ export function WrappedStory({
                         key={film.id}
                         initial={{ opacity: 0, y: 14, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.45, delay: 0.52 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.48, delay: 0.98 + i * 0.11, ease: [0.22, 1, 0.36, 1] }}
                         className="flex flex-col items-center text-center"
                       >
                         <div className="w-[86px] sm:w-[132px]">
@@ -1388,7 +1388,7 @@ export function WrappedStory({
                         animate={{ width: `${(d.count / decadeTotal) * 100}%` }}
                         transition={{
                           duration: 0.75,
-                          delay: 0.5 + i * 0.06,
+                          delay: 0.96 + i * 0.06,
                           ease: [0.22, 1, 0.36, 1],
                         }}
                         style={{
@@ -1424,7 +1424,7 @@ export function WrappedStory({
                           key={d.label}
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4, delay: 0.52 + i * 0.05 }}
+                          transition={{ duration: 0.42, delay: 0.98 + i * 0.05 }}
                           className={`rounded-lg border px-1.5 py-2 sm:px-3 sm:py-3 ${
                             isTop
                               ? "border-[#F2ECE1]/18 bg-[#F2ECE1]/[0.035]"
@@ -1490,7 +1490,7 @@ export function WrappedStory({
                       key={item.key}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.45, delay: 0.68 + idx * 0.08 }}
+                      transition={{ duration: 0.48, delay: 1.14 + idx * 0.08 }}
                       className="flex flex-col items-center gap-2 px-2 py-3 text-center sm:gap-2.5 sm:px-4 sm:py-4"
                     >
                       <p
@@ -1566,7 +1566,7 @@ export function WrappedStory({
                       key={`spec-${g.name}`}
                       initial={{ width: 0 }}
                       animate={{ width: `${(g.count / top5Total) * 100}%` }}
-                      transition={{ duration: 0.75, delay: 0.5 + idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.75, delay: 0.96 + idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                       className="h-full border-r border-[#12141a] last:border-r-0"
                       style={{ backgroundColor: genreColors[idx % genreColors.length] }}
                       title={`${g.name}: ${g.count} films`}
@@ -1619,7 +1619,7 @@ export function WrappedStory({
                             key={f.id}
                             initial={{ opacity: 0, y: 12, rotate: -4 + idx * 2.7 }}
                             animate={{ opacity: 1, y: 0, rotate: -4 + idx * 2.7 }}
-                            transition={{ delay: 0.16 + idx * 0.07, duration: 0.42 }}
+                            transition={{ delay: 1.02 + idx * 0.07, duration: 0.42 }}
                             className="w-16 shrink-0"
                             title={f.title}
                           >
@@ -1644,7 +1644,7 @@ export function WrappedStory({
                           key={`mg-${f.id}`}
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.14 + idx * 0.05, duration: 0.35 }}
+                          transition={{ delay: 1.0 + idx * 0.05, duration: 0.38 }}
                           className="w-12 shrink-0"
                           title={f.title}
                         >
@@ -1684,7 +1684,7 @@ export function WrappedStory({
                       key={g.name}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.12 + i * 0.06 }}
+                      transition={{ duration: 0.36, delay: 1.06 + i * 0.06 }}
                       className="flex flex-col justify-between rounded-lg border border-[#F2ECE1]/12 bg-[#0E0F12]/70 p-3 sm:p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -1737,7 +1737,7 @@ export function WrappedStory({
           .replace(/[^A-Z0-9]/g, "")
           .slice(0, 16);
         const stampTilts = [-1.4, 1.1, -0.9, 1.3, -1.1, 0.8];
-        const topStampDelay = 0.56 + shownCountries.length * 0.08 + 0.16;
+        const topStampDelay = 1.02 + shownCountries.length * 0.08 + 0.18;
         const impactDelay = topStampDelay + 0.13;
         return (
           <div className={`${wrap} max-w-xl`}>
@@ -1802,7 +1802,7 @@ export function WrappedStory({
                           animate={{ opacity: 1, scale: 1, rotate: tilt }}
                           transition={{
                             duration: 0.28,
-                            delay: 0.5 + i * 0.08,
+                            delay: 0.96 + i * 0.08,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                           className="relative"
@@ -2020,7 +2020,7 @@ export function WrappedStory({
                                 key={f.id}
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.18 + idx * 0.06, duration: 0.35 }}
+                                transition={{ delay: 1.02 + idx * 0.06, duration: 0.38 }}
                                 className="w-8 shrink-0 sm:w-9"
                                 title={f.title}
                               >
@@ -2058,7 +2058,7 @@ export function WrappedStory({
                       key={d.name}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.12 + i * 0.06 }}
+                      transition={{ duration: 0.36, delay: 1.08 + i * 0.06 }}
                       className="flex flex-col items-center rounded-lg border border-[#F2ECE1]/12 bg-[#0E0F12]/70 p-2.5 text-center sm:p-3"
                     >
                       <div className="flex w-full items-center justify-between">
@@ -2179,7 +2179,7 @@ export function WrappedStory({
                       key={item.film.id}
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.36, delay: 0.5 + i * 0.08 }}
+                      transition={{ duration: 0.4, delay: 0.98 + i * 0.08 }}
                       className="flex flex-col items-center px-1.5 text-center sm:px-3"
                     >
                       {/* Unified centered rank + rewatch count badge directly over its poster */}
@@ -2241,7 +2241,7 @@ export function WrappedStory({
                         key={item.film.id}
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.72 + i * 0.06 }}
+                        transition={{ delay: 1.2 + i * 0.06 }}
                         className="flex items-center justify-between gap-2.5 py-2"
                       >
                         <div className="flex min-w-0 flex-1 items-baseline gap-2.5">
@@ -2354,7 +2354,7 @@ export function WrappedStory({
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: `${b.count > 0 ? Math.max(1.5, widthPct) : 0}%` }}
-                            transition={{ duration: 0.78, delay: 0.52 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                            transition={{ duration: 0.78, delay: 0.98 + i * 0.05, ease: [0.22, 1, 0.36, 1] }}
                             className={`h-full rounded-[2px] ${
                               isPeak ? "bg-[#FF8000]" : "bg-[#00E054]/80"
                             }`}
@@ -2398,7 +2398,7 @@ export function WrappedStory({
             <motion.div
               initial={{ opacity: 0, y: 20, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.56, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.62, delay: 0.84, ease: [0.16, 1, 0.3, 1] }}
               className="flex w-full shrink-0 items-center justify-between gap-4 border-y border-[#F2ECE1]/15 py-3 text-left"
             >
               <div className="flex items-baseline gap-3.5">
@@ -2407,7 +2407,7 @@ export function WrappedStory({
                     {stats.reviewCount}
                   </span>
                   <span className="col-start-1 row-start-1">
-                    <AnimatedCounter value={stats.reviewCount} delayMs={420} />
+                    <AnimatedCounter value={stats.reviewCount} delayMs={900} />
                   </span>
                 </span>
                 <div>
@@ -2434,7 +2434,7 @@ export function WrappedStory({
             <motion.div
               initial={{ opacity: 0, y: 26, scale: 0.95, rotateX: 6 }}
               animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-              transition={{ duration: 0.64, delay: 0.52, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.78, delay: 0.98, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
               className="export-flat-3d relative flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/18 bg-[#050507] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
             >
@@ -2490,7 +2490,7 @@ export function WrappedStory({
                   <motion.p
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.24, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ delay: 1.18, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     className="font-review text-sm leading-relaxed font-semibold text-[#FFD859] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] sm:text-lg"
                   >
                     “{cleanReviewText(review.review)}”
@@ -2557,7 +2557,7 @@ export function WrappedStory({
             <motion.div
               initial={{ scale: 0.94, y: 28, opacity: 0, rotateX: 6 }}
               animate={{ scale: 1, y: 0, opacity: 1, rotateX: 0 }}
-              transition={{ duration: 0.64, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.78, delay: 0.86, ease: [0.16, 1, 0.3, 1] }}
               style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
               className="ticket-float-3d export-flat-3d w-full"
             >
@@ -2760,7 +2760,7 @@ export function WrappedStory({
                             key={item.key}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.18 + i * 0.08, duration: 0.4 }}
+                            transition={{ delay: 1.06 + i * 0.08, duration: 0.4 }}
                           >
                             <PosterThumb
                               title={item.title}
@@ -2781,7 +2781,7 @@ export function WrappedStory({
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.5, delay: 1.12, ease: [0.22, 1, 0.36, 1] }}
               data-no-nav
               data-export-ignore="true"
               className="grid w-full shrink-0 grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3"

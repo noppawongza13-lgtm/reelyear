@@ -73,7 +73,7 @@ export function TicketCard({
             animate={{ scale: 1, opacity: 0.92, rotate: -4 }}
             transition={
               animateStamp
-                ? { type: "spring", stiffness: 320, damping: 18, delay: 0.3 }
+                ? { type: "spring", stiffness: 300, damping: 19, delay: 1.12 }
                 : { duration: 0 }
             }
             className="cinema-stamp font-mono-tech shrink-0 rounded bg-[#F2ECE1] px-2.5 py-0.5 text-[9px] font-bold tracking-[0.2em] select-none"
