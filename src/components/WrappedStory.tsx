@@ -1340,12 +1340,6 @@ export function WrappedStory({
           minFilmYear !== null && maxFilmYear >= minFilmYear
             ? maxFilmYear - minFilmYear
             : null;
-        const formatRuntime = (mins: number) => {
-          const h = Math.floor(mins / 60);
-          const m = mins % 60;
-          if (h > 0 && m > 0) return `${h}h ${m}m · ${mins} ${tmCopy.minUnit}`;
-          return `${mins} ${tmCopy.minUnit}`;
-        };
         const extremes = [
           stats.oldestFilm
             ? {
@@ -1360,7 +1354,7 @@ export function WrappedStory({
             ? {
                 key: "longest",
                 label: tmCopy.longestLabel,
-                metric: formatRuntime(stats.longestFilm.runtime ?? 0),
+                metric: `${stats.longestFilm.runtime ?? 0} ${tmCopy.minUnit}`,
                 accent: "text-[#00E054]",
                 film: stats.longestFilm,
               }
