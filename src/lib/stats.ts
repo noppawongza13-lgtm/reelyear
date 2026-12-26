@@ -558,6 +558,8 @@ export function computeStats(
   const sortByRatingThenDate = (a: FilmEntry, b: FilmEntry) => {
     const rDiff = (b.rating ?? -1) - (a.rating ?? -1);
     if (rDiff !== 0) return rDiff;
+    const likedDiff = (b.liked ? 1 : 0) - (a.liked ? 1 : 0);
+    if (likedDiff !== 0) return likedDiff;
     return (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "");
   };
 

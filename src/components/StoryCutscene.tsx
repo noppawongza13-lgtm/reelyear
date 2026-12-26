@@ -115,15 +115,6 @@ export const CUTSCENE_CONFIGS: Record<string, CutsceneConfig> = {
     accent: "#00E054",
     badge: "ACT III · VERDICT",
   },
-  "five-star": {
-    variant: "film-gate",
-    bg: "#100F0D",
-    fg: "#F2ECE1",
-    sub: "rgba(242,236,225,0.55)",
-    accent: "#FFB020",
-    badge: "ACT III · 5.0 ★ PRINT",
-    headerMeta: "DARKROOM · CONTACT SHEET",
-  },
   reviews: {
     variant: "intertitle",
     bg: "#0C0D10",
