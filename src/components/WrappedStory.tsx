@@ -184,7 +184,7 @@ function AnimatedCounter({ value, delayMs = 0 }: { value: number; delayMs?: numb
 
 function SlideReveal({
   children,
-  delay = 0.42,
+  delay = 0.38,
   className = "w-full",
 }: {
   children: React.ReactNode;
@@ -193,10 +193,11 @@ function SlideReveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
+      initial={{ opacity: 0, y: 28, scale: 0.95, rotateX: 6 }}
+      animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+      transition={{ duration: 0.64, delay, ease: [0.16, 1, 0.3, 1] }}
+      style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
+      className={`export-flat-3d ${className}`}
     >
       {children}
     </motion.div>
@@ -235,20 +236,22 @@ function SlideHeading({
     locale === "ru" || locale === "es" || locale === "fr" || locale === "pt";
 
   return (
-    <div className="shrink-0 text-center">
+    <motion.div
+      initial={{ y: 26, scale: 1.04 }}
+      animate={{ y: 0, scale: 1 }}
+      transition={{ duration: 0.64, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+      className="shrink-0 text-center"
+    >
       <motion.p
-        initial={{ opacity: 0, y: 6 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.36 }}
+        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
         className={`font-mono-tech mb-1 inline-flex items-center gap-1.5 text-[10px] tracking-[0.26em] sm:text-xs ${color}`}
       >
         {icon}
         {eyebrow}
       </motion.p>
-      <motion.h2
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+      <h2
         className={`font-display text-[#F2ECE1] ${
           isWideScript
             ? "text-[1.48rem] leading-[1.28] sm:text-[2.25rem] sm:leading-[1.22]"
@@ -257,19 +260,28 @@ function SlideHeading({
               : "text-[2rem] leading-[1.02] sm:text-5xl"
         }`}
       >
-        {title}
-      </motion.h2>
+        <span className="block overflow-hidden px-1 pt-[0.12em] pb-[0.14em] -mt-[0.12em] -mb-[0.14em]">
+          <motion.span
+            initial={{ y: "106%", opacity: 0.2 }}
+            animate={{ y: "0%", opacity: 1 }}
+            transition={{ duration: 0.56, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            className="block"
+          >
+            {title}
+          </motion.span>
+        </span>
+      </h2>
       {sub && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.16 }}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.46, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
           className="font-mono-tech mt-1 text-[10px] tracking-[0.14em] text-[#F2ECE1]/60 sm:text-xs"
         >
           {sub}
         </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -746,10 +758,11 @@ export function WrappedStory({
               color="text-[#00E054]"
             />
             <motion.div
-              initial={{ scale: 0.94, y: 20, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              transition={{ duration: 0.52, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="ticket-float-3d w-full"
+              initial={{ scale: 0.94, y: 28, opacity: 0, rotateX: 6 }}
+              animate={{ scale: 1, y: 0, opacity: 1, rotateX: 0 }}
+              transition={{ duration: 0.64, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
+              className="ticket-float-3d export-flat-3d w-full"
             >
               <TicketCard
                 headerLeft={`@${payload.profile.username} · SEASON ${payload.year}`}
@@ -2417,9 +2430,9 @@ export function WrappedStory({
 
             {/* Script Supervisor Reviews Counter Strip — bold enlarged "Reviews written" */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.56, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
               className="flex w-full shrink-0 items-center justify-between gap-4 border-y border-[#F2ECE1]/15 py-3 text-left"
             >
               <div className="flex items-baseline gap-3.5">
@@ -2453,10 +2466,11 @@ export function WrappedStory({
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.56, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/18 bg-[#050507] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+              initial={{ opacity: 0, y: 26, scale: 0.95, rotateX: 6 }}
+              animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+              transition={{ duration: 0.64, delay: 0.52, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
+              className="export-flat-3d relative flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-[#F2ECE1]/18 bg-[#050507] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
             >
               {/* Film Feature Header with real Poster + Spotlight Selection Reason */}
               <div className="flex shrink-0 items-center gap-3 border-b border-[#F2ECE1]/12 bg-black/95 px-4 py-3 text-left sm:gap-4 sm:px-5 sm:py-3.5">
@@ -2575,10 +2589,11 @@ export function WrappedStory({
               title={en.story.slides.finalTitle}
             />
             <motion.div
-              initial={{ scale: 0.94, y: 16, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              transition={{ duration: 0.52, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="ticket-float-3d w-full"
+              initial={{ scale: 0.94, y: 28, opacity: 0, rotateX: 6 }}
+              animate={{ scale: 1, y: 0, opacity: 1, rotateX: 0 }}
+              transition={{ duration: 0.64, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformPerspective: 1100, transformOrigin: "50% 0%" }}
+              className="ticket-float-3d export-flat-3d w-full"
             >
               <TicketCard
                 headerLeft={`@${payload.profile.username} · OFFICIAL ${payload.year} PROGRAM`}
