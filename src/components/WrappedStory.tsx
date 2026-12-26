@@ -63,6 +63,7 @@ const BACK_ZONE = 0.33; // left third = back, rest = next
 interface WrappedStoryProps {
   payload: RecapPayload;
   stats: ComputedStats;
+  modalOpen?: boolean;
   onOpenDashboard: () => void;
   onOpenExport: () => void;
   onReset: () => void;
@@ -439,6 +440,7 @@ function CastBillingColumn({
 export function WrappedStory({
   payload,
   stats,
+  modalOpen = false,
   onOpenDashboard,
   onOpenExport,
   onReset,
@@ -475,7 +477,7 @@ export function WrappedStory({
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
 
   const paused =
-    held || manualPaused || scrollPaused || docHidden || saveState === "saving";
+    held || manualPaused || scrollPaused || docHidden || modalOpen || saveState === "saving";
   const isPartial = Boolean(payload.isPartial);
   const currentSlide = slides[index] ?? "intro";
   const isLast = index === slides.length - 1;
@@ -533,6 +535,7 @@ export function WrappedStory({
   /* ---------------- keyboard ---------------- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (modalOpen) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         goNext();
@@ -546,7 +549,7 @@ export function WrappedStory({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goNext, goPrev]);
+  }, [goNext, goPrev, modalOpen]);
 
   /* ---------------- tab visibility ---------------- */
   useEffect(() => {
@@ -2529,11 +2532,12 @@ export function WrappedStory({
                 posterUrl: f.posterUrl ?? null,
               }));
 
+        const shortMonths = SHORT_MONTHS[locale];
         const peakLabel =
-          stats.peakMonths.length > 1
-            ? stats.peakMonths.map((m) => m.shortLabel).join(" & ")
-            : stats.peakMonth
-            ? stats.peakMonth.fullLabel
+          stats.peakMonths.length > 0
+            ? stats.peakMonths
+                .map((m) => shortMonths[m.monthIndex].toUpperCase())
+                .join(" & ")
             : "—";
         const peakCount = stats.peakMonth?.count ?? 0;
 
@@ -2784,16 +2788,16 @@ export function WrappedStory({
               transition={{ duration: 0.5, delay: 1.12, ease: [0.22, 1, 0.36, 1] }}
               data-no-nav
               data-export-ignore="true"
-              className="grid w-full shrink-0 grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-3"
+              className="flex w-full shrink-0 items-stretch gap-2 sm:grid sm:grid-cols-2 sm:gap-3"
             >
-              {/* Left button (1/3 on mobile so all labels fit cleanly; 1/2 on desktop) */}
+              {/* Left button (auto-proportioned on mobile so longer CJK/Cyrillic labels never clip; 1/2 on desktop) */}
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={handleSaveCurrentSlide}
                 disabled={saveState === "saving"}
-                className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-3 text-[11px] font-bold transition-colors disabled:opacity-70 sm:gap-2 sm:px-4 sm:text-sm ${
+                className={`flex min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl px-3 py-3 text-[11px] font-bold transition-colors disabled:opacity-70 sm:gap-2 sm:px-4 sm:text-sm ${
                   saveState === "saved"
                     ? "bg-[#00E054] text-[#0E0F12]"
                     : "bg-[#FF8000] text-[#0E0F12] hover:bg-[#ff9933]"
@@ -2817,7 +2821,7 @@ export function WrappedStory({
                 )}
               </motion.button>
 
-              {/* Share Card + Full Dashboard (equal 1/3 slots on mobile, paired in right half on desktop) */}
+              {/* Share Card + Full Dashboard (auto-proportioned on mobile, paired in right half on desktop) */}
               <div className="contents sm:grid sm:grid-cols-2 sm:gap-2">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
@@ -2825,7 +2829,7 @@ export function WrappedStory({
                   type="button"
                   onClick={onOpenExport}
                   title={en.story.slides.downloadCard}
-                  className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#F2ECE1]/20 bg-[#16181d] px-2 py-3 text-[11px] font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] sm:px-3 sm:text-xs"
+                  className="flex min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl border border-[#F2ECE1]/20 bg-[#16181d] px-2.5 py-3 text-[11px] font-bold text-[#F2ECE1] transition-colors hover:border-[#FF8000] hover:text-[#FF8000] sm:px-3 sm:text-xs"
                 >
                   <Ticket className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{en.story.shareCard}</span>
@@ -2836,7 +2840,7 @@ export function WrappedStory({
                   type="button"
                   onClick={onOpenDashboard}
                   title={en.story.slides.openDashboard}
-                  className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#F2ECE1]/20 bg-[#16181d] px-2 py-3 text-[11px] font-bold text-[#F2ECE1] transition-colors hover:border-[#F2ECE1]/50 sm:px-3 sm:text-xs"
+                  className="flex min-w-0 flex-auto items-center justify-center gap-1.5 rounded-xl border border-[#F2ECE1]/20 bg-[#16181d] px-2.5 py-3 text-[11px] font-bold text-[#F2ECE1] transition-colors hover:border-[#F2ECE1]/50 sm:px-3 sm:text-xs"
                 >
                   <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{en.story.skipToDashboard}</span>

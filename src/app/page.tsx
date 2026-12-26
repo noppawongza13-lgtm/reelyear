@@ -401,6 +401,7 @@ export default function HomePage() {
             key="story"
             payload={payload}
             stats={stats}
+            modalOpen={exportOpen}
             onOpenDashboard={() => setView("dashboard")}
             onOpenExport={() => setExportOpen(true)}
             onReset={handleReset}

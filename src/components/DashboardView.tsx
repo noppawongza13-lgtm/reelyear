@@ -1041,7 +1041,9 @@ export function DashboardView({
                 {stats.totalHours > 0 ? `${stats.totalHours}h` : "—"}
               </p>
               <p className="mt-2 truncate text-xs text-[#F2ECE1]/60">
-                {stats.totalDays > 0 ? `${stats.totalDays} ${en.story.units.days}` : "—"}
+                {stats.totalMinutes > 0
+                  ? `${stats.totalMinutes.toLocaleString()}m · ${stats.totalDays} ${en.story.units.days}`
+                  : "—"}
               </p>
             </motion.button>
           </div>

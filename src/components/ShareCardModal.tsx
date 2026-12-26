@@ -544,7 +544,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   className="font-mono-tech pointer-events-none absolute bottom-16 left-[1px] text-[6.5px] font-bold tracking-[0.2em] text-[#E6A23C]/80"
                   style={{ writingMode: "vertical-rl" }}
                 >
-                  ▸ REEL {payload.year}
+                  ▸ SEATLOG {payload.year}
                 </span>
               </div>
 
