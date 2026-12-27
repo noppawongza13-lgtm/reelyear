@@ -177,14 +177,21 @@ function attachFilmSamples(
   });
 }
 
-function computeTopList(values: string[], limit = 6): BreakdownItem[] {
+function computeTopList(
+  values: string[],
+  limit = 6,
+  denominator?: number
+): BreakdownItem[] {
   const counts = new Map<string, number>();
   for (const val of values) {
     const clean = val.trim();
     if (!clean) continue;
     counts.set(clean, (counts.get(clean) ?? 0) + 1);
   }
-  const total = Array.from(counts.values()).reduce((sum, n) => sum + n, 0);
+  const total =
+    denominator && denominator > 0
+      ? denominator
+      : Array.from(counts.values()).reduce((sum, n) => sum + n, 0);
   if (total === 0) return [];
   return Array.from(counts.entries())
     .sort((a, b) => b[1] - a[1])
@@ -192,7 +199,7 @@ function computeTopList(values: string[], limit = 6): BreakdownItem[] {
     .map(([name, count]) => ({
       name,
       count,
-      percentage: Math.round((count / total) * 100),
+      percentage: Math.min(100, Math.round((count / total) * 100)),
     }));
 }
 
@@ -307,7 +314,7 @@ export function computeStats(
         value: val,
         count: films.length,
         percentage:
-          totalFilms > 0 ? Math.round((films.length / totalFilms) * 100) : 0,
+          ratedCount > 0 ? Math.round((films.length / ratedCount) * 100) : 0,
         films,
       };
     }),
@@ -362,11 +369,27 @@ export function computeStats(
       ? activeMonths.reduce((low, cur) => (cur.count < low.count ? cur : low))
       : null;
 
-  // Genres, countries, directors, cast (deduplicated per film for people counts)
-  const allGenres = entries.flatMap((e) => e.genres ?? []);
-  const allCountries = entries.flatMap((e) =>
-    (e.countries ?? []).map(normalizeCountryName)
-  );
+  // Genres & countries: deduplicate tags per film log and compute % of watched films with metadata
+  const allGenres: string[] = [];
+  let filmsWithGenres = 0;
+  const allCountries: string[] = [];
+  let filmsWithCountries = 0;
+  for (const e of entries) {
+    const uniqueEntryGenres = new Set(
+      (e.genres ?? []).map((g) => g.trim()).filter(Boolean)
+    );
+    if (uniqueEntryGenres.size > 0) {
+      filmsWithGenres += 1;
+      allGenres.push(...uniqueEntryGenres);
+    }
+    const uniqueEntryCountries = new Set(
+      (e.countries ?? []).map(normalizeCountryName).filter(Boolean)
+    );
+    if (uniqueEntryCountries.size > 0) {
+      filmsWithCountries += 1;
+      allCountries.push(...uniqueEntryCountries);
+    }
+  }
   const uniqueFilmEntries = Array.from(
     new Map(
       entries.map((e) => [`${e.title.toLowerCase()}__${e.year ?? ""}`, e])
@@ -414,8 +437,11 @@ export function computeStats(
     }
   }
 
-  const topGenres = attachFilmSamples(computeTopList(allGenres, 6), genreFilmMap);
-  const topCountries = computeTopList(allCountries, 6);
+  const topGenres = attachFilmSamples(
+    computeTopList(allGenres, 6, filmsWithGenres),
+    genreFilmMap
+  );
+  const topCountries = computeTopList(allCountries, 6, filmsWithCountries);
   const topDirectors = attachFilmSamples(computeTopPeople(allDirectors, 5), directorFilmMap);
   const topActors = attachFilmSamples(computeTopPeople(allActors, 5), actorFilmMap);
   const topActresses = attachFilmSamples(computeTopPeople(allActresses, 5), actressFilmMap);
