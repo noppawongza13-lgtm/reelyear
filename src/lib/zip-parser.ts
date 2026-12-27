@@ -65,22 +65,44 @@ function buildFromTables(
     if (r !== null) ratingsMap.set(filmKey(row.Name, parseYear(row.Year)), r);
   }
 
-  const reviewsMap = new Map<string, string>();
-  const reviewTagsMap = new Map<string, string[]>();
+  const reviewsByDate = new Map<string, string>();
+  const undatedReviewsByYear = new Map<string, string>();
+  const archiveReviewsMap = new Map<string, string>();
+  const reviewTagsByDate = new Map<string, string[]>();
+  const undatedReviewTagsByYear = new Map<string, string[]>();
+  const archiveReviewTagsMap = new Map<string, string[]>();
+
   for (const row of tables.reviews ?? []) {
     if (!row.Name) continue;
     const key = filmKey(row.Name, parseYear(row.Year));
-    const dateKey = row["Watched Date"] || row.Date || "";
+    const watchedDate = (row["Watched Date"] || "").trim();
+    const loggedDate = (row.Date || "").trim();
+    const dateKey = watchedDate || loggedDate;
+    const dateYear = dateKey.slice(0, 4);
+
     const parsedTags = parseTags(row.Tags);
     if (parsedTags.length > 0) {
-      reviewTagsMap.set(`${key}__${dateKey}`, parsedTags);
-      if (!reviewTagsMap.has(key)) reviewTagsMap.set(key, parsedTags);
+      if (watchedDate) reviewTagsByDate.set(`${key}__${watchedDate}`, parsedTags);
+      if (loggedDate && !reviewTagsByDate.has(`${key}__${loggedDate}`)) {
+        reviewTagsByDate.set(`${key}__${loggedDate}`, parsedTags);
+      }
+      if (!watchedDate && dateYear.length === 4 && !undatedReviewTagsByYear.has(`${key}__${dateYear}`)) {
+        undatedReviewTagsByYear.set(`${key}__${dateYear}`, parsedTags);
+      }
+      if (!archiveReviewTagsMap.has(key)) archiveReviewTagsMap.set(key, parsedTags);
     }
+
     if (!row.Review) continue;
     const cleanedReview = cleanReviewText(row.Review);
     if (!cleanedReview) continue;
-    reviewsMap.set(`${key}__${dateKey}`, cleanedReview);
-    if (!reviewsMap.has(key)) reviewsMap.set(key, cleanedReview);
+    if (watchedDate) reviewsByDate.set(`${key}__${watchedDate}`, cleanedReview);
+    if (loggedDate && !reviewsByDate.has(`${key}__${loggedDate}`)) {
+      reviewsByDate.set(`${key}__${loggedDate}`, cleanedReview);
+    }
+    if (!watchedDate && dateYear.length === 4 && !undatedReviewsByYear.has(`${key}__${dateYear}`)) {
+      undatedReviewsByYear.set(`${key}__${dateYear}`, cleanedReview);
+    }
+    if (!archiveReviewsMap.has(key)) archiveReviewsMap.set(key, cleanedReview);
   }
 
   const entries: FilmEntry[] = [];
@@ -93,21 +115,24 @@ function buildFromTables(
       if (!title) return;
       const filmYear = parseYear(row.Year);
       const watchedDate = (row["Watched Date"] || row.Date || "").trim() || null;
+      const loggedDate = (row.Date || "").trim() || null;
+      const entryYear = watchedDate ? watchedDate.slice(0, 4) : "";
       const key = filmKey(title, filmYear);
       loggedKeys.add(key);
       const rating = parseRating(row.Rating) ?? ratingsMap.get(key) ?? null;
       const rewatch = (row.Rewatch || "").trim().toLowerCase() === "yes";
       const review =
-        (watchedDate && reviewsMap.get(`${key}__${watchedDate}`)) ||
-        reviewsMap.get(key) ||
+        (watchedDate && reviewsByDate.get(`${key}__${watchedDate}`)) ||
+        (loggedDate && reviewsByDate.get(`${key}__${loggedDate}`)) ||
+        (entryYear && undatedReviewsByYear.get(`${key}__${entryYear}`)) ||
         null;
+      const matchedReviewTags =
+        (watchedDate && reviewTagsByDate.get(`${key}__${watchedDate}`)) ||
+        (loggedDate && reviewTagsByDate.get(`${key}__${loggedDate}`)) ||
+        (entryYear && undatedReviewTagsByYear.get(`${key}__${entryYear}`)) ||
+        [];
       const tags = Array.from(
-        new Set([
-          ...parseTags(row.Tags),
-          ...((watchedDate && reviewTagsMap.get(`${key}__${watchedDate}`)) ||
-            reviewTagsMap.get(key) ||
-            []),
-        ])
+        new Set([...parseTags(row.Tags), ...matchedReviewTags])
       );
 
       entries.push({
@@ -143,8 +168,8 @@ function buildFromTables(
         rating: parseRating(row.Rating) ?? ratingsMap.get(key) ?? null,
         rewatch: false,
         liked: likesSet.has(key),
-        tags: reviewTagsMap.get(key) ?? [],
-        review: reviewsMap.get(key) ?? null,
+        tags: archiveReviewTagsMap.get(key) ?? [],
+        review: archiveReviewsMap.get(key) ?? null,
         letterboxdUrl: row["Letterboxd URI"]?.trim() || undefined,
       });
     });
@@ -158,15 +183,20 @@ function buildFromTables(
       if (!title) return;
       const filmYear = parseYear(row.Year);
       const key = filmKey(title, filmYear);
+      const fallbackDate = (row.Date || "").trim() || null;
+      const fallbackYear = fallbackDate ? fallbackDate.slice(0, 4) : "";
       entries.push({
         id: `fallback-${index}-${title}`,
         title,
         year: filmYear,
-        watchedDate: (row.Date || "").trim() || null,
+        watchedDate: fallbackDate,
         rating: parseRating(row.Rating) ?? ratingsMap.get(key) ?? null,
         rewatch: false,
         liked: likesSet.has(key),
-        review: reviewsMap.get(key) ?? null,
+        review:
+          (fallbackDate && reviewsByDate.get(`${key}__${fallbackDate}`)) ||
+          (fallbackYear && undatedReviewsByYear.get(`${key}__${fallbackYear}`)) ||
+          null,
         letterboxdUrl: row["Letterboxd URI"]?.trim() || undefined,
       });
     });

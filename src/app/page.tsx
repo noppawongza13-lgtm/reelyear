@@ -400,6 +400,7 @@ export default function HomePage() {
           <WrappedStory
             key="story"
             payload={payload}
+            entries={scopedEntries}
             stats={stats}
             modalOpen={exportOpen}
             onOpenDashboard={() => setView("dashboard")}

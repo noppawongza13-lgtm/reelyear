@@ -22,7 +22,7 @@ import {
   Clock,
   Link2,
 } from "lucide-react";
-import type { BreakdownItem, ComputedStats, RecapPayload } from "@/types/recap";
+import type { BreakdownItem, ComputedStats, FilmEntry, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
 import type { Dictionary } from "@/lib/i18n/types";
 import {
@@ -64,6 +64,7 @@ const BACK_ZONE = 0.33; // left third = back, rest = next
 
 interface WrappedStoryProps {
   payload: RecapPayload;
+  entries?: FilmEntry[];
   stats: ComputedStats;
   modalOpen?: boolean;
   onOpenDashboard: () => void;
@@ -441,6 +442,7 @@ function CastBillingColumn({
 
 export function WrappedStory({
   payload,
+  entries,
   stats,
   modalOpen = false,
   onOpenDashboard,
@@ -1329,7 +1331,8 @@ export function WrappedStory({
           "#8C8272",
           "#57524A",
         ];
-        const validYears = payload.entries
+        const scopePool = entries ?? payload.entries;
+        const validYears = scopePool
           .map((e) => e.year)
           .filter((y): y is number => typeof y === "number" && y >= 1888 && y <= payload.year + 1);
         const minFilmYear =
