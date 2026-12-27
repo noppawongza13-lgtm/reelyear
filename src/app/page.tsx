@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import type { FilmEntry, RecapPayload } from "@/types/recap";
@@ -160,8 +160,12 @@ async function enrichWithTmdb(
   return { entries: enriched, favorites: enrichedFavorites, enabled };
 }
 
+const emptySubscribe = () => () => {};
+const getClientMaxCalendarYear = () => Math.max(2026, new Date().getFullYear());
+const getServerMaxCalendarYear = () => 2026;
+
 export default function HomePage() {
-  const { t: en } = useI18n();
+  const { t: en, recapYear, setRecapYear } = useI18n();
   const [view, setView] = useState<ViewMode>("landing");
   const [loadingText, setLoadingText] = useState<string>(en.loading.fetchingLink);
   const [error, setError] = useState<string | null>(null);
@@ -169,7 +173,32 @@ export default function HomePage() {
   const [scope, setScope] = useState<"year" | "all">("year");
   const [exportOpen, setExportOpen] = useState(false);
   const [allTimeProgress, setAllTimeProgress] = useState<{ done: number; total: number } | null>(null);
+  const maxCalendarYear = useSyncExternalStore(
+    emptySubscribe,
+    getClientMaxCalendarYear,
+    getServerMaxCalendarYear
+  );
   const allTimeEnrichingRef = React.useRef(false);
+
+  const landingYearOptions = useMemo(() => {
+    const top = Math.max(2026, maxCalendarYear, recapYear);
+    const list: number[] = [];
+    for (let y = top; y >= 2020; y--) {
+      list.push(y);
+    }
+    return list;
+  }, [maxCalendarYear, recapYear]);
+
+  const availableYears = useMemo(() => {
+    if (!payload) return [];
+    const set = new Set<number>();
+    for (const e of payload.entries) {
+      if (!e.watchedDate) continue;
+      const y = Number(e.watchedDate.slice(0, 4));
+      if (Number.isInteger(y) && y >= 1990 && y <= 2100) set.add(y);
+    }
+    return Array.from(set).sort((a, b) => b - a);
+  }, [payload]);
 
   // Warm up the Story chunk silently during the 3-2-1 film countdown so transition is instant
   useEffect(() => {
@@ -214,6 +243,55 @@ export default function HomePage() {
     }
   };
 
+  const handleChangeYear = async (nextYear: number) => {
+    if (!payload) return;
+    setRecapYear(nextYear);
+    setScope("year");
+    setPayload((prev) => (prev ? { ...prev, year: nextYear } : prev));
+    if (payload.source === "demo") return;
+
+    const yearEntries = filterEntriesByYear(payload.entries, nextYear, "year");
+    const unenriched = yearEntries.filter((e) => !e.posterUrl && !e.genres?.length);
+    if (unenriched.length === 0) return;
+
+    const fromStory = view === "story";
+    if (fromStory) {
+      setLoadingText(en.loading.enrichingTmdb);
+      setView("loading");
+    } else {
+      setAllTimeProgress({ done: 0, total: unenriched.length });
+    }
+
+    try {
+      const { entries: enrichedBatch, enabled } = await enrichWithTmdb(
+        unenriched,
+        [],
+        (done, total) => {
+          if (fromStory) {
+            setLoadingText(`${en.loading.enrichingTmdb} (${done}/${total})`);
+          } else {
+            setAllTimeProgress({ done, total });
+          }
+        }
+      );
+      if (enabled && enrichedBatch.length > 0) {
+        const map = new Map(enrichedBatch.map((e) => [e.id, e]));
+        setPayload((prev) =>
+          prev
+            ? {
+                ...prev,
+                entries: prev.entries.map((e) => map.get(e.id) ?? e),
+                tmdbEnabled: true,
+              }
+            : prev
+        );
+      }
+    } finally {
+      setAllTimeProgress(null);
+      if (fromStory) setView("story");
+    }
+  };
+
   const scopedEntries = useMemo(() => {
     if (!payload) return [];
     return filterEntriesByYear(payload.entries, payload.year, scope);
@@ -226,12 +304,12 @@ export default function HomePage() {
         : scope === "all"
         ? "All Time"
         : String(payload.year)
-      : "2026";
+      : String(recapYear);
     return computeStats(scopedEntries, label, {
       partial: Boolean(payload?.isPartial),
-      targetYear: payload?.year ?? 2026,
+      targetYear: payload?.year ?? recapYear,
     });
-  }, [scopedEntries, payload, scope]);
+  }, [scopedEntries, payload, scope, recapYear]);
 
   const handleSubmitLink = async (input: string) => {
     setError(null);
@@ -242,7 +320,7 @@ export default function HomePage() {
       const res = await fetch("/api/letterboxd", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input, year: 2026 }),
+        body: JSON.stringify({ input, year: recapYear }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -257,10 +335,26 @@ export default function HomePage() {
       );
 
       setLoadingText(en.loading.finalizing);
-      const year2026Entries = filterEntriesByYear(entries, loaded.year, "year");
-      const targetScope: "year" | "all" = year2026Entries.length > 0 ? "year" : "all";
+      let activeYear = loaded.year;
+      let yearEntries = filterEntriesByYear(entries, activeYear, "year");
+      if (yearEntries.length === 0) {
+        const detectedYears = Array.from(
+          new Set(
+            entries
+              .map((e) => (e.watchedDate ? Number(e.watchedDate.slice(0, 4)) : NaN))
+              .filter((y) => Number.isInteger(y) && y >= 1990 && y <= 2100)
+          )
+        ).sort((a, b) => b - a);
+        if (detectedYears.length > 0) {
+          activeYear = detectedYears[0];
+          yearEntries = filterEntriesByYear(entries, activeYear, "year");
+          setRecapYear(activeYear);
+        }
+      }
+      const targetScope: "year" | "all" = yearEntries.length > 0 ? "year" : "all";
       setPayload({
         ...loaded,
+        year: activeYear,
         profile: { ...loaded.profile, favorites },
         entries,
         tmdbEnabled: enabled,
@@ -282,7 +376,7 @@ export default function HomePage() {
 
     try {
       const { parseLetterboxdFile } = await import("@/lib/zip-parser");
-      const loaded = await parseLetterboxdFile(file, 2026);
+      const loaded = await parseLetterboxdFile(file, recapYear);
       // Keep the display name / avatar we may already have from link mode
       if (payload && payload.profile.username === loaded.profile.username) {
         loaded.profile = {
@@ -294,12 +388,27 @@ export default function HomePage() {
           avatarUrl: loaded.profile.avatarUrl ?? payload.profile.avatarUrl,
         };
       }
-      const year2026Entries = filterEntriesByYear(loaded.entries, 2026, "year");
-      const targetScope: "year" | "all" = year2026Entries.length > 0 ? "year" : "all";
+      let activeYear = recapYear;
+      let yearEntries = filterEntriesByYear(loaded.entries, activeYear, "year");
+      if (yearEntries.length === 0) {
+        const detectedYears = Array.from(
+          new Set(
+            loaded.entries
+              .map((e) => (e.watchedDate ? Number(e.watchedDate.slice(0, 4)) : NaN))
+              .filter((y) => Number.isInteger(y) && y >= 1990 && y <= 2100)
+          )
+        ).sort((a, b) => b - a);
+        if (detectedYears.length > 0) {
+          activeYear = detectedYears[0];
+          yearEntries = filterEntriesByYear(loaded.entries, activeYear, "year");
+          setRecapYear(activeYear);
+        }
+      }
+      const targetScope: "year" | "all" = yearEntries.length > 0 ? "year" : "all";
 
       setLoadingText(en.loading.enrichingTmdb);
       const entriesToEnrich =
-        targetScope === "year" ? year2026Entries : loaded.entries.slice(0, 220);
+        targetScope === "year" ? yearEntries : loaded.entries.slice(0, 220);
       const {
         entries: enrichedSubset,
         favorites,
@@ -314,6 +423,7 @@ export default function HomePage() {
       setLoadingText(en.loading.finalizing);
       setPayload({
         ...loaded,
+        year: activeYear,
         profile: { ...loaded.profile, favorites },
         entries: mergedEntries,
         tmdbEnabled: enabled,
@@ -330,6 +440,7 @@ export default function HomePage() {
 
   const handleLoadDemo = async () => {
     setError(null);
+    setRecapYear(2026);
     setView("loading");
     setLoadingText(en.loading.finalizing);
     const { getDemoRecapData } = await import("@/lib/demo-data");
@@ -376,6 +487,9 @@ export default function HomePage() {
         {view === "landing" && (
           <LandingView
             key="landing"
+            selectedYear={recapYear}
+            yearOptions={landingYearOptions}
+            onChangeYear={setRecapYear}
             onSubmitLink={handleSubmitLink}
             onUploadFile={handleUploadFile}
             onLoadDemo={handleLoadDemo}
@@ -398,10 +512,12 @@ export default function HomePage() {
 
         {view === "story" && payload && (
           <WrappedStory
-            key="story"
+            key={`story-${payload.year}`}
             payload={payload}
             entries={scopedEntries}
             stats={stats}
+            availableYears={availableYears}
+            onChangeYear={handleChangeYear}
             modalOpen={exportOpen}
             onOpenDashboard={() => setView("dashboard")}
             onOpenExport={() => setExportOpen(true)}
@@ -417,6 +533,8 @@ export default function HomePage() {
             stats={stats}
             scope={scope}
             onChangeScope={handleChangeScope}
+            availableYears={availableYears}
+            onChangeYear={handleChangeYear}
             allTimeProgress={allTimeProgress}
             onReplayStory={() => setView("story")}
             onOpenExport={() => setExportOpen(true)}

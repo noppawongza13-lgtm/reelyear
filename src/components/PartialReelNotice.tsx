@@ -97,6 +97,7 @@ export function PartialReelNotice({
           headerLeft="REEL CHANGE · FULL ARCHIVE"
           stampText="FULL YEAR"
           showBarcode
+          year={payload.year}
         >
           <div className="p-5 sm:p-6">
             {/* Editorial Serif-Numbered Steps divided by black ink hairlines */}

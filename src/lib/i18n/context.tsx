@@ -42,6 +42,34 @@ const CJK_FONT_URLS: Partial<Record<Locale, string>> = {
 
 const STORAGE_KEY = "reel2026_locale";
 
+export function getDefaultRecapYear(): number {
+  if (typeof window === "undefined") return 2026;
+  const now = new Date();
+  const calYear = now.getFullYear();
+  // During January of a new year (peak Year-in-Review season), default to the year that just wrapped
+  const suggested = now.getMonth() === 0 ? calYear - 1 : calYear;
+  return Math.max(2026, suggested);
+}
+
+function applyYearToDict<T>(value: T, year: number): T {
+  if (year === 2026) return value;
+  const yearStr = String(year);
+  if (typeof value === "string") {
+    return (value.includes("2026") ? value.replace(/2026/g, yearStr) : value) as unknown as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => applyYearToDict(item, year)) as unknown as T;
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = applyYearToDict(v, year);
+    }
+    return out as T;
+  }
+  return value;
+}
+
 const localeListeners = new Set<() => void>();
 
 function subscribeLocale(cb: () => void): () => void {
@@ -80,9 +108,14 @@ interface I18nContextValue {
   locales: LocaleMeta[];
   t: Dictionary;
   setLocale: (next: Locale) => void;
+  recapYear: number;
+  setRecapYear: (year: number) => void;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
+
+const emptySubscribe = () => () => {};
+const getServerYearSnapshot = () => 2026;
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const locale = useSyncExternalStore(
@@ -90,8 +123,21 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     getLocaleSnapshot,
     getServerLocaleSnapshot
   );
+  const defaultRecapYear = useSyncExternalStore(
+    emptySubscribe,
+    getDefaultRecapYear,
+    getServerYearSnapshot
+  );
+  const [overrideYear, setOverrideYear] = useState<number | null>(null);
+  const recapYear = overrideYear ?? defaultRecapYear;
   const [reelFlash, setReelFlash] = useState<LocaleMeta | null>(null);
   const timerRef = useRef<number | null>(null);
+
+  const setRecapYear = useCallback((year: number) => {
+    if (Number.isInteger(year) && year >= 1990 && year <= 2100) {
+      setOverrideYear(year);
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -133,15 +179,22 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     [locale]
   );
 
+  const yearDict = useMemo(
+    () => applyYearToDict(DICTIONARIES[locale] ?? en, recapYear),
+    [locale, recapYear]
+  );
+
   const value = useMemo<I18nContextValue>(
     () => ({
       locale,
       meta,
       locales: LOCALES,
-      t: DICTIONARIES[locale] ?? en,
+      t: yearDict,
       setLocale,
+      recapYear,
+      setRecapYear,
     }),
-    [locale, meta, setLocale]
+    [locale, meta, yearDict, setLocale, recapYear, setRecapYear]
   );
 
   return (
@@ -169,7 +222,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF8000]" />
               <span className="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-[#F2ECE1] uppercase">
-                {reelFlash.nativeName} · 35MM
+                {reelFlash.nativeName} · SEATLOG
               </span>
             </motion.div>
           </motion.div>
@@ -188,6 +241,8 @@ export function useI18n(): I18nContextValue {
       locales: LOCALES,
       t: en,
       setLocale: () => {},
+      recapYear: 2026,
+      setRecapYear: () => {},
     };
   }
   return ctx;

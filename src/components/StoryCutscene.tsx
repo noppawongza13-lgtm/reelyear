@@ -147,6 +147,7 @@ interface StoryCutsceneProps {
   slideId: string;
   copy: { lead: string; punch: string };
   sceneNumber: number;
+  year?: number;
   durationMs: number;
   paused: boolean;
   onDone: () => void;
@@ -888,11 +889,18 @@ export function StoryCutscene({
   slideId,
   copy,
   sceneNumber,
+  year = 2026,
   durationMs,
   paused,
   onDone,
 }: StoryCutsceneProps) {
-  const cfg = CUTSCENE_CONFIGS[slideId] ?? FALLBACK_CONFIG;
+  const rawCfg = CUTSCENE_CONFIGS[slideId] ?? FALLBACK_CONFIG;
+  const yearStr = String(year);
+  const cfg: CutsceneConfig = {
+    ...rawCfg,
+    badge: rawCfg.badge.replace(/2026/g, yearStr),
+    headerMeta: (rawCfg.headerMeta ?? `SEATLOG · ${yearStr}`).replace(/2026/g, yearStr),
+  };
 
   switch (cfg.variant) {
     case "intertitle":

@@ -19,6 +19,7 @@ import {
   Globe,
   BookOpen,
   Clapperboard,
+  ChevronDown,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { UTILITY_COPY } from "@/lib/i18n/recap-copy";
@@ -29,6 +30,9 @@ import { GuideModal } from "./GuideModal";
 import { TicketBarcode } from "./TicketCard";
 
 interface LandingViewProps {
+  selectedYear: number;
+  yearOptions: number[];
+  onChangeYear: (year: number) => void;
   onSubmitLink: (input: string) => void;
   onUploadFile: (file: File) => void;
   onLoadDemo: () => void;
@@ -57,6 +61,9 @@ const MARQUEE_ITEMS = [
 const MOBILE_FRAMES = ["01A", "02A", "03A", "04A", "05A", "06A", "07A", "08A", "09A", "10A"];
 
 export function LandingView({
+  selectedYear,
+  yearOptions,
+  onChangeYear,
   onSubmitLink,
   onUploadFile,
   onLoadDemo,
@@ -69,6 +76,8 @@ export function LandingView({
     locale === "ru" || locale === "es" || locale === "fr" || locale === "pt";
   const [mode, setMode] = useState<"link" | "upload">("link");
   const [guideOpen, setGuideOpen] = useState(false);
+  const [yearMenuOpen, setYearMenuOpen] = useState(false);
+  const yearMenuRef = useRef<HTMLDivElement>(null);
   const [linkInput, setLinkInput] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [tearing, setTearing] = useState(false);
@@ -98,6 +107,24 @@ export function LandingView({
     }, 2800);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!yearMenuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (yearMenuRef.current && !yearMenuRef.current.contains(e.target as Node)) {
+        setYearMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setYearMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [yearMenuOpen]);
 
   // Measure active tab panel height so the ticket stub stretches/shrinks smoothly
   // when switching between Paste Link and Upload ZIP / CSV.
@@ -322,7 +349,7 @@ export function LandingView({
               key={idx}
               className="font-display text-6xl tracking-wide text-[#F2ECE1] italic sm:text-8xl"
             >
-              {item} <span className="not-italic text-[#FF8000]">·</span>
+              {item.replace("2026", String(selectedYear))} <span className="not-italic text-[#FF8000]">·</span>
             </span>
           ))}
         </div>
@@ -486,14 +513,57 @@ export function LandingView({
                     </motion.span>
                   </AnimatePresence>
                 </div>
-                <motion.span
-                  initial={{ scale: 1.9, opacity: 0, rotate: -14 }}
-                  animate={{ scale: 1, opacity: 0.92, rotate: -4 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.4 }}
-                  className="cinema-stamp font-mono-tech shrink-0 rounded bg-[#F2ECE1] px-2 py-0.5 text-[8px] font-bold tracking-[0.18em] select-none sm:text-[9px]"
-                >
-                  2026 RECAP
-                </motion.span>
+                <div ref={yearMenuRef} className="relative shrink-0">
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setYearMenuOpen((o) => !o)}
+                    aria-expanded={yearMenuOpen}
+                    aria-label={`Select recap year (${selectedYear})`}
+                    className="cinema-stamp font-mono-tech inline-flex items-center gap-1 rounded bg-[#F2ECE1] px-2 py-0.5 text-[8.5px] font-bold tracking-[0.16em] transition-colors hover:bg-[#C83223]/12 sm:px-2.5 sm:text-[9.5px]"
+                  >
+                    <span>{selectedYear} RECAP</span>
+                    <ChevronDown
+                      className={`h-2.5 w-2.5 transition-transform duration-150 ${
+                        yearMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </motion.button>
+
+                  <AnimatePresence>
+                    {yearMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6, scale: 0.94 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                        transition={{ duration: 0.16 }}
+                        className="absolute right-0 z-50 mt-1.5 grid min-w-[144px] grid-cols-2 gap-1 rounded-xl border border-[#141414]/20 bg-[#F5EFE3] p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.35)]"
+                      >
+                        {yearOptions.map((yr) => {
+                          const isSelected = yr === selectedYear;
+                          return (
+                            <button
+                              key={yr}
+                              type="button"
+                              onClick={() => {
+                                onChangeYear(yr);
+                                setYearMenuOpen(false);
+                              }}
+                              className={`font-mono-tech rounded-lg px-2.5 py-1.5 text-center text-[11px] font-bold tracking-[0.08em] transition-colors ${
+                                isSelected
+                                  ? "bg-[#141414] text-[#FF8000]"
+                                  : "text-[#141414]/80 hover:bg-[#141414]/10 hover:text-[#141414]"
+                              }`}
+                            >
+                              {yr}
+                            </button>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
 
               {/* Sliding Spring Tab Switcher with tactile icon animation */}

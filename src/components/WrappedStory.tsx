@@ -21,6 +21,7 @@ import {
   Loader2,
   Clock,
   Link2,
+  ChevronDown,
 } from "lucide-react";
 import type { BreakdownItem, ComputedStats, FilmEntry, RecapPayload } from "@/types/recap";
 import { useI18n } from "@/lib/i18n/context";
@@ -66,6 +67,8 @@ interface WrappedStoryProps {
   payload: RecapPayload;
   entries?: FilmEntry[];
   stats: ComputedStats;
+  availableYears?: number[];
+  onChangeYear?: (year: number) => void;
   modalOpen?: boolean;
   onOpenDashboard: () => void;
   onOpenExport: () => void;
@@ -444,6 +447,8 @@ export function WrappedStory({
   payload,
   entries,
   stats,
+  availableYears = [],
+  onChangeYear,
   modalOpen = false,
   onOpenDashboard,
   onOpenExport,
@@ -480,9 +485,11 @@ export function WrappedStory({
   const [docHidden, setDocHidden] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [yearMenuOpen, setYearMenuOpen] = useState(false);
+  const yearMenuRef = useRef<HTMLDivElement>(null);
 
   const paused =
-    held || manualPaused || scrollPaused || docHidden || modalOpen || saveState === "saving";
+    held || manualPaused || scrollPaused || docHidden || modalOpen || yearMenuOpen || saveState === "saving";
   const isPartial = Boolean(payload.isPartial);
   const currentSlide = slides[index] ?? "intro";
   const isLast = index === slides.length - 1;
@@ -562,6 +569,24 @@ export function WrappedStory({
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
+
+  useEffect(() => {
+    if (!yearMenuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (yearMenuRef.current && !yearMenuRef.current.contains(e.target as Node)) {
+        setYearMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setYearMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [yearMenuOpen]);
 
   useEffect(() => {
     return () => {
@@ -2995,6 +3020,63 @@ export function WrappedStory({
           </div>
 
           <div className="flex items-center gap-2">
+            {availableYears.length > 1 && onChangeYear && (
+              <div ref={yearMenuRef} data-no-nav className="relative">
+                <button
+                  data-no-nav
+                  type="button"
+                  onClick={() => setYearMenuOpen((o) => !o)}
+                  aria-expanded={yearMenuOpen}
+                  aria-label={`Switch recap year (${payload.year})`}
+                  className={`font-mono-tech inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold tracking-[0.08em] transition-colors ${
+                    yearMenuOpen
+                      ? "border-[#FF8000] bg-[#FF8000]/16 text-[#FF8000]"
+                      : "border-[#F2ECE1]/18 bg-[#16181d] text-[#F2ECE1]/90 hover:border-[#FF8000] hover:text-[#FF8000]"
+                  }`}
+                >
+                  <span>{payload.year}</span>
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform duration-150 ${
+                      yearMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                <AnimatePresence>
+                  {yearMenuOpen && (
+                    <motion.div
+                      data-no-nav
+                      initial={{ opacity: 0, y: -6, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                      transition={{ duration: 0.16 }}
+                      className="scroll-area scroll-dark absolute right-0 z-50 mt-1.5 grid max-h-52 min-w-[132px] grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-[#F2ECE1]/18 bg-[#14161c] p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.65)]"
+                    >
+                      {availableYears.map((yr) => {
+                        const active = yr === payload.year;
+                        return (
+                          <button
+                            key={yr}
+                            data-no-nav
+                            type="button"
+                            onClick={() => {
+                              setYearMenuOpen(false);
+                              if (yr !== payload.year) onChangeYear(yr);
+                            }}
+                            className={`font-mono-tech rounded-lg px-2 py-1.5 text-center text-[11px] font-bold tracking-[0.08em] transition-colors ${
+                              active
+                                ? "bg-[#FF8000] text-[#0E0F12]"
+                                : "text-[#F2ECE1]/78 hover:bg-[#F2ECE1]/10 hover:text-[#F2ECE1]"
+                            }`}
+                          >
+                            {yr}
+                          </button>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
             <button
               data-no-nav
               type="button"
@@ -3035,6 +3117,7 @@ export function WrappedStory({
                 slideId={currentSlide}
                 copy={cutCopy}
                 sceneNumber={index}
+                year={payload.year}
                 durationMs={CUTSCENE_MS}
                 paused={paused}
                 onDone={() => setPhase("slide")}

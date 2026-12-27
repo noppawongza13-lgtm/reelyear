@@ -19,6 +19,7 @@ import {
   Repeat,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Loader2,
   Quote,
 } from "lucide-react";
@@ -45,6 +46,8 @@ interface DashboardViewProps {
   stats: ComputedStats;
   scope: "year" | "all";
   onChangeScope: (scope: "year" | "all") => void;
+  availableYears?: number[];
+  onChangeYear?: (year: number) => void;
   allTimeProgress?: { done: number; total: number } | null;
   onReplayStory: () => void;
   onOpenExport: () => void;
@@ -476,6 +479,8 @@ export function DashboardView({
   stats,
   scope,
   onChangeScope,
+  availableYears = [],
+  onChangeYear,
   allTimeProgress,
   onReplayStory,
   onOpenExport,
@@ -486,7 +491,17 @@ export function DashboardView({
     locale === "th" || locale === "zh" || locale === "ja" || locale === "ko";
   const localizedPersona = CRITIC_PERSONAS[locale][getPersonaKey(stats.avgRating)];
   const shortMonths = SHORT_MONTHS[locale];
-  const extra = DASHBOARD_EXTRA_COPY[locale];
+  const extra = useMemo(() => {
+    const base = DASHBOARD_EXTRA_COPY[locale];
+    if (payload.year === 2026) return base;
+    const yr = String(payload.year);
+    return {
+      ...base,
+      watchedYearTitle: base.watchedYearTitle.replace(/2026/g, yr),
+      tabAllWatched: base.tabAllWatched.replace(/2026/g, yr),
+      tabTheatrical: base.tabTheatrical.replace(/2026/g, yr),
+    };
+  }, [locale, payload.year]);
 
   const numericScopeYear = Number.parseInt(stats.scopeLabel, 10);
   const localizedOwner = !Number.isNaN(numericScopeYear)
@@ -505,7 +520,27 @@ export function DashboardView({
   const [selectedFilm, setSelectedFilm] = useState<FilmEntry | null>(null);
   const [drilldown, setDrilldown] = useState<DrilldownSelection | null>(null);
   const [isDesktop, setIsDesktop] = useState(true);
+  const [yearMenuOpen, setYearMenuOpen] = useState(false);
+  const yearMenuRef = useRef<HTMLDivElement>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (!yearMenuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (yearMenuRef.current && !yearMenuRef.current.contains(e.target as Node)) {
+        setYearMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setYearMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [yearMenuOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -775,36 +810,100 @@ export function DashboardView({
             </div>
 
             {payload.hasFullArchive && (
-              <div className="relative col-span-2 grid grid-cols-2 rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5 sm:inline-flex sm:w-auto">
-                {(
-                  [
-                    { id: "year", label: en.dashboard.scope2026 },
-                    { id: "all", label: en.dashboard.scopeAll },
-                  ] as const
-                ).map((item) => {
-                  const active = scope === item.id;
-                  return (
+              <div className="col-span-2 flex flex-wrap items-center gap-2 sm:inline-flex sm:w-auto">
+                {availableYears.length > 1 && onChangeYear && (
+                  <div ref={yearMenuRef} className="relative">
                     <button
-                      key={item.id}
                       type="button"
-                      onClick={() => handleScopeSwitch(item.id)}
-                      className={`relative z-10 rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
-                        active
-                          ? "text-[#141414]"
-                          : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                      onClick={() => setYearMenuOpen((o) => !o)}
+                      aria-expanded={yearMenuOpen}
+                      aria-label={`Select recap year (${payload.year})`}
+                      className={`font-mono-tech inline-flex h-[34px] items-center gap-1.5 rounded-[4px] border px-3 text-xs font-bold tracking-[0.08em] transition-colors ${
+                        yearMenuOpen
+                          ? "border-[#FF8000] bg-[#FF8000]/16 text-[#FF8000]"
+                          : "border-[#FF8000]/45 bg-[#111216] text-[#FF8000] hover:border-[#FF8000]"
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="dashboard-scope-pill"
-                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                          className="absolute inset-0 -z-10 rounded-[3px] bg-[#F2ECE1]"
-                        />
-                      )}
-                      {item.label}
+                      <span>{payload.year}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                          yearMenuOpen ? "rotate-180" : ""
+                        }`}
+                      />
                     </button>
-                  );
-                })}
+                    <AnimatePresence>
+                      {yearMenuOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6, scale: 0.94 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                          transition={{ duration: 0.16 }}
+                          className="scroll-area scroll-dark absolute left-0 z-50 mt-1.5 grid max-h-52 min-w-[132px] grid-cols-2 gap-1 overflow-y-auto rounded-xl border border-[#F2ECE1]/18 bg-[#14161c] p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.65)]"
+                        >
+                          {availableYears.map((yr) => {
+                            const active = yr === payload.year;
+                            return (
+                              <button
+                                key={yr}
+                                type="button"
+                                onClick={() => {
+                                  setYearMenuOpen(false);
+                                  if (yr !== payload.year) {
+                                    setDrilldown(null);
+                                    setSelectedLogYear("all");
+                                    setYearGalleryTab("all");
+                                    setHighlightPage(0);
+                                    setGalleryPage(0);
+                                    onChangeYear(yr);
+                                  }
+                                }}
+                                className={`font-mono-tech rounded-lg px-2 py-1.5 text-center text-[11px] font-bold tracking-[0.08em] transition-colors ${
+                                  active
+                                    ? "bg-[#FF8000] text-[#0E0F12]"
+                                    : "text-[#F2ECE1]/78 hover:bg-[#F2ECE1]/10 hover:text-[#F2ECE1]"
+                                }`}
+                              >
+                                {yr}
+                              </button>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
+
+                <div className="relative grid flex-1 grid-cols-2 rounded-[4px] border border-[#F2ECE1]/18 bg-[#111216] p-0.5 sm:inline-flex sm:flex-none">
+                  {(
+                    [
+                      { id: "year", label: en.dashboard.scope2026 },
+                      { id: "all", label: en.dashboard.scopeAll },
+                    ] as const
+                  ).map((item) => {
+                    const active = scope === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleScopeSwitch(item.id)}
+                        className={`relative z-10 rounded-[3px] px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
+                          active
+                            ? "text-[#141414]"
+                            : "text-[#F2ECE1]/58 hover:text-[#F2ECE1]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="dashboard-scope-pill"
+                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                            className="absolute inset-0 -z-10 rounded-[3px] bg-[#F2ECE1]"
+                          />
+                        )}
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
@@ -893,6 +992,7 @@ export function DashboardView({
               headerLeft="BOX OFFICE · TOTAL"
               stampText={scope === "all" ? "ALL TIME" : String(payload.year)}
               showBarcode
+              year={payload.year}
             >
               <div className="px-5 py-4">
                 <p className="font-mono-tech text-[9.5px] font-bold tracking-[0.18em] text-[#57524A] uppercase">
