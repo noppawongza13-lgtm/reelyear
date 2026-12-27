@@ -358,9 +358,48 @@ export function LandingView({
       {/* Top Header with live running timecode (z-40 so Language dropdown always sits cleanly above center stage) */}
       <header className="relative z-40 mt-5 flex w-full max-w-5xl shrink-0 items-center justify-between lg:mt-0">
         <div className="flex items-center gap-2.5">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#F2ECE1]/20 bg-[#16181d]">
-            <Ticket className="h-4 w-4 text-[#FF8000]" />
-          </div>
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            className="h-8 w-8 shrink-0"
+            aria-hidden="true"
+          >
+            <defs>
+              <clipPath id="seatlog-header-ticket">
+                <path d="M13 15H51A4 4 0 0 1 55 19V26A6 6 0 0 0 55 38V45A4 4 0 0 1 51 49H13A4 4 0 0 1 9 45V38A6 6 0 0 0 9 26V19A4 4 0 0 1 13 15Z" />
+              </clipPath>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="#16181d" />
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="14"
+              stroke="#F2ECE1"
+              strokeOpacity="0.2"
+              strokeWidth="2"
+            />
+            <g clipPath="url(#seatlog-header-ticket)">
+              <rect x="9" y="15" width="33" height="34" fill="#F2ECE1" />
+              <rect x="42" y="15" width="13" height="34" fill="#FF8000" />
+              <line
+                x1="42"
+                y1="18"
+                x2="42"
+                y2="46"
+                stroke="#0E0F12"
+                strokeWidth="2"
+                strokeDasharray="3 3"
+                strokeLinecap="round"
+                strokeOpacity="0.55"
+              />
+              <path
+                d="M27.5 22.5L30.05 28.4L36.5 29.05L31.65 33.3L33.05 39.6L27.5 36.35L21.95 39.6L23.35 33.3L18.5 29.05L24.95 28.4L27.5 22.5Z"
+                fill="#141414"
+              />
+            </g>
+          </svg>
           <span className="font-brand-mono text-xs font-semibold tracking-[0.22em] text-[#F2ECE1]">
             {en.brand.name}
           </span>
