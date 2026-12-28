@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const th: Dictionary = {
   brand: {
-    name: "SEATLOG",
+    name: "URMOVIES",
     tagline: "สรุปการดูหนังประจำปีของคุณ",
   },
   nav: {
@@ -10,7 +10,7 @@ export const th: Dictionary = {
     language: "ภาษา",
   },
   landing: {
-    eyebrow: "รีแคปปี 2026 · SEATLOG",
+    eyebrow: "รีแคปปี 2026 · URMOVIES",
     headlineLine1: "ปี 2026 ของคุณ",
     headlineLine2: "ในตั๋วใบเดียว",
     subcopy:
@@ -42,7 +42,7 @@ export const th: Dictionary = {
   },
   guide: {
     eyebrow: "คู่มือห้องฉายภาพยนตร์",
-    title: "วิธีใช้งาน Seatlog",
+    title: "วิธีใช้งาน URMOVIES",
     subtitle: "ขั้นตอนง่ายๆ สำหรับเปิดดูสรุปหนังประจำปีและเซฟแชร์ลงสตอรี่",
     close: "ปิดคู่มือ",
     tabs: {
@@ -123,7 +123,7 @@ export const th: Dictionary = {
   },
   loading: {
     eyebrow: "กำลังเตรียมรีแคป",
-    booth: "SEATLOG · กำลังสรุปข้อมูล",
+    booth: "URMOVIES · กำลังสรุปข้อมูล",
     fetchingLink: "กำลังอ่านไดอารี่ปี 2026 ของคุณ...",
     parsingZip: "กำลังอ่านไฟล์ในเครื่องคุณ...",
     enrichingTmdb: "กำลังดึงแนวหนัง ประเทศ และรายชื่อนักแสดง...",

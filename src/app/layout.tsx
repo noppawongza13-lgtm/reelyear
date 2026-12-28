@@ -68,23 +68,23 @@ const siteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
-      : "https://seatlog.app");
+      : "https://urmovies.app");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Seatlog — Your Year in Movies",
+  title: "URMOVIES — Your Year in Movies",
   description:
     "Turn your Letterboxd diary into a shareable cinema recap. Paste your link or drop your export ZIP — 100% local & private.",
   openGraph: {
-    title: "Seatlog — Your Year in Movies",
+    title: "URMOVIES — Your Year in Movies",
     description:
       "Turn your Letterboxd diary into a shareable cinema recap — ratings, genres, passport, directors & ticket stubs.",
     type: "website",
-    siteName: "Seatlog",
+    siteName: "URMOVIES",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Seatlog — Your Year in Movies",
+    title: "URMOVIES — Your Year in Movies",
     description:
       "Turn your Letterboxd diary into a shareable cinema recap with ticket stubs & 35mm strips.",
   },

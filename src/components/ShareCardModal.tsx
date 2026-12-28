@@ -71,7 +71,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
       });
       downloadPngDataUrl(
         dataUrl,
-        `seatlog-${payload.year}-${payload.profile.username}-${template}.png`
+        `urmovies-${payload.year}-${payload.profile.username}-${template}.png`
       );
     } catch {
       // Silently ignore export failure
@@ -90,8 +90,8 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
       });
       await shareOrDownloadPngDataUrl(
         dataUrl,
-        `seatlog-${payload.year}-${payload.profile.username}-${template}.png`,
-        `SEATLOG ${payload.year} · @${payload.profile.username}`
+        `urmovies-${payload.year}-${payload.profile.username}-${template}.png`,
+        `URMOVIES ${payload.year} · @${payload.profile.username}`
       );
     } catch {
       // Silently ignore export/share failure
@@ -245,7 +245,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   {/* IG Story Safe-Area Top Header */}
                   <div className="flex items-center justify-between px-1">
                     <span className="font-mono-tech text-[8px] font-bold tracking-[0.22em] text-[#F2ECE1]/45">
-                      SEATLOG · 35MM
+                      URMOVIES · 35MM
                     </span>
                     <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#FF8000]/80">
                       {payload.year} EDITION
@@ -474,7 +474,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                         <TicketBarcode className="h-5 min-w-0 flex-1 opacity-90" />
                         <div className="shrink-0 text-right">
                           <p className="font-mono-tech text-[8px] font-bold tracking-[0.2em] text-[#141414]">
-                            SEATLOG
+                            URMOVIES
                           </p>
                           <p className="font-mono-tech text-[7px] tracking-[0.14em] text-[#57524A]">
                             35MM · {payload.year} RECAP
@@ -521,7 +521,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   KODAK 5219 · 500T
                 </span>
                 <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/45">
-                  SEATLOG · {payload.year}
+                  URMOVIES · {payload.year}
                 </span>
               </div>
 
@@ -544,7 +544,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   className="font-mono-tech pointer-events-none absolute bottom-16 left-[1px] text-[6.5px] font-bold tracking-[0.2em] text-[#E6A23C]/80"
                   style={{ writingMode: "vertical-rl" }}
                 >
-                  ▸ SEATLOG {payload.year}
+                  ▸ URMOVIES {payload.year}
                 </span>
               </div>
 
@@ -783,7 +783,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                   className="font-mono-tech pointer-events-none absolute bottom-16 right-[1px] text-[6.5px] font-bold tracking-[0.2em] text-[#E6A23C]/80"
                   style={{ writingMode: "vertical-rl" }}
                 >
-                  SEATLOG · 35MM
+                  URMOVIES · 35MM
                 </span>
               </div>
               </div>
@@ -838,7 +838,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                       {/* Header Strip */}
                       <div className="flex items-center justify-between border-b border-[#141414]/15 px-3.5 py-2">
                         <span className="font-mono-tech truncate text-[7.5px] font-bold tracking-[0.16em] text-[#141414]">
-                          @{payload.profile.username.toUpperCase()} · SEATLOG {payload.year}
+                          @{payload.profile.username.toUpperCase()} · URMOVIES {payload.year}
                         </span>
                         <span className="cinema-stamp font-mono-tech shrink-0 -rotate-3 rounded bg-[#F2ECE1] px-1.5 py-0.5 text-[7px] font-bold tracking-[0.16em]">
                           RECAP {payload.year}
@@ -1000,7 +1000,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                         <div className="flex items-center justify-between gap-3 px-3.5 py-2">
                           <TicketBarcode className="h-4 min-w-0 flex-1 opacity-90" />
                           <span className="font-mono-tech shrink-0 text-[7.5px] font-bold tracking-[0.18em] text-[#141414]">
-                            SEATLOG · SEAT {String(stats.totalFilms).padStart(3, "0")}
+                            URMOVIES · SEAT {String(stats.totalFilms).padStart(3, "0")}
                           </span>
                         </div>
                       </div>
@@ -1009,7 +1009,7 @@ export function ShareCardModal({ payload, stats, onClose }: ShareCardModalProps)
                     {/* IG Story Safe-Area Bottom Footer */}
                     <div className="flex items-center justify-between px-1">
                       <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#F2ECE1]/45">
-                        SEATLOG · 35MM
+                        URMOVIES · 35MM
                       </span>
                       <span className="font-mono-tech text-[8px] tracking-[0.18em] text-[#00E054]/75">
                         FINAL CUT · {payload.year}

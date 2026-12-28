@@ -222,7 +222,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF8000]" />
               <span className="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-[#F2ECE1] uppercase">
-                {reelFlash.nativeName} · SEATLOG
+                {reelFlash.nativeName} · URMOVIES
               </span>
             </motion.div>
           </motion.div>

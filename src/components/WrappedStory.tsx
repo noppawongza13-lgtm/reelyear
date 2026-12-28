@@ -653,7 +653,7 @@ export function WrappedStory({
         resetRootPosition: true,
       });
       const slideNum = String(index + 1).padStart(2, "0");
-      const filename = `seatlog-${payload.year}-${payload.profile.username}-${slideNum}-${currentSlide}.png`;
+      const filename = `urmovies-${payload.year}-${payload.profile.username}-${slideNum}-${currentSlide}.png`;
       downloadPngDataUrl(dataUrl, filename);
 
       setSaveState("saved");
@@ -665,7 +665,7 @@ export function WrappedStory({
 
   const handleCopySiteLink = async () => {
     const shareUrl =
-      typeof window !== "undefined" ? window.location.origin : "https://seatlog.app";
+      typeof window !== "undefined" ? window.location.origin : "https://urmovies.app";
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareUrl);
@@ -713,7 +713,7 @@ export function WrappedStory({
             className={`${wrap} export-clear-filter max-w-xl text-center`}
           >
             <div className="font-mono-tech flex items-center gap-3 text-[10px] tracking-[0.28em] text-[#F2ECE1]/55">
-              <span>SEATLOG</span>
+              <span>URMOVIES</span>
               <span className="text-[#FF8000]">·</span>
               <span>{payload.year}</span>
             </div>
@@ -792,7 +792,7 @@ export function WrappedStory({
               transition={{ delay: 0.62 }}
               className="font-mono-tech mt-2 w-full max-w-sm border-y border-[#F2ECE1]/12 py-2.5 text-[9px] tracking-[0.22em] text-[#F2ECE1]/45 uppercase"
             >
-              SEATLOG · {payload.year} EDITION · @{payload.profile.username}
+              URMOVIES · {payload.year} EDITION · @{payload.profile.username}
             </motion.div>
           </motion.div>
         );
@@ -1977,7 +1977,7 @@ export function WrappedStory({
                   {/* Classic Passport Machine-Readable Zone (MRZ) */}
                   <div className="font-mono-tech relative z-10 shrink-0 border-t border-[#141414]/12 bg-[#141414]/[0.045] px-5 py-1.5 text-[8px] leading-tight tracking-[0.2em] text-[#57524A]/80 select-none sm:px-6">
                     <p className="truncate">
-                      P&lt;SEAT{payload.year}&lt;&lt;{mrzName}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                      P&lt;URMV{payload.year}&lt;&lt;{mrzName}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
                     </p>
                     <p className="truncate">
                       35MM00{payload.year}&lt;CINEMA&lt;PASSPORT&lt;{stats.topCountries.length}STAMPS&lt;&lt;&lt;&lt;&lt;
@@ -2603,7 +2603,7 @@ export function WrappedStory({
               className="w-full"
             >
               <TicketCard
-                headerLeft={`@${payload.profile.username} · SEATLOG ${payload.year}`}
+                headerLeft={`@${payload.profile.username} · URMOVIES ${payload.year}`}
                 stampText={`RECAP ${payload.year}`}
                 animateStamp
                 showBarcode
@@ -3145,7 +3145,7 @@ export function WrappedStory({
           transition={{ duration: 0.2 }}
           className="font-mono-tech mt-2 flex shrink-0 items-center justify-between text-[9px] tracking-[0.18em] text-[#F2ECE1]/30 uppercase"
         >
-          <span>35MM · SEATLOG</span>
+          <span>35MM · URMOVIES</span>
           <span data-export-ignore="true" className="hidden sm:inline">
             {en.story.tapHint}
           </span>

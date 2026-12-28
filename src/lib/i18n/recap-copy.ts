@@ -1188,7 +1188,7 @@ export interface UtilityCopy {
 export const UTILITY_COPY: Record<Locale, UtilityCopy> = {
   en: {
     recommendedBadge: "BEST",
-    shareSiteLink: "Share Seatlog with friends · Copy link",
+    shareSiteLink: "Share URMOVIES with friends · Copy link",
     linkCopied: "Link copied — ready to share!",
   },
   th: {
@@ -1213,22 +1213,22 @@ export const UTILITY_COPY: Record<Locale, UtilityCopy> = {
   },
   es: {
     recommendedBadge: "MEJOR",
-    shareSiteLink: "Compartir Seatlog · Copiar enlace",
+    shareSiteLink: "Compartir URMOVIES · Copiar enlace",
     linkCopied: "¡Enlace copiado!",
   },
   fr: {
     recommendedBadge: "CONSEILLÉ",
-    shareSiteLink: "Partager Seatlog · Copier le lien",
+    shareSiteLink: "Partager URMOVIES · Copier le lien",
     linkCopied: "Lien copié !",
   },
   ru: {
     recommendedBadge: "ЛУЧШЕ",
-    shareSiteLink: "Поделиться Seatlog · Копировать ссылку",
+    shareSiteLink: "Поделиться URMOVIES · Копировать ссылку",
     linkCopied: "Ссылка скопирована!",
   },
   pt: {
     recommendedBadge: "MELHOR",
-    shareSiteLink: "Compartilhar Seatlog · Copiar link",
+    shareSiteLink: "Compartilhar URMOVIES · Copiar link",
     linkCopied: "Link copiado!",
   },
 };

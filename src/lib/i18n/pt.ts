@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const pt: Dictionary = {
   brand: {
-    name: "SEATLOG",
+    name: "URMOVIES",
     tagline: "Seu ano no cinema",
   },
   nav: {
@@ -42,7 +42,7 @@ export const pt: Dictionary = {
   },
   guide: {
     eyebrow: "MANUAL DA CABINE",
-    title: "Como usar o Seatlog",
+    title: "Como usar o URMOVIES",
     subtitle: "Tudo o que você precisa para projetar e compartilhar seu ano cinéfilo.",
     close: "Fechar guia",
     tabs: {
@@ -122,7 +122,7 @@ export const pt: Dictionary = {
   },
   loading: {
     eyebrow: "PROJETANDO",
-    booth: "SEATLOG · CABINE DE PROJEÇÃO",
+    booth: "URMOVIES · CABINE DE PROJEÇÃO",
     fetchingLink: "Lendo seu diário de 2026...",
     parsingZip: "Desenrolando seu arquivo localmente...",
     enrichingTmdb: "Buscando gêneros, países e elenco...",

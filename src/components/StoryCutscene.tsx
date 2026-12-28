@@ -130,7 +130,7 @@ export const CUTSCENE_CONFIGS: Record<string, CutsceneConfig> = {
     sub: "#57524A",
     accent: "#D93829",
     badge: "FIN · 2026",
-    headerMeta: "SEATLOG · FINAL CUT",
+    headerMeta: "URMOVIES · FINAL CUT",
   },
 };
 
@@ -609,7 +609,7 @@ function IntertitleCutscene({
         <div className="space-y-2.5">
           <div className="font-mono-tech flex items-center justify-between text-[9px] tracking-[0.22em] text-[#F2ECE1]/42 uppercase">
             <span>PLATE {String(sceneNumber).padStart(2, "0")}</span>
-            <span>SEATLOG · 35MM</span>
+            <span>URMOVIES · 35MM</span>
           </div>
           <CutsceneTimerBar
             trackColor="rgba(242,236,225,0.16)"
@@ -820,7 +820,7 @@ function StampCutscene({
         <div className="relative flex items-start justify-between gap-3 border-b border-[#141414]/15 pb-4">
           <div>
             <p className="font-mono-tech text-[9px] font-semibold tracking-[0.22em] text-[#57524A] uppercase sm:text-[11px]">
-              {cfg.headerMeta ?? "SEATLOG · 2026"}
+              {cfg.headerMeta ?? "URMOVIES · 2026"}
             </p>
             <p className="font-mono-tech mt-1 text-[9px] tracking-[0.18em] text-[#57524A]/70">
               NO. {String(sceneNumber).padStart(3, "0")} · 35MM EDITION
@@ -899,7 +899,7 @@ export function StoryCutscene({
   const cfg: CutsceneConfig = {
     ...rawCfg,
     badge: rawCfg.badge.replace(/2026/g, yearStr),
-    headerMeta: (rawCfg.headerMeta ?? `SEATLOG · ${yearStr}`).replace(/2026/g, yearStr),
+    headerMeta: (rawCfg.headerMeta ?? `URMOVIES · ${yearStr}`).replace(/2026/g, yearStr),
   };
 
   switch (cfg.variant) {

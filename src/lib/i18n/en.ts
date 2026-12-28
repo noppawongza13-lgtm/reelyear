@@ -5,7 +5,7 @@ import type { Dictionary } from "./types";
  */
 export const en: Dictionary = {
   brand: {
-    name: "SEATLOG",
+    name: "URMOVIES",
     tagline: "Your Year in Movies",
   },
   nav: {
@@ -13,7 +13,7 @@ export const en: Dictionary = {
     language: "Language",
   },
   landing: {
-    eyebrow: "2026 RECAP · SEATLOG",
+    eyebrow: "2026 RECAP · URMOVIES",
     headlineLine1: "Your 2026,",
     headlineLine2: "on one ticket.",
     subcopy:
@@ -45,7 +45,7 @@ export const en: Dictionary = {
   },
   guide: {
     eyebrow: "PROJECTION BOOTH MANUAL",
-    title: "How to use Seatlog",
+    title: "How to use URMOVIES",
     subtitle: "Everything you need to screen and share your year in film.",
     close: "Close guide",
     tabs: {
@@ -126,7 +126,7 @@ export const en: Dictionary = {
   },
   loading: {
     eyebrow: "PREPARING RECAP",
-    booth: "SEATLOG · BUILDING SUMMARY",
+    booth: "URMOVIES · BUILDING SUMMARY",
     fetchingLink: "Reading your 2026 diary pages...",
     parsingZip: "Reading your export locally...",
     enrichingTmdb: "Fetching genres, countries & runtimes...",

@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const ja: Dictionary = {
   brand: {
-    name: "SEATLOG",
+    name: "URMOVIES",
     tagline: "あなたの映画の一年",
   },
   nav: {
@@ -42,7 +42,7 @@ export const ja: Dictionary = {
   },
   guide: {
     eyebrow: "映写室マニュアル",
-    title: "Seatlog の使い方",
+    title: "URMOVIES の使い方",
     subtitle: "あなたの映画の1年を上映・保存するためのガイド。",
     close: "閉じる",
     tabs: {
@@ -117,7 +117,7 @@ export const ja: Dictionary = {
   },
   loading: {
     eyebrow: "映写準備中",
-    booth: "SEATLOG · 映写室",
+    booth: "URMOVIES · 映写室",
     fetchingLink: "2026年の鑑賞記録を読み込んでいます...",
     parsingZip: "アーカイブをローカルで展開中...",
     enrichingTmdb: "ジャンル・制作国・キャストを取得中...",

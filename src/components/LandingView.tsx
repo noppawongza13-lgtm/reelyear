@@ -48,7 +48,7 @@ const FEATURE_HIGHLIGHT_META = [
 ];
 
 const MARQUEE_ITEMS = [
-  "SEATLOG 2026",
+  "URMOVIES 2026",
   "YOUR YEAR IN MOVIES",
   "WATCH TIME",
   "RATING VERDICT",
@@ -365,7 +365,7 @@ export function LandingView({
             aria-hidden="true"
           >
             <defs>
-              <clipPath id="seatlog-header-ticket">
+              <clipPath id="urmovies-header-ticket">
                 <path d="M13 15H51A4 4 0 0 1 55 19V26A6 6 0 0 0 55 38V45A4 4 0 0 1 51 49H13A4 4 0 0 1 9 45V38A6 6 0 0 0 9 26V19A4 4 0 0 1 13 15Z" />
               </clipPath>
             </defs>
@@ -380,7 +380,7 @@ export function LandingView({
               strokeOpacity="0.2"
               strokeWidth="2"
             />
-            <g clipPath="url(#seatlog-header-ticket)">
+            <g clipPath="url(#urmovies-header-ticket)">
               <rect x="9" y="15" width="33" height="34" fill="#F2ECE1" />
               <rect x="42" y="15" width="13" height="34" fill="#FF8000" />
               <line
